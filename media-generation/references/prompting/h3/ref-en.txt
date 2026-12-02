@@ -1,0 +1,62 @@
+# H3 full-reference mode: bind only the assets that are used
+
+These usage notes cover reference bookkeeping for the local H3 adapter. Use actual uploaded or authorized assets; text labels do not create uploads. The target entry point's capabilities and generation results must be checked separately.
+
+## Output order
+
+Use these six field names, in this order:
+
+```text
+subject_definitions:
+summary:
+retention_analysis:
+detailed_description:
+overall_soundscape:
+non_diegetic_music:
+```
+
+## Define references before describing the target
+
+| Label | What it identifies |
+|---|---|
+| `<Subject N>` | A distinct reusable person, object, scene feature or visual style. Cite which input supplies each adopted property. One subject can use several sources. |
+| `<Picture N>` | A picture used as a concrete frame or planning anchor. Name the relevant shot or interval. A still used solely as a subject's source belongs in that subject's definition, not as another standalone anchor. |
+| `<Video N>` | A video that is edited or extended, or a clip used for camera, pacing or another whole-video property. Referenced on-screen entities still use subject labels. |
+| `<Audio N>` | The usable audio input or an explicitly used track. State whether it supplies a signal, a voice characteristic or another audible property. Audio and video numbering are independent; a sound-bearing clip alone does not create a separate audio reference. |
+
+Keep every label's meaning stable throughout. If a referenced voice belongs to a speaking subject, the definition can reuse `<Subject N> (Sx)`; the speaker number comes from the target's actual voice events, not a second sequence in the definitions.
+
+## State the relationship and preserve only that scope
+
+Start `summary` with the applicable task types inside brackets, joined by ` + ` if needed: `keyframe completion`, `reference generation`, `video editing`, `video continuation`, `audio reuse`, `audio reference`. A movement sample alone is not an edit; taking a voice quality is not copying audio. Use only defined references in the summary. For an edit, identify the actual source video (the edit template starts `The target video is an edited version of <Video 1>.` when that is the edited input).
+
+For `retention_analysis` write a line per active reference, with where it applies and what is retained. Use `fully_preserved`, `partially_preserved`, `attribute_transfer` or `weak_reference` for visible content. For audio use `fully_copy`, `partially_copy`, `reference` or `weak_reference`. Choose the marker for the stated role, not for everything in the original asset. Do not introduce speaker IDs in this section.
+
+## Describe the timeline and audio
+
+- Place the overall style before `[Shot 1]` within `detailed_description`. Use `[Shot 1]` without a time and mark later cut times as `[Shot N] At MM:SS.mmm, ...`. Describe initial composition, reference appearances, changes, camera and resulting state in playback order. Use timing and detail in proportion to actions, not as guarantees.
+- Use `<Subject N> (Sx)` at an actual utterance by that subject; separate narrators have their own stable speaker numbers. If reused audio is simply audible as a cue and no person is speaking in the target, mark its `<Audio N>` source, not an invented speaker. Borrowing timbre alone does not import the source line. Preserve requested words or lyrics in `<d>[Language] ...</d>` in the original language; mark unintelligible spans `[unclear]`. Keep quoted visible text exact. The rest of the description is English. Use the base guide for off-screen voices, `<scenetrans>` and `<cutoff>`.
+- `overall_soundscape` describes ambience and physical sound; `non_diegetic_music` describes the audience-only score. Report copied versus referenced audio in the layer where it belongs. Do not repeat whole dialogue in those fields. Use `N/A` for absent score or an explicitly silent soundscape as appropriate.
+
+## Original illustration (schematic; not executed)
+
+```text
+subject_definitions:
+<Subject 1> is the paper lantern whose shape and cutouts are taken from <Picture 1>.
+
+summary:
+[reference generation] A fixed camera watches <Subject 1> turn in place and come to rest.
+
+retention_analysis:
+<Subject 1> (appears in [Shot 1]): fully_preserved - Keep its silhouette and cutout positions.
+
+detailed_description:
+The image uses matte painted surfaces and soft side lighting.
+[Shot 1] <Subject 1> hangs in the upper third of the frame. Its cord twists as the lantern turns, then the cutouts face the camera and stop moving.
+
+overall_soundscape: N/A
+
+non_diegetic_music: N/A
+```
+
+For a real job, replace every schematic detail with the user's actual assets and intended behavior. This format check is not a test of temporal, visual or audio fidelity.

@@ -1,0 +1,21 @@
+{
+  "stage": "split",
+  "project_id": "example_project",
+  "timestamp": "2026-09-04T15:00:00+08:00",
+  "result": "passed",
+  "attempts": 1,
+  "items": [
+    {
+      "object_id": "chair_01",
+      "split_image": "split/chair_01.png",
+      "completeness": "full",
+      "inference_basis": null,
+      "review": {
+        "passed": true,
+        "checked": ["resolution", "boundary", "single_object", "background"]
+      }
+    }
+  ],
+  "failures": [],
+  "extra": {}
+}

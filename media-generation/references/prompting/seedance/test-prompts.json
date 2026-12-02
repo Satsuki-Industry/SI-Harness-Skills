@@ -1,0 +1,9 @@
+[
+  {"id":"invoke-1","category":"should_invoke","prompt":"用候车室母版与信使参考图写Higgsfield Seedance提示词，首帧信使站在长椅右后方。","expected":"invoke"},
+  {"id":"invoke-2","category":"should_invoke","prompt":"Seedance总把人物放远、视线反了，帮我重写当前镜头提示词。","expected":"invoke"},
+  {"id":"invoke-3","category":"should_invoke","prompt":"把批准的镜头压缩成中文Seedance提示词，保留参考图分工和物理运动。","expected":"invoke"},
+  {"id":"not-1","category":"should_not_invoke","prompt":"请帮我重新设计这场戏的剧情冲突和分镜。","expected":"film-design","expected_module":"modules/10-directing.md"},
+  {"id":"not-2","category":"should_not_invoke","prompt":"为办公室制作俯视布局图并标出所有机位。","expected":"film-design","expected_module":"modules/30-spatial-layout.md"},
+  {"id":"invoke-4","category":"should_invoke","prompt":"根据上一段真实视频尾帧继续生成下一段。","expected":"invoke","expected_module":"modules/22-continuity.md"},
+  {"id":"invoke-5","category":"should_invoke","prompt":"做一份Seedance口型方案并给最终提示词。","expected":"invoke","expected_modules":["modules/21-audio.md","modules/10-seedance.md"]}
+]

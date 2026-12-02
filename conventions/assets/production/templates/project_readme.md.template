@@ -1,0 +1,13 @@
+<!-- layout: shared-project-v2 -->
+# Project navigation
+
+- Shared requirements: `DOCS/project_spec.md` (one authority, no independently editable Agent copy).
+- Adopted design and reviews: `DOCS/`.
+- Shared facts/resources: `ASSETS/PRODUCT/`, `ASSETS/REF/`, `ASSETS/RES/`.
+- Published versions and handover packages: `DELIVERABLES/`.
+- Human production work: `HUMAN/`.
+- Agent work and execution state: `AGENT/`, `AGENT/00_SPEC/pipeline_state.md`.
+
+This file navigates the project; do not duplicate live gate/status tables here. Shared content is not recursively audited as Agent output. All new paths use ASCII-safe names; preserve existing originals and inspect absolute plugin input paths.
+
+Completion does not authorize deletion. Retain current editable source/dependencies, adopted milestones and published outcomes; review Agent-only process files with the read-only retention planner. No cleanup has been approved by this template.

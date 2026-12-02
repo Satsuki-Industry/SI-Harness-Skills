@@ -1,0 +1,8 @@
+[
+  {"id":"reference-scene","request":"根据参考图还原场景","expected_selected":"reference_reconstruction"},
+  {"id":"native-stairs","request":"Build a staircase with 12 steps using Array","expected_selected":"directional_structure"},
+  {"id":"cloth-simulation","request":"Create a cloth flag blowing in wind","expected_selected":"cloth"},
+  {"id":"metal-material","request":"Create a brushed metal material","expected_selected":"metal_material"},
+  {"id":"geometry-nodes","request":"Create Geometry Nodes instances on points","expected_selected":"geometry_nodes_instances"},
+  {"id":"eevee-toon","request":"Create an Eevee toon shader","expected_selected":"toon_shader_banding"}
+]

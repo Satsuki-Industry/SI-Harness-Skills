@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0",
+  "task_id": "REPLACE_WITH_TASK_ID",
+  "objective": "REPLACE_WITH_EXPECTED_BEHAVIOR",
+  "operation": "source-change",
+  "baseline": {
+    "revision": "REPLACE_WITH_COMMIT_OR_INPUT_ID",
+    "dirty": null,
+    "snapshots": []
+  },
+  "scope": {
+    "allowed": [],
+    "protected": [],
+    "forbidden": ["No installation into the active host as a first test"]
+  },
+  "risk": {
+    "shared_state": null,
+    "startup": null,
+    "self_hosted": null,
+    "data_migration": null
+  },
+  "candidate": null,
+  "verification": {
+    "required": ["regression"],
+    "checks": [
+      {"id": "regression", "status": "NOT_TESTED", "reason": "Template only", "candidate_sha256": null, "evidence": []},
+      {"id": "spec-review", "status": "NOT_TESTED", "reason": "Not reviewed", "candidate_sha256": null, "spec_sha256": null, "reviewer": "self", "independence": "self", "open_blockers": null, "evidence": []},
+      {"id": "quality-review", "status": "NOT_TESTED", "reason": "Not reviewed", "candidate_sha256": null, "spec_sha256": null, "reviewer": "self", "independence": "self", "open_blockers": null, "evidence": []}
+    ]
+  },
+  "workflow": {
+    "profile": "spec-driven",
+    "change_kind": "code",
+    "artifacts": {"proposal": null, "spec": null, "design": null, "tasks": null},
+    "scope_approval": {"status": "pending", "basis": null, "reference": null, "spec_sha256": null},
+    "requirements": [{"id": "REQ-01", "checks": ["regression"]}],
+    "tasks": [{"id": "T-01", "requirements": ["REQ-01"], "checks": ["regression"], "test_first": {"mode": "pending"}}],
+    "spec_sync": {"status": "pending", "evidence": [], "reason": null}
+  },
+  "host": null,
+  "deployment": null,
+  "recovery": null
+}

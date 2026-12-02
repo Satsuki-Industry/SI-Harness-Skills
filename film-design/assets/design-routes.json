@@ -1,0 +1,105 @@
+{
+  "description": "明确任务ID的文件定位；Agent依据入口表判断自然语言，不在此使用关键词评分",
+  "aliases": {
+    "cinematic-director": "directing",
+    "film-art-director": "art-direction",
+    "scene-spatial-layout-director": "spatial-layout",
+    "emotion-performance-director": "performance",
+    "cinema-dna": "cinematic-style",
+    "direct-ai-tvc": "commercial"
+  },
+  "tasks": {
+    "directing": {
+      "skill": "film-design",
+      "module": "modules/10-directing.md",
+      "resources": []
+    },
+    "art-direction": {
+      "skill": "film-design",
+      "module": "modules/20-art-direction.md",
+      "resources": []
+    },
+    "spatial-layout": {
+      "skill": "film-design",
+      "module": "modules/30-spatial-layout.md",
+      "resources": []
+    },
+    "performance": {
+      "skill": "film-design",
+      "module": "modules/40-performance.md",
+      "resources": []
+    },
+    "crying": {
+      "skill": "film-design",
+      "module": "modules/40-performance.md",
+      "resources": [
+        "references/performance/crying-and-breakdown.md"
+      ]
+    },
+    "animal-performance": {
+      "skill": "film-design",
+      "module": "modules/40-performance.md",
+      "resources": [
+        "references/performance/animal-performance.md"
+      ]
+    },
+    "cinematic-style": {
+      "skill": "film-design",
+      "module": "modules/50-cinematic-style.md",
+      "resources": []
+    },
+    "style-lookup": {
+      "skill": "film-design",
+      "module": "modules/50-cinematic-style.md",
+      "resources": [
+        "references/cinematic-style/style-index.md"
+      ]
+    },
+    "commercial": {
+      "skill": "film-design",
+      "module": "modules/60-commercial.md",
+      "resources": []
+    },
+    "commercial-storyboard": {
+      "skill": "film-design",
+      "module": "modules/60-commercial.md",
+      "resources": [
+        "references/commercial/storyboard-schema.md"
+      ]
+    },
+    "production-status": {
+      "skill": "pipelines",
+      "module": "modules/video/70-shot-coordination.md",
+      "resources": []
+    },
+    "image-prompt": {
+      "skill": "media-generation",
+      "module": "modules/prompting/30-image-keyframe.md",
+      "resources": [
+        "modules/prompting/00-reasoning.md"
+      ]
+    },
+    "video-prompt": {
+      "skill": "media-generation",
+      "module": "modules/prompting/00-reasoning.md",
+      "resources": []
+    },
+    "image-generation": {
+      "skill": "media-generation",
+      "module": "modules/images/10-image-production.md",
+      "resources": []
+    },
+    "image-repair": {
+      "skill": "media-generation",
+      "module": "modules/repair/00-entry.md",
+      "resources": []
+    },
+    "camera-tracking": {
+      "skill": "blender",
+      "module": "modules/20-composite.md",
+      "resources": [
+        "modules/00-basics.md"
+      ]
+    }
+  }
+}

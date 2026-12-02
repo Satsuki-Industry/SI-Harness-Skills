@@ -1,0 +1,6 @@
+{
+  "requirements_gate": {"status": "pending", "scope": "本次资产需求与范围", "evidence": []},
+  "visual_gate": {"status": "pending", "scope": "当前路线适用的视觉输入与资产身份", "evidence": []},
+  "technical_gate": {"status": "pending", "scope": "当前对象的技术检查", "evidence": []},
+  "delivery_gate": {"status": "pending", "scope": "业务对齐与当前交付版本", "evidence": []}
+}

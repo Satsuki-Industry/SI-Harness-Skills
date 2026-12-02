@@ -1,0 +1,5 @@
+{
+  "schema": "tracking-benchmark-corpus-v1",
+  "note": "Public template. Provide your own approved local corpus and file digests via --manifest. No production media or fingerprints are bundled.",
+  "cases": []
+}

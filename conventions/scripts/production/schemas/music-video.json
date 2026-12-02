@@ -1,0 +1,182 @@
+{
+  "schema_version": 3,
+  "pipeline": "music-video",
+  "display_name": "MV管线（试行）",
+  "aliases": [
+    "music_video"
+  ],
+  "note": "共享工程规约骨架；阶段与 production-pipelines/modules/music-video.md 一致。试行流程，静态检查不代表生产验收。",
+  "state_dir": "00_SPEC",
+  "state_file": "pipeline_state.md",
+  "decisions_file": "decisions.md",
+  "doc_dirs": [
+    "00_SPEC",
+    "01_DOC",
+    "02_PROJ",
+    "03_QC",
+    "04_ASSETS",
+    "05_OPS",
+    "06_COLLAB"
+  ],
+  "tolerance_seconds": 3600,
+  "required_files": [
+    "README.md",
+    "00_SPEC/pipeline_state.md",
+    "00_SPEC/project_spec.md",
+    "00_SPEC/decisions.md"
+  ],
+  "required_files_severity": "warn",
+  "artifact_globs": [
+    "**/*"
+  ],
+  "artifact_exclude_dirs": [
+    "00_SPEC",
+    "06_COLLAB"
+  ],
+  "artifact_extensions": [
+    ".md",
+    ".png",
+    ".jpg",
+    ".jpeg",
+    ".mp4",
+    ".mov",
+    ".json",
+    ".txt",
+    ".blend",
+    ".csv",
+    ".yaml",
+    ".yml"
+  ],
+  "path_ref": {
+    "brace_lists": false
+  },
+  "decision_id_pattern": "\\bD-\\d{2,}\\b",
+  "decision_id_hint": "D-00N",
+  "dir_topology_severity": "block",
+  "dir_name_severity": "block",
+  "placement_severity": "block",
+  "work_ref_severity": "warn",
+  "work_dirs": [
+    "_work"
+  ],
+  "_placement_note": "★ 只声明【非自由区】的落位；自由区（任意层级的 _IP/ 与顶层 _work/）天生豁免。值支持三种写法：顶层目录名、相对路径前缀、glob。 ★ 注意：【产物】落位与【输入】位置是两回事 —— `04_ASSETS/`（REF/RES/PRODUCT）是**事实来源即输入**，不参与产物归属判定，故 .mp4/.mov 等格式在该块内一律放行。",
+  "artifact_placement": {
+    ".blend": [
+      "02_PROJ/blender"
+    ],
+    ".mp4": [
+      "02_PROJ/aigc/video",
+      "05_OPS",
+      "04_ASSETS"
+    ],
+    ".mov": [
+      "02_PROJ/aigc/video",
+      "05_OPS",
+      "04_ASSETS"
+    ],
+    ".exr": [
+      "05_OPS"
+    ]
+  },
+  "free_zone_suffixes": [
+    "_IP"
+  ],
+  "deliverable_dirs": [
+    "05_OPS",
+    "02_PROJ/blender"
+  ],
+  "deliverable_label": "最终交付物",
+  "deliverable_note": "★ **交付物按类型分家**(用户 2026-09-28 明确):视频/序列帧交付在 `05_OPS/`,blender 工程交付在 `02_PROJ/blender/`。pipeline_state.md 必须写出唯一的『最终交付物：<路径>』,落在其中任一个之下。旧版本按 §1.4 移进同任务的 `<任务名>_IP/`,不原地覆盖。",
+  "gates_json": {
+    "file": "00_SPEC/gates.json",
+    "missing": "skip",
+    "note": "missing=skip 保持旧行为；文件存在但结构非法 → [BLOCK]。"
+  },
+  "stages": [
+    {
+      "n": 1,
+      "name": "音乐与制作需求",
+      "circled": "①",
+      "artifacts": [
+        "00_SPEC/project_spec.md",
+        "01_DOC/*_音乐需求_V*.md"
+      ]
+    },
+    {
+      "n": 2,
+      "name": "段落与视听设计",
+      "circled": "②",
+      "artifacts": [
+        "01_DOC/*_视听方案_V*.md"
+      ]
+    },
+    {
+      "n": 3,
+      "name": "视觉资产锁定",
+      "circled": "③",
+      "artifacts": [
+        "04_ASSETS/RES/*_资产母版_V*.md"
+      ]
+    },
+    {
+      "n": 4,
+      "name": "节拍与镜头设计",
+      "circled": "④",
+      "artifacts": [
+        "01_DOC/*_分镜脚本_V*.md"
+      ]
+    },
+    {
+      "n": 5,
+      "name": "提示词编译",
+      "circled": "⑤",
+      "artifacts": [
+        "01_DOC/*_分镜提示词_V*.md"
+      ]
+    },
+    {
+      "n": 6,
+      "name": "关键帧生成",
+      "circled": "⑥",
+      "artifacts": [
+        "02_PROJ/aigc/images"
+      ]
+    },
+    {
+      "n": 7,
+      "name": "视频与音乐组接",
+      "circled": "⑦",
+      "artifacts": [
+        "02_PROJ/aigc/video"
+      ]
+    }
+  ],
+  "qc": {
+    "dir": "03_QC",
+    "scorecard_file": "Doc/scorecard_index.md",
+    "note": "门记录与分数标尺在 03_QC/Doc/；证据在 03_QC/Evidence/<门名>/；质检脚本在 03_QC/Tools/。",
+    "tracks": [
+      {
+        "missing_prefix": "关键帧门记录缺失",
+        "kind_label": "关键帧",
+        "ok_label": "关键帧",
+        "kind": "file",
+        "dir": "02_PROJ/aigc/images",
+        "gate_glob": "Doc/gate_keyframe_*.md",
+        "gate_glob_hint": "03_QC/Doc/gate_keyframe_<镜号>_V<N>.md",
+        "file_pattern": "^s0*(\\d+)"
+      },
+      {
+        "missing_prefix": "POST 门记录缺失",
+        "kind_label": "视频段",
+        "ok_label": "视频",
+        "kind": "file",
+        "dir": "02_PROJ/aigc/video",
+        "file_pattern": "^s0*(\\d+)",
+        "gate_glob": "Doc/gate_clip_*.md",
+        "gate_glob_hint": "03_QC/Doc/gate_clip_<镜号>_V<N>.md"
+      }
+    ]
+  },
+  "_collab_note": "06_COLLAB 是正式块（多 Agent 协作记录，永不删），但**排除出产物新鲜度判定** —— agent 每记一条对话都会动它的 mtime，算作产物会让 pipeline_state.md 永远显得过期。见 SKILL.md §5.4。"
+}

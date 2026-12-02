@@ -1,0 +1,48 @@
+{
+  "schema": "scene-assembly-plan-v1",
+  "concept": {
+    "path": "concept.png",
+    "sha256": "REPLACE_WITH_SELECTED_IMAGE_SHA256",
+    "selection": "unconfirmed",
+    "confirmed_by": null,
+    "confirmation_evidence": null
+  },
+  "deliverable": "environment",
+  "coordinate_frame": {
+    "up_axis": "Z",
+    "unit": "meter",
+    "scale_basis": "REPLACE_WITH_MEASURED_REFERENCE_OR_DECLARED_DESIGN_ASSUMPTION"
+  },
+  "assets": [
+    {
+      "object_id": "prop_01",
+      "classification": "tripo",
+      "reason": "REPLACE_WITH_PER_OBJECT_METHOD_REASON",
+      "completeness": "full",
+      "inference_basis": null
+    }
+  ],
+  "instances": [
+    {
+      "instance_id": "prop_01_a",
+      "object_id": "prop_01",
+      "proxy_name": "SR_Box_prop_01_a",
+      "position": [0, 0, 0],
+      "rotation_degrees": [0, 0, 0],
+      "dimensions": [1, 1, 1],
+      "placement": {
+        "roots": ["REPLACE_WITH_IMPORTED_TASK_ROOT"],
+        "source_anchor": [0, 0, 0],
+        "source_rotation_degrees": [0, 0, 0],
+        "uniform_scale": 1,
+        "axis_note": "REPLACE_WITH_VERIFIED_SOURCE_FRONT_AND_UP",
+        "scale_note": "REPLACE_WITH_SCALE_AND_CONTACT_ANCHOR_BASIS",
+        "provenance": {
+          "path": "asset.glb",
+          "sha256": "REPLACE_WITH_SOURCE_ASSET_SHA256",
+          "task_id": null
+        }
+      }
+    }
+  ]
+}

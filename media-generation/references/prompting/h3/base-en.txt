@@ -1,0 +1,42 @@
+# H3 base modes: compose the target shot sequence
+
+These usage notes describe the output contract used by the local H3 adapter. They do not verify that a given website or API accepts all modes. Check the actual input slots and duration before submitting anything.
+
+## Select the mode and place its frame preface
+
+- T2VA starts directly with the three named fields; no invented pictures or alignment line.
+- I2VA starts at the supplied frame. Preface: `For the target video, at 0.00 seconds into the target video, <Picture 1> (from [Shot 1]) is fully referenced.`
+- FL2VA uses both supplied frames. Preface: `How the reference pictures align with the target video — Picture 1 (from Shot 1) aligns with the 0.00-second mark of the target video; Picture 2 (from Shot N) aligns with the S.SS-second mark of the target video.`
+- L2VA converges on the supplied last frame. Preface: `How the reference pictures align with the target video — <Picture 1> (from [Shot N]) aligns with the S.SS-second mark of the target video.`
+
+Substitute the actual last shot number for N and the verified duration in seconds with two decimal places for S.SS. Leave a blank line after a frame preface. Nothing in these modes creates a full-reference subject label. For a first frame, continue from the state actually shown. For a last frame, make the preceding action lead to that state. When both are locked and cannot be reconciled, flag the conflict rather than silently changing a frame.
+
+## Write these fields in order
+
+```text
+integrated_multimodal_description: [Shot 1] ...
+
+overall_soundscape: ...
+
+non_diegetic_music: ...
+```
+
+- The multimodal body follows playback order. Establish the adopted medium and initial composition after `[Shot 1]`. Do not add a cut timestamp to the opening. An actual later cut can use `[Shot 2] At 00:03.500, ...`; cut times increase and stay inside the duration. Do not imply a cut in a continuous camera move.
+- Describe the picture area that matters, the subject's position, the current action and its visible end, and the sound event as it occurs. A camera translation, pivot, lens change and focus change are different. Name the moving part, direction and intended amount or speed only when they matter.
+- Assign speaking or singing sources stable IDs (`(S1)`, `(S2)`, or `(S1,S2)` for those sources vocalizing together). Keep actor description and delivery outside `<d>`, and put `[Language]` plus the exact dialogue or lyrics inside `<d>...</d>`. Do not create a speaker for a silent character. If a line is a voice-over, use `says in an off-screen voiceover` and describe the corresponding visible lips as closed immediately after the dialogue block. Use `<scenetrans>` for the connecting parts of a line across a cut and say that the sound continues; use `<cutoff>` where speech is cut by the end.
+- Keep the original language of dialogue, lyrics and visible text; quote scene text in double quotes. Other shot prose is English. Do not invent words that were not provided or intelligible.
+- `overall_soundscape` gives a short continuous summary of ambient, physical and nonverbal sound; put dialogue, singing and in-world music with their picture events. Use `N/A` only for explicitly silent soundscapes. `non_diegetic_music` is score heard only by the audience: name instruments, timing and dynamics when present, or `N/A` when absent.
+
+## Original illustration, not a generation result
+
+A short text-only silent shot with no score:
+
+```text
+integrated_multimodal_description: [Shot 1] A paper-cut style close shot shows a brass key on a wooden counter. A hand enters from frame right, turns the key to align it with the counter edge, then leaves the frame. The camera holds its position.
+
+overall_soundscape: N/A
+
+non_diegetic_music: N/A
+```
+
+Before handoff, check frame bindings, field order, duration, shot timing, text, dialogue and the end state against the user's material. Style, synchronization and control accuracy require separate evaluation on actual results.

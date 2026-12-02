@@ -1,0 +1,133 @@
+{
+  "description": "明确任务ID定位，不做自然语言分类，不执行生产",
+  "tasks": {
+    "asset-planning": {
+      "skill": "pipelines",
+      "module": "references/shared/asset-method-selection.md",
+      "resources": []
+    },
+    "input-validation": {
+      "skill": "conventions",
+      "module": "references/production/asset-input-contract.md",
+      "resources": []
+    },
+    "image-generation": {
+      "skill": "media-generation",
+      "module": "modules/images/10-image-production.md",
+      "resources": [
+        "references/image/image-channel.md"
+      ]
+    },
+    "element-extraction": {
+      "skill": "media-generation",
+      "module": "modules/images/11-element-extraction.md",
+      "resources": [
+        "references/image/object-spec-description.md"
+      ]
+    },
+    "dual-view": {
+      "skill": "media-generation",
+      "module": "modules/images/12-dual-view.md",
+      "resources": [
+        "references/image/consistency-checklist.md"
+      ]
+    },
+    "split-sheet": {
+      "skill": "media-generation",
+      "module": "modules/images/12-dual-view.md",
+      "resources": [
+        "scripts/split_asset_sheet.py"
+      ]
+    },
+    "scene-reconstruction": {
+      "skill": "blender",
+      "module": "modules/10-production.md",
+      "resources": [
+        "modules/00-basics.md",
+        "modules/production/02-reference-reconstruction.md",
+        "references/production/reference-reconstruction/scene-reconstruction-workflow.md"
+      ]
+    },
+    "3d-generation": {
+      "skill": "model-generation",
+      "module": "modules/20-3d-generation.md",
+      "resources": []
+    },
+    "tripo-generation": {
+      "skill": "model-generation",
+      "module": "modules/generation/tripo.md",
+      "resources": [
+        "references/generation/tripo-cli.md"
+      ]
+    },
+    "tripo-inputs": {
+      "skill": "model-generation",
+      "module": "modules/generation/tripo.md",
+      "resources": [
+        "scripts/generation/prepare_tripo_views.py",
+        "references/generation/tripo-cli.md"
+      ]
+    },
+    "tripo-status": {
+      "skill": "model-generation",
+      "module": "modules/generation/tripo.md",
+      "resources": []
+    },
+    "tripo-convert": {
+      "skill": "model-generation",
+      "module": "modules/generation/tripo.md",
+      "resources": [
+        "references/generation/tripo-cli.md"
+      ]
+    },
+    "asset-review": {
+      "skill": "model-generation",
+      "module": "modules/30-asset-review.md",
+      "resources": []
+    },
+    "blender-modeling": {
+      "skill": "blender",
+      "module": "modules/10-production.md",
+      "resources": [
+        "modules/00-basics.md"
+      ]
+    },
+    "blender-uv": {
+      "skill": "blender",
+      "module": "modules/10-production.md",
+      "resources": [
+        "modules/00-basics.md"
+      ]
+    },
+    "blender-procedural": {
+      "skill": "blender",
+      "module": "modules/10-production.md",
+      "resources": [
+        "modules/00-basics.md",
+        "modules/production/07-procedural-systems.md"
+      ]
+    },
+    "film-art-design": {
+      "skill": "film-design",
+      "module": "modules/20-art-direction.md",
+      "resources": []
+    },
+    "image-prompt": {
+      "skill": "media-generation",
+      "module": "modules/prompting/30-image-keyframe.md",
+      "resources": [
+        "modules/prompting/00-reasoning.md"
+      ]
+    },
+    "image-repair": {
+      "skill": "media-generation",
+      "module": "modules/repair/00-entry.md",
+      "resources": []
+    },
+    "asset-project": {
+      "skill": "pipelines",
+      "module": "modules/30-3d-assets.md",
+      "resources": []
+    }
+  }
+}

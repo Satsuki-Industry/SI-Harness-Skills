@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "edit_kind": "view-transform",
+  "baseline": {
+    "path": "REPLACE_WITH_CURRENT_SOURCE",
+    "sha256": null,
+    "authority": "disk",
+    "gui_state": "unknown"
+  },
+  "requires_rebuild": null,
+  "geometry_impact": null,
+  "targets": [],
+  "allowed_changes": [],
+  "protected": [],
+  "forbidden_strategies": ["Do not change undeclared categories or overwrite the input"],
+  "preview": {
+    "method": "same-camera-still",
+    "same_conditions": []
+  },
+  "acceptance": {
+    "technical": [],
+    "visual": [],
+    "user_confirmation_required": null
+  }
+}

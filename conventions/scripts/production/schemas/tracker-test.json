@@ -1,0 +1,156 @@
+{
+  "schema_version": 3,
+  "pipeline": "tracker-test",
+  "display_name": "相机跟踪能力验证项目（blender/modules/20-composite.md 的实测来源）",
+  "aliases": [
+    "tracker-test",
+    "tracker_test",
+    "camera-tracking-test",
+    "tracking-test"
+  ],
+  "note": "v1.3：六块骨架对所有管线一致。关卡 ①–⑥ 与项目 00_SPEC/pipeline_state.md 一致。这是【能力验证项目】，不是产品视频成片项目，故关卡是素材→跟踪→验证→解算→交付→尾段恢复。",
+  "state_dir": "00_SPEC",
+  "state_file": "pipeline_state.md",
+  "decisions_file": "decisions.md",
+  "_doc_dirs_note": "★ 这是【目标拓扑白名单】，不是磁盘现状的抄本（§1.6）。v1 曾把 06_codex/07_recheck/08_skill_draft/09_run 四个临时目录照抄进来，于是乱结构获得合法性、校验器 0 BLOCK；v2 又把交付目录写成 09_run/deliver2、还声明了一个不存在的 06_degenerate_recovery。现在一律按六块骨架 + 自由区。任何新目录先改本文件再 mkdir。",
+  "doc_dirs": [
+    "00_SPEC",
+    "01_DOC",
+    "02_PROJ",
+    "03_QC",
+    "04_ASSETS",
+    "05_OPS",
+    "06_COLLAB"
+  ],
+  "tolerance_seconds": 3600,
+  "required_files": [
+    "README.md",
+    "00_SPEC/pipeline_state.md",
+    "00_SPEC/project_spec.md",
+    "00_SPEC/decisions.md"
+  ],
+  "required_files_severity": "warn",
+  "artifact_globs": [
+    "**/*"
+  ],
+  "artifact_exclude_dirs": [
+    "00_SPEC",
+    "06_COLLAB"
+  ],
+  "artifact_exclude_globs": [
+    "README.md"
+  ],
+  "artifact_extensions": [
+    ".md",
+    ".png",
+    ".jpg",
+    ".jpeg",
+    ".mp4",
+    ".mov",
+    ".json",
+    ".txt",
+    ".blend",
+    ".csv",
+    ".yaml",
+    ".yml",
+    ".npy",
+    ".gray"
+  ],
+  "path_ref": {
+    "brace_lists": false
+  },
+  "decision_id_pattern": "\\bD-\\d{2,}\\b",
+  "decision_id_hint": "D-00N",
+  "dir_topology_severity": "block",
+  "dir_name_severity": "block",
+  "placement_severity": "block",
+  "work_ref_severity": "warn",
+  "work_dirs": [
+    "_work"
+  ],
+  "free_zone_suffixes": [
+    "_IP"
+  ],
+  "_free_zone_note": "自由区两种写法(§1.5)：① `_` 前缀(`_work/`、`_raw/`)；② `_IP` **后缀**(`S1_Track_IP/`)——后者放**该任务的旧版本与过程文件**，是用户 2026-09-28 明确的结构规则。任意层级、任意类别目录下都能用。",
+  "_placement_note": "★ 只声明【非自由区】的落位。`.log` 的空列表表示『只允许出现在自由区』——实测该项目有 11 个 .log 共 56 MB 散在取证目录里。`*_IP/` 是自由区，天生豁免。 ★ 注意：【产物】落位与【输入】位置是两回事 —— `04_ASSETS/`（REF/RES/PRODUCT）是**事实来源即输入**，不参与产物归属判定，故 .mp4/.mov 等格式在该块内一律放行。",
+  "artifact_placement": {
+    ".blend": [
+      "02_PROJ/blender"
+    ],
+    ".log": [],
+    ".mp4": [
+      "05_OPS",
+      "04_ASSETS"
+    ],
+    ".exr": [
+      "05_OPS"
+    ]
+  },
+  "deliverable_dirs": [
+    "02_PROJ/blender",
+    "05_OPS"
+  ],
+  "deliverable_label": "最终交付物",
+  "deliverable_note": "★ **交付物按类型分家**(用户 2026-09-28 明确):**blender 文件交付在 `02_PROJ/blender/`,视频/序列帧交付在 `05_OPS/`**。所以这里是**列表**而不是单个目录。pipeline_state.md 必须写出唯一的『最终交付物：<路径>』,落在其中任一个之下。旧版本按 §1.4 移进同任务的 `<任务名>_IP/`,不原地覆盖。",
+  "gates_json": {
+    "file": "00_SPEC/gates.json",
+    "missing": "warn",
+    "note": "本项目的门是【跟踪门】，由能力 skill blender/modules/20-composite.md 定义；gates.json 顶层每一项都是门对象，且必须带合法 status（pending/passed/failed）。"
+  },
+  "stages": [
+    {
+      "n": 1,
+      "name": "素材准备",
+      "circled": "①",
+      "artifacts": [
+        "04_ASSETS/REF"
+      ]
+    },
+    {
+      "n": 2,
+      "name": "相机跟踪",
+      "circled": "②",
+      "artifacts": [
+        "02_PROJ/blender"
+      ],
+      "artifacts_note": "本管线的②产物是跟踪工程本身，落在 02_PROJ/blender/（正式产物直接放这里，实验在 _IP/ 下）。"
+    },
+    {
+      "n": 3,
+      "name": "独立验证",
+      "circled": "③",
+      "artifacts": [
+        "03_QC/Evidence"
+      ]
+    },
+    {
+      "n": 4,
+      "name": "分段窗口解算",
+      "circled": "④",
+      "artifacts": [
+        "01_DOC/*_分段解算_V*.md"
+      ]
+    },
+    {
+      "n": 5,
+      "name": "交付",
+      "circled": "⑤",
+      "artifacts": [],
+      "artifacts_note": "本项目 ⑤ 的产物是**交付记录**(门记录 + 报告)，不新造产物：blend 交付物就是 ② 在 `02_PROJ/blender/` 里的当前版本；`05_OPS/` 是视频/序列帧类交付的出口，本项目无渲染故为空。故意留空，避免与 ② 的产物目录重复导致误报。"
+    },
+    {
+      "n": 6,
+      "name": "尾段恢复",
+      "circled": "⑥",
+      "artifacts": [],
+      "artifacts_note": "尚未开工，产物形态未定 —— 故意留空，避免再出现 v2 那种『声明一个不存在的目录』"
+    }
+  ],
+  "qc": {
+    "dir": "03_QC",
+    "scorecard_file": "Doc/scorecard_index.md",
+    "tracks": [],
+    "tracks_note": "tracks=[] 是有意的：本管线是【单个交付物/轮次】，没有 product-video 那种『按镜/按段』结构，因此『逐镜门记录覆盖率』这一机检不适用。门记录（gate_tracking_*_V<N>.md）与 scorecard_index.md 落在 03_QC/Doc/，证据落 03_QC/Evidence/。"
+  },
+  "_collab_note": "06_COLLAB 是正式块（多 Agent 协作记录，永不删），但**排除出产物新鲜度判定** —— agent 每记一条对话都会动它的 mtime，算作产物会让 pipeline_state.md 永远显得过期。见 SKILL.md §5.4。"
+}

@@ -1,0 +1,181 @@
+{
+  "schema_version": 3,
+  "pipeline": "3d-asset",
+  "display_name": "3D 资产管线（3d-pipeline）",
+  "aliases": [
+    "3d-pipeline",
+    "3d_pipeline",
+    "3d",
+    "artist-3d"
+  ],
+  "note": "v1.3：六块骨架对所有管线一致。3d 管线按「模组 / 物体」组织产物，不使用 product-video 的「镜号」概念，故 qc.tracks 为空。原 `02_src/`（子 skill 源码树，非项目产物）已移出项目根。",
+  "state_dir": "00_SPEC",
+  "state_file": "pipeline_state.md",
+  "decisions_file": "decisions.md",
+  "doc_dirs": [
+    "00_SPEC",
+    "01_DOC",
+    "02_PROJ",
+    "03_QC",
+    "04_ASSETS",
+    "05_OPS",
+    "06_COLLAB"
+  ],
+  "tolerance_seconds": 3600,
+  "required_files": [
+    "README.md",
+    "00_SPEC/pipeline_state.md",
+    "00_SPEC/project_spec.md",
+    "00_SPEC/decisions.md"
+  ],
+  "required_files_severity": "warn",
+  "artifact_globs": [
+    "**/*"
+  ],
+  "artifact_exclude_dirs": [
+    "00_SPEC",
+    "06_COLLAB"
+  ],
+  "artifact_extensions": [
+    ".md",
+    ".png",
+    ".jpg",
+    ".jpeg",
+    ".mp4",
+    ".mov",
+    ".json",
+    ".txt",
+    ".blend",
+    ".csv",
+    ".yaml",
+    ".yml",
+    ".fbx",
+    ".stl",
+    ".obj",
+    ".stp",
+    ".3dm",
+    ".glb",
+    ".gltf"
+  ],
+  "path_ref": {
+    "brace_lists": true,
+    "note": "3d-pipeline 的文档用 `04_ASSETS/{REF, RES, PRODUCT}` 花括号列举写法，开启展开后才能正确判定路径是否存在。"
+  },
+  "decision_id_pattern": "\\bD-(?:[A-Z]+-)?\\d{2,}\\b",
+  "decision_id_hint": "D-PIPE-00N / D-00N",
+  "dir_topology_severity": "block",
+  "dir_name_severity": "block",
+  "placement_severity": "block",
+  "work_ref_severity": "warn",
+  "work_dirs": [
+    "_work"
+  ],
+  "_placement_note": "★ 只声明【非自由区】的落位；自由区（`_` 前缀的 `_work/` + `_IP` **后缀**的 `<任务名>_IP/`，任意层级）天生豁免。所有 .blend 一律在 `02_PROJ/blender/` 下（用户 2026-09-28 明确）。",
+  "artifact_placement": {
+    ".blend": [
+      "02_PROJ/blender"
+    ],
+    ".fbx": [
+      "02_PROJ/tripo",
+      "04_ASSETS/PRODUCT",
+      "04_ASSETS/RES",
+      "05_OPS"
+    ],
+    ".stl": [
+      "02_PROJ/tripo",
+      "04_ASSETS/PRODUCT",
+      "04_ASSETS/RES",
+      "05_OPS"
+    ],
+    ".obj": [
+      "02_PROJ/tripo",
+      "04_ASSETS/PRODUCT",
+      "04_ASSETS/RES",
+      "05_OPS"
+    ],
+    ".stp": [
+      "04_ASSETS/PRODUCT",
+      "04_ASSETS/RES"
+    ],
+    ".3dm": [
+      "04_ASSETS/PRODUCT",
+      "04_ASSETS/RES"
+    ],
+    ".exr": [
+      "05_OPS"
+    ],
+    ".glb": [
+      "02_PROJ/tripo",
+      "04_ASSETS/PRODUCT",
+      "04_ASSETS/RES",
+      "05_OPS"
+    ],
+    ".gltf": [
+      "02_PROJ/tripo",
+      "04_ASSETS/PRODUCT",
+      "04_ASSETS/RES",
+      "05_OPS"
+    ]
+  },
+  "deliverable_dirs": [
+    "05_OPS",
+    "02_PROJ/blender",
+    "04_ASSETS/PRODUCT"
+  ],
+  "deliverable_label": "最终交付物",
+  "deliverable_note": "★ **交付物按类型分家**(用户 2026-09-28 明确):视频/序列帧交付在 `05_OPS/`,blender 工程交付在 `02_PROJ/blender/`;3D 资产管线另允许 `04_ASSETS/PRODUCT/`(已锁定的资产母版)。pipeline_state.md 必须写出唯一的『最终交付物：<路径>』,落在其中任一个之下。",
+  "free_zone_suffixes": [
+    "_IP"
+  ],
+  "gates_json": {
+    "file": "00_SPEC/gates.json",
+    "missing": "warn",
+    "note": "兼容历史项目缺门记录时报告 WARN；新项目按3D资产管线登记适用业务门与证据。"
+  },
+  "stages": [
+    {
+      "n": 1,
+      "name": "需求整合",
+      "circled": "①",
+      "artifacts": [
+        "00_SPEC/project_spec.md",
+        "01_DOC/*_brief_V*.md"
+      ]
+    },
+    {
+      "n": 2,
+      "name": "图像资产制作",
+      "circled": "②",
+      "artifacts": [
+        "02_PROJ/aigc/images",
+        "03_QC/Evidence"
+      ]
+    },
+    {
+      "n": 3,
+      "name": "3D资产制作",
+      "circled": "③",
+      "artifacts": [
+        "02_PROJ/blender",
+        "02_PROJ/tripo",
+        "04_ASSETS/PRODUCT"
+      ]
+    },
+    {
+      "n": 4,
+      "name": "部署与验收",
+      "circled": "④",
+      "artifacts": [
+        "05_OPS"
+      ]
+    }
+  ],
+  "qc": {
+    "dir": "03_QC",
+    "scorecard_file": "Doc/scorecard_index.md",
+    "tracks": [],
+    "note": "3d 管线不走「镜号」门记录；门记录与分数标尺在 03_QC/Doc/，证据在 03_QC/Evidence/。如需按模组校验门记录，在此声明 tracks（字段同 product-video.json）。"
+  },
+  "_collab_note": "06_COLLAB 是正式块（多 Agent 协作记录，永不删），但**排除出产物新鲜度判定** —— agent 每记一条对话都会动它的 mtime，算作产物会让 pipeline_state.md 永远显得过期。见 SKILL.md §5.4。",
+  "_tripo_note": "Tripo 的原始生成物落 `02_PROJ/tripo/`；Blender 加工版落 `02_PROJ/blender/` —— `02_PROJ/` 按**产出工具**三分（`aigc/` `blender/` `tripo/`，2026-09-28）。"
+}
