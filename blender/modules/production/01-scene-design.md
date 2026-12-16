@@ -11,8 +11,7 @@ Define what the scene or asset must communicate before specialists decide how to
 - Do not mutate Blender, advance `stage_state.json`, score a gate, restart analysis, or request deletion.
 - Send a local design repair request to the Router when an implementation contradicts accepted intent.
 
-The Router remains the only route, stage, retry-budget, rollback, and pause authority. Read
-`references/production/router/production-protocol.md` before contributing to a task.
+Read `references/production/router/production-protocol.md` before contributing. Return decisions to the Router.
 
 ## Design Pass
 

@@ -25,9 +25,10 @@ Fill every field. Delete nothing; write `n/a — <reason>` if a field genuinely 
 # Director's Book — <project> / <scene or sequence>
 
 ## Frame
-- Format: <short film | trailer | scene | spot> · Aspect: <16:9 | 2.39:1 | 4:3 | 9:16>
+- Format: <short film | trailer | scene | spot> · Aspect: <approved W:H; examples only: 16:9, 2.39:1, 21:9, 2:1, 1.85:1, 1:1, 4:3, 9:16>
+- Frame: <actual width × height in pixels or unknown> · Ratio source: <brief / approved design / measured file>. Retain custom ratios. Do not substitute 2.39:1 for 21:9 or silently crop to resolve a mismatch.
 - Target duration: <s> · Shot count: <n> · Tool class: <first/last-frame · reference-binding · text-to-video>
-- Style lens: <slug from ../references/director_styles/, or none — and if none, the genre default used>
+- Style lens: <slug from references/directing/director_styles/ relative to the film-design root, or none and the genre default used>
 
 ## Delivery
 - Platform and spec: <where it plays, and the spec you actually checked>

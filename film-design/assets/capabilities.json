@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "owner": "film-design",
+  "groups": {
+    "shots": ["assets/directing/shot-plan-template.md"],
+    "style-index": ["references/cinematic-style/style-index.md"],
+    "motion": ["references/directing/motion-design.md"],
+    "finish": ["references/directing/finish-and-repair.md"]
+  },
+  "capabilities": {
+    "film.directing": {
+      "name": "导演、调度与分镜",
+      "entry": "modules/10-directing.md",
+      "required": ["modules/10-directing.md"],
+      "options": {"mode": {
+        "analysis": ["references/directing/design-development.md"],
+        "beats": ["assets/directing/beat-sheet-template.md"],
+        "book": ["assets/directing/director-book-template.md"],
+        "shots": ["@shots"],
+        "keyframe": ["assets/directing/keyframe-prompt-template.md"],
+        "motion": ["@motion", "assets/directing/video-prompt-template.md"],
+        "continuity": ["references/directing/continuity-bible.md"],
+        "sound": ["@finish", "assets/directing/sound-plan-template.md"],
+        "edit": ["@finish", "assets/directing/edit-timeline-template.md"],
+        "qc": ["assets/directing/qc-checklist.md"],
+        "repair": ["@finish"]
+      }}
+    },
+    "film.art-direction": {
+      "name": "美术与资产母版", "entry": "modules/20-art-direction.md",
+      "required": ["modules/20-art-direction.md"],
+      "options": {"reference": {"true": ["references/asset-style-reference-library.md"]}}
+    },
+    "film.spatial-layout": {
+      "name": "空间、机位与轴线", "entry": "modules/30-spatial-layout.md",
+      "required": ["modules/30-spatial-layout.md"],
+      "options": {"views": {"true": ["references/spatial-layout/spatial-assets.md"]}}
+    },
+    "film.performance": {
+      "name": "情绪与表演", "entry": "modules/40-performance.md",
+      "required": ["modules/40-performance.md"],
+      "options": {
+        "crying": {"true": ["references/performance/crying-and-breakdown.md"]},
+        "animal": {"true": ["references/performance/animal-performance.md"]},
+        "taxonomy": {"true": ["references/performance/emotion-taxonomy.md"]}
+      }
+    },
+    "film.cinematic-style": {
+      "name": "电影风格与关键帧", "entry": "modules/50-cinematic-style.md",
+      "required": ["modules/50-cinematic-style.md"],
+      "options": {
+        "lookup": {"true": ["@style-index"]},
+        "card": {
+          "east-asian-period": ["@style-index", "references/cinematic-style/styles-east-asian-period.md"],
+          "period-pastoral": ["@style-index", "references/cinematic-style/styles-period-pastoral.md"],
+          "speculative-surreal": ["@style-index", "references/cinematic-style/styles-speculative-surreal.md"],
+          "stylized-rendering": ["@style-index", "references/cinematic-style/styles-stylized-rendering.md"],
+          "urban-observation": ["@style-index", "references/cinematic-style/styles-urban-observation.md"],
+          "youth-memory": ["@style-index", "references/cinematic-style/styles-youth-memory.md"]
+        }
+      }
+    },
+    "film.commercial": {
+      "name": "TVC 策略与广告分镜", "entry": "modules/60-commercial.md",
+      "required": ["modules/60-commercial.md"],
+      "options": {
+        "brief": {"true": ["references/commercial/tvc-playbook.md"]},
+        "storyboard": {"true": ["references/commercial/storyboard-schema.md"]},
+        "review": {"true": ["references/commercial/qa-checklist.md"]}
+      }
+    },
+    "film.coordination": {
+      "name": "镜头交接与连续性复核", "entry": "references/directing/video-shot-coordination.md",
+      "requires": ["rules.video"], "required": ["references/directing/video-shot-coordination.md", "@shots"]
+    }
+  },
+  "aliases": {
+    "directing": "film.directing",
+    "art-direction": "film.art-direction",
+    "spatial-layout": "film.spatial-layout",
+    "performance": "film.performance",
+    "crying": "film.performance:crying=true",
+    "animal-performance": "film.performance:animal=true",
+    "cinematic-style": "film.cinematic-style",
+    "style-lookup": "film.cinematic-style:lookup=true",
+    "commercial": "film.commercial",
+    "commercial-storyboard": "film.commercial:storyboard=true",
+    "cinematic-director": "film.directing",
+    "film-art-director": "film.art-direction",
+    "scene-spatial-layout-director": "film.spatial-layout",
+    "emotion-performance-director": "film.performance",
+    "cinema-dna": "film.cinematic-style",
+    "direct-ai-tvc": "film.commercial",
+    "film-art-design": "film.art-direction"
+  }
+}

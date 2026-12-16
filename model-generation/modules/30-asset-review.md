@@ -36,7 +36,9 @@
 }
 ```
 
-无生成任务时不编造task_id；历史记录照读。mcp_steps仅记录真实MCP操作，不把无头命令伪装成MCP。程序化任务的key_geometry、参数与自检依据继续保存在现有记录中。
+示例中的零仅示意数值类型，不代表实际用量。费用和耗时缺少证据时不得填零，应标记为未验证；无生成任务时不得编造 `task_id`。`mcp_steps` 仅记录真实 MCP 操作。程序化任务的 `key_geometry`、参数与自检依据继续保存在现有记录中。
+
+`type` 沿用原业务动作语义，不以服务端类型覆盖。保留工具原始响应、模型参数、生成与转换各自的任务 ID 及文件来源。CLI 回执不能替代 `validation_report` 或视觉验收。技术检查不授予重新生成、转换或下载权限。
 
 新项目工程与证据位置依 `conventions/modules/20-production-projects.md` 和实际任务目录；只登记交付指针，不另造最终产物副本。original/processed/final是任务内分段语义，不要求它们在同一目录。历史 `output/<object_id>/metadata.json` 和字段保持可读，综合记录不覆盖客户端原始任务来源。
 

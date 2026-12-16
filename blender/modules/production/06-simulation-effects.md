@@ -4,10 +4,9 @@ Treat physical causes as simulation problems before treating their final appeara
 
 ## Suite Authority
 
-Follow `references/production/router/production-protocol.md` and
-`references/production/router/native-component-contract.md`. The Router owns route,
-stage, budgets, rollback, and pauses. This module owns physical participants, solver setup, preview,
-cache, and stability evidence only; it must not restart analysis or silently replace a simulation.
+Follow [production controls](../../references/production/router/production-protocol.md) and [native component requirements](../../references/production/router/native-component-contract.md). Return evidence to the [Router](../10-production.md#状态权威).
+
+Report participants, solver settings, previews, cache and stability. Do not restart analysis or replace a simulation without approval.
 
 ## System Choice And Asset Boundary
 

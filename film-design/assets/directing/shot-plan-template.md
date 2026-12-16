@@ -31,6 +31,15 @@ Build rows only after the beats exist ([beat sheet](beat-sheet-template.md)) and
 | `Transition` | How you leave the shot, and on which frame | `hard cut the frame the fingertips touch wood` | `cut to next` |
 | `Gen note` | The one thing the generator will get wrong, the instruction that prevents it, and the split plan if it still fails | `say "his knuckles stop short and never touch the door"; negative: knocking, hand on door. If it knocks anyway, drop to 3s.` | `use a good prompt, high quality` |
 
+## 原故事事实与可见证据（按需）
+
+给既有故事做多镜分镜、扩写锚帧或拍摄关键实体交接时，用 **来源事实 → 镜号 → 可见证据** 回查。只记录会改变理解或影响后续镜头的事实；单帧、无相关依赖的任务不增表。
+
+- 用既有剧本段落、节拍或需求 ID 标出不能漏拍或改写的事实，在对应镜头的功能、画面内容或连续性备注写清观众能看到的动作或结果。补镜可以帮助衔接，但不能替换已确认的事实或结局。只在说明里写“已交付”，画面没有手已松开、谁持有等依据，不算覆盖该事实。
+- 对会影响后镜的实体，只在现有镜头表或交接卡按需补：`实体（既有 ID）｜镜前｜变化及原因｜计划尾态｜实际观察及证据`。必要时核对持有人、数量、位置和可见性；画外不等于消失，共同接触不等于两件物品。无归还或取回事件，已经交出的物品不能出现在原持有人的手里。
+- 尚无素材写“待核”；看不见的细节写“无法判断”，不能根据计划补填观察。继承最近有依据的已验状态；证据不足且会影响下游时标出缺口，不把未验结果当新参考。若已生成的结果违反锁定事实，把冲突登记在原交接位置并只复核依赖该变化的镜头。
+- 可用原有列或少量备注，不另建状态台账，不新增必填字段；镜号、版本和放行仍走所属管线。
+
 ## Risk legend
 
 Risk is a generation budget, not commentary. Score the six dimensions and read the band — Green, Amber, Red — off the difficulty rubric in [production workflow](../../references/directing/production-workflow.md), which also owns the retry budgets and the stop rules. Copy the band and the score into this column with the dimension that drove it, and do not invent a second scale here; a plan that grades on its own private words cannot be budgeted against the retry table.

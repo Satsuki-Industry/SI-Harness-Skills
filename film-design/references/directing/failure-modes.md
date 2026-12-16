@@ -1,15 +1,13 @@
 # Failure Modes: Diagnosis and Repair
 
-Load this file when a generated clip is wrong and you need to name the cause, pick the cheapest fix, and decide whether to re-prompt or re-plan the shot.
-
-[../assets/qc-checklist.md](../../assets/directing/qc-checklist.md) is the pass/fail gate you run before delivery. This file is the manual behind it: triage tree, failure codes F1–F19, cost ladder L1–L7, prevention. It is the sole owner of the F-code taxonomy — every other file cites a code and links here rather than restating it. Always quote the code in a repair note so the fix is traceable and so repeated codes surface as process problems.
+Use [the QC checklist](../../assets/directing/qc-checklist.md) for delivery decisions. This guide defines F1–F19, repair levels L1–L7 and prevention. Record codes in each repair note to identify recurring causes. Project limits and approval requirements apply before any retry or design change.
 
 ## Order of operations
 
-1. Run the triage tree. Collect one code per reported symptom — not one code per clip. Two or more codes in the same clip means the shot is over-scoped; go straight to L5. At three, the shot is not over-scoped, it is three shots.
-2. Read each code's Fixes and start at the lowest L number listed. Never skip a level upward without a reason from the skip rule.
-3. Log every generation against the shot. At three failures, stop editing the prompt and apply the three-strike rule.
-4. After the shot is delivered, push the code through the prevention map so it does not recur on shot 12.
+1. Assign one code per distinct failure mechanism. For two or more codes, evaluate L5; for three or more, plan a three-shot split and reassess.
+2. Start with the lowest listed repair level unless a skip rule applies.
+3. Log each generation by shot. Apply the three-strike rule at three failures, or stop earlier at the project limit.
+4. After delivery, use the prevention map to revise the relevant planning step.
 
 Repair-note format, one per failed shot:
 
@@ -20,7 +18,7 @@ Fix applied: L1 add end state + L2 duration 8 s -> 4 s.
 Prevention: Step 6 blocking row lacked an end position.
 ```
 
-When one clip carries more than one code, use the multi-failure form instead. The ordering rule is: diagnose the codes independently, then find the single upstream decision that produced them all — usually duration, shot size, or an over-scoped action — and fix that before you touch any symptom. Fixing symptoms one at a time re-spends the same generation on the same root.
+For multiple codes, use the following form. Diagnose each symptom, then correct their shared cause (often duration, framing or action scope) before individual symptoms.
 
 ```markdown
 Shot 07 — three codes, 2nd generation
@@ -119,7 +117,7 @@ Two user phrasings need splitting by hand:
 
 ## The cost ladder
 
-Try in order. The ladder is ordered by how much of your work each level throws away, not only by money: L1–L4 all cost at least one generation, but L1 discards a sentence, L4 discards a keyframe, and L5 discards the plan. Most people jump to L3 (regenerate and hope) when L1 would have fixed it, and stay at L3 when L5 was the only real answer.
+Order repairs by work discarded as well as cost. L1–L4 require at least one generation to test. L1 replaces a sentence, L4 a keyframe and L5 the plan.
 
 | Level | Move | Real cost | Usually fixes |
 |---|---|---|---|
@@ -133,14 +131,14 @@ Try in order. The ladder is ordered by how much of your work each level throws a
 
 Rules that make the ladder work:
 
-- L3 economics: if two consecutive unchanged pulls fail the *same* way, the failure is deterministic. Stop pulling. A third pull is superstition. If they fail *differently*, one more pull is rational. That budget of two applies to serial re-rolls after a diagnosis, where each pull is buying information. A parallel batch of four identical takes on a Green shot is sampling rather than roulette, and is governed by the band budgets in [production-workflow.md](production-workflow.md), which owns retry economics; the only rule it must obey is that you do not batch a shot whose keyframe or prompt you already suspect.
-- Skip straight to L5 when any of these is true: (a) the shot needs something on the irreducible list; (b) triage returns two or more codes; (c) the action requires more than ~1.5 s of continuous precise contact between hands and an object, or between two people; (d) the clip is longer than 8 s and the failure onset is after second 5; (e) you have already spent three generations.
-- L6 is not defeat. A 0.5 s trim that lands the cut before the melt is a better use of the clip than a fourth generation. See [editing-and-assembly.md](editing-and-assembly.md) for what the cut can absorb. The ladder governs the decision to spend *another generation*; once a clip is in hand and its defect is localized — inside the trim handles, under 8 frames, or a grade mismatch against its neighbour — go straight to L6. That triage is owned by editing-and-assembly.md and outranks the ladder's ordering.
-- Every number on this ladder — the two pulls at L3, the three generations in the skip rule, the 8% at L7 — is a threshold you set in advance so the decision is not made while you are frustrated. They are planning guidance, not measured success rates.
+- **L3:** Stop after two unchanged serial retries with the same failure. If the failure varies, consider one further trial only within the remaining approved budget. A planned parallel sample of four Green takes follows [band budgets](production-workflow.md); never batch a suspect prompt or keyframe.
+- **L5:** Re-plan for (a) an irreducible failure, (b) two or more codes, (c) more than ~1.5 s of precise hand–object or person–person contact, (d) failure after second 5 in a clip longer than 8 s, or (e) three generations already spent.
+- **L6:** Before spending another generation, check [edit options](editing-and-assembly.md). Prioritize L6 for defects inside trim handles, under 8 frames, or limited to a grade mismatch. A 0.5 s trim may avoid another generation.
+- Set thresholds in advance. Counts, time estimates and the 8% L7 threshold are planning guidance, not success rates or authorization.
 
 ## The three-strike rule
 
-After three failed generations of the same shot *design*, **change the shot, not the prompt**. The fourth prompt edit is almost always a re-wording of the second. Pick one of these seven moves — pick exactly one, and regenerate once. The count resets when the design changes; the per-shot ceilings across all designs are the band budgets in [production-workflow.md](production-workflow.md).
+After three failures of the same design, stop prompt edits. Propose exactly one of the seven changes below and, if approved and within budget, test once. Only the design counter resets. Keep cumulative [per-shot ceilings](production-workflow.md) across designs.
 
 | Move | Do this | Use when |
 |---|---|---|
@@ -550,15 +548,15 @@ Track the counts in the retry log described in [production-workflow.md](producti
 
 ## Irreducible failures
 
-These do not respond to prompt craft. As of writing, models across every family this file covers fail them consistently enough to plan around, and the fourth attempt costs the same as the first. Re-test rather than assume if you are reading this a year later — but plan the shot as if the failure stands. The directorial answer is to get the story value without asking for the thing that fails.
+Treat the following as design risks, not universal model limits. Check current capabilities before relying on an exception; otherwise preserve the story function through a different shot design.
 
 - Sustained precise hand work — tying, threading, writing, buttoning, playing an instrument, knife work.
   - Why: hands self-occlude constantly and nothing holds their shape across frames; coherence collapses past roughly 1.5 s of continuous manipulation.
   - Workaround: intent, then off-screen, then result. Medium shot of the person beginning, cut to an insert of the finished object, cut to their face. Or an ECU under 1.5 s with the hand entering frame already in position.
   - Say it like this: "His hand enters frame already holding the needle. He lowers it toward the cloth. 1.2 seconds." Then cut.
 - A hand operating a branded product in one clip — applying the lipstick, twisting the cap, tilting the bottle to camera. The most-requested commercial shot there is, and the one that most reliably fails.
-  - Why: three failures compound and each is independently sufficient. Fine manipulation collapses past roughly 1.5 s of continuous contact (the entry above). The brand mark is letterforms or a trademarked silhouette, so it comes back as its own lookalike (F11). And the hue plus the specular roll-off on lacquer, metal or glass is a discrete target a continuous generator only approximates (F1, Cause 4). Multiply three per-clip probabilities and the fourth attempt is no likelier than the first.
-  - Workaround: the product stays static and the **light** moves. Put the hero on a fixed mark, hold the camera, and travel a soft highlight across it — the shot reads as motion without asking the model to move the one thing that must not change. Give the hand its own clip: it enters already in position, holds under 1.5 s, and contact happens on the cut. Composite the real product over the generated surround wherever the mark or the hue has to be exact.
+  - Why: continuous contact beyond roughly 1.5 s risks hand drift. Letterforms or silhouettes may change (F11); lacquer, metal or glass may lose exact hue or specular roll-off (F1, Cause 4).
+  - Workaround: lock product and camera, moving only a soft highlight. In a separate clip, start with the hand in position, hold under 1.5 s and cut on contact. Composite the real product where exact marks or hue matter.
   - Say it like this: clip A, "The tube is static at frame centre, upright, label facing camera. A soft highlight travels across it left to right over 2 seconds. Camera locked. No hand in frame." Clip B, "Her fingers enter from frame right already closed around the tube and lift it 3 cm. 1.2 seconds." Cut between them.
 - Readable text — signage, letters, newspapers, screens, labels, numbers on a clock face.
   - Why: what comes back is the look of letterforms without the spelling — the right rhythm of strokes, the wrong word.

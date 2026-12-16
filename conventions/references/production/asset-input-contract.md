@@ -9,11 +9,11 @@
 | 正侧双视图 | 同一对象、正交、同一比例和背景；front明确，side为相约90°的left/right |
 | 已有模型/场景 | 文件存在非空、格式可识别；只有实际打开检查后才能声称可打开，纹理等依赖完整性单列 |
 
-图像质量口径见 `media-generation/references/image/audit-standards.md`；双视图见 `media-generation/references/image/consistency-checklist.md`；Tripo实际参数与多视图键名见 `model-generation/modules/generation/tripo.md`。请求仅有单图时按单图契约检查，不能要求先补齐双视图。
+图像质量口径见 `media-generation/references/image/audit-standards.md`；双视图见 `media-generation/references/image/consistency-checklist.md`；Tripo 参数与多视图键名见[版本参考](../../../model-generation/references/generation/tripo-cli.md)与[视图要求](../../../model-generation/references/generation/tripo-views.md)。请求仅有单图时按单图契约检查，不能要求先补齐双视图。
 
 front/side双视图任务缺图或比例不一致时，说明缺项与建议。Tripo客户端位置列表第一张为front；使用API的view-key格式时按真实键名传入，不把列表顺序规则套到所有API形式。
 
-参考隐藏区域用 `pipelines/references/shared/asset-method-selection.md` 的完整性判定；`truncated_unknown` 不能假装已经核验。已有模型加工直接进入 `blender/modules/10-production.md`，不要求重走图像输入。
+参考图中不可见的区域应按[对象完整性](../../../blender/references/production/reference-reconstruction/asset-analysis.md#对象完整性)判定。`truncated_unknown` 不得标记为已核验。已有模型加工直接调用 [Blender 制作](../../../blender/modules/10-production.md)，无需重新提供图像。
 
 结论保留现有字段：
 

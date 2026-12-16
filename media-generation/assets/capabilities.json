@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "owner": "media-generation",
+  "groups": {
+    "prompt": ["modules/prompting/00-entry.md", "modules/prompting/00-reasoning.md"],
+    "inputs": ["modules/images/01-input-validation.md"],
+    "production": ["@inputs", "modules/images/10-image-production.md", "references/image/image-channel.md"]
+  },
+  "capabilities": {
+    "media.video.prompt": {
+      "name": "视频提示词编译",
+      "max_references": 2,
+      "entry": "modules/prompting/00-entry.md",
+      "required": ["@prompt"],
+      "options": {
+        "platform": {"seedance": ["modules/prompting/10-seedance.md"], "h3": ["modules/prompting/11-h3.md"]},
+        "mode": {"base": [], "first-frame": ["modules/prompting/20-first-last-frame.md"], "last-frame": ["modules/prompting/20-first-last-frame.md"], "first-last-frame": ["modules/prompting/20-first-last-frame.md"], "ref2va": []},
+        "audio": {"true": ["modules/prompting/21-audio.md"], "false": []},
+        "continuity": {"true": ["modules/prompting/22-continuity.md"], "false": []}
+      },
+      "rules": [
+        {"when": {"platform": "h3"}, "require": ["mode"]},
+        {"when": {"mode": "ref2va"}, "require": ["platform=h3"], "load": ["references/prompting/h3/ref-en.txt"]},
+        {"when": {"platform": "h3", "mode": "base"}, "load": ["references/prompting/h3/base-en.txt"]},
+        {"when": {"platform": "h3", "mode": "first-frame"}, "load": ["references/prompting/h3/base-en.txt"]},
+        {"when": {"platform": "h3", "mode": "last-frame"}, "load": ["references/prompting/h3/base-en.txt"]},
+        {"when": {"platform": "h3", "mode": "first-last-frame"}, "load": ["references/prompting/h3/base-en.txt"]}
+      ]
+    },
+    "media.image.prompt": {
+      "name": "图像提示词编译",
+      "max_references": 2,
+      "entry": "modules/prompting/00-entry.md",
+      "required": ["@prompt"],
+      "required_options": ["target"],
+      "options": {
+        "target": {"general": ["modules/prompting/32-image-general.md"], "keyframe": ["modules/prompting/30-image-keyframe.md"], "repair": ["modules/prompting/31-image-repair.md"]},
+        "platform": {"gpt-image": ["modules/prompting/12-gpt-image.md"]}
+      }
+    },
+    "media.prompt.review": {"name": "提示词诊断与压缩", "max_references": 2, "entry": "modules/prompting/00-reasoning.md", "required": ["@prompt"]},
+    "media.image.validate": {"name": "图像输入检查", "entry": "modules/images/01-input-validation.md", "requires": ["rules.input"], "required": ["@inputs"]},
+    "media.image.generate": {"name": "图像制作与概念方案", "entry": "modules/images/10-image-production.md", "requires": ["rules.input"], "required": ["@production"]},
+    "media.image.extract": {"name": "独立元素提取", "entry": "modules/images/11-element-extraction.md", "requires": ["rules.input"], "required": ["@production", "modules/images/11-element-extraction.md", "references/image/object-spec-description.md"]},
+    "media.image.dual-view": {"name": "正侧视图制作", "entry": "modules/images/12-dual-view.md", "requires": ["rules.input"], "required": ["@production", "modules/images/12-dual-view.md", "references/image/consistency-checklist.md"]},
+    "media.image.split": {"name": "已有网格图切分", "entry": "modules/images/12-dual-view.md", "required": ["modules/images/12-dual-view.md"], "tools": ["scripts/split_asset_sheet.py"]},
+    "media.image.repair": {"name": "既有图像的受控修复", "entry": "modules/repair/00-entry.md", "required": ["modules/repair/00-entry.md", "references/repair/qa-checklist.md"]}
+  },
+  "aliases": {
+    "image-prompt": "media.image.prompt:target=keyframe",
+    "image-generation": "media.image.generate",
+    "element-extraction": "media.image.extract",
+    "dual-view": "media.image.dual-view",
+    "split-sheet": "media.image.split",
+    "image-repair": "media.image.repair"
+  }
+}

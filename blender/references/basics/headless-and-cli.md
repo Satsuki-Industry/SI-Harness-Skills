@@ -1,53 +1,28 @@
-> **来源项目**：本文件正文抽自一个真实项目（目录名 `2026-09-23-ai-scene-blender-composite`）。
-> 文中出现的路径**已相对化** —— 它们是**该项目内**的相对位置，不是本机绝对路径。
-> 需要原始环境时，按 `environment.md` 的流程确认，不要照抄本文里的路径。
+# Blender 无头调用与故障定位
 
-> 相关跟踪案例与方法见 `references/composite/pitfalls.md`；本文维护通用基础方法。历史行号不作为定位依据，样本环境与当前机器配置分别记录。
+按[环境发现](environment.md)核对实际版本。启动、用户设置及独立审计命令见[基础操作规约](../../modules/00-basics.md)。下列编号保留历史索引；跟踪专项见[跟踪参考](../composite/pitfalls.md)。
 
----
+## 1. 场景及参数
 
-## 无头调用与运行环境
+| 编号 | 症状 | 核查与处理 |
+|---|---|---|
+| 1.12、8.1 | 启动成功，但载入错误场景 | 直接打开工程时，`<blend>` 须在 `--` 之前且先于 `--python`。核对 `bpy.data.filepath` 非空并指向目标，按项目核实引擎。独立设置审计是例外：按其约定在分隔符后传 `--blend`，启动时不预载目标。 |
+| 1.13 | 引擎、色彩、单位或采样与约定不符 | 默认不使用 `--factory-startup`。先只读审计，明确保留项及理由；仅获准后使用 `--apply --output-blend <新副本.blend>`，不得覆盖原件。 |
+| 1.14 | EEVEE、AgX 与异常短的渲染时间同时出现 | 先按 1.12 核实工程身份，再按 1.13 核查启动设置。该组合不证明根因。 |
+| 1.4 | Cycles 性能异常 | 检查用户偏好、实际设备与计算后端。仅在获准使用独立干净环境且需要 GPU 时，按可用后端显式配置设备；无 GPU 时不得承诺 GPU 性能。 |
+| 1.7 | Windows 出现 GBK 编解码错误 | 使用 ASCII 日志标记 `[OK]`、`[NG]`，或设置 `PYTHONIOENCODING=utf-8`，按 UTF-8 解析子进程输出。 |
+| 1.8 | PowerShell 转义改变 `--python-expr` 参数 | 改用独立 `.py` 文件并以 `--python` 传入。 |
+| 1.9、8.3 | 空参数导致后续选项错位 | 区分占位空项与缺失值。仅跳过明确可忽略的空项；`--grid ""` 等缺值情形须按目标脚本契约处理，不得误用下一选项。 |
+| 8.2 | 截断日志后非零退出 | `Select-Object -First N` 可能提前中断上游。用 `Out-File` 保留完整日志，再核对原生退出码和实际产物；不得直接判为成功。 |
 
-## 一、无头调用与运行环境
+## 2. 上下文与数据刷新
 
-| # | 现象 | 根因 | 对策 |
-|---|---|---|---|
-| 1.1 | `bpy.ops.clip.detect_features` 报 `context is incorrect` | 跟踪算子要求 `CLIP_EDITOR` 上下文，无头模式没有 | 借一个 Area 改成 `CLIP_EDITOR`（`clip_context.py`），用完还原。**92 个 `clip.*` 算子在 4.5.2 / 5.0.0 / 5.2.2 上无差异** |
-| 1.2 | `space.frame_current` 不存在 | 属性名不同 | 用 `space.clip_user.frame_current` |
-| 1.3 | `bpy.data.screens.new()` 不存在 | 该 API 未实现 | 借用/改现有 Area 的 `Area.type`（无头下**可写**） |
-| 1.4 | 单帧渲染 6 分钟 | ~~`--factory-startup` 重置**偏好** → Cycles 退回 CPU、**0 个设备**~~ **根因就是"剥掉了用户偏好"**：本机用户偏好是 `optix` + 2×RTX 5070 Ti ⇒ **不加 `--factory-startup` 即可**（实测 **6 min/帧 → 90–131 s/帧**）。只有确实需要剥掉偏好的干净会话里，才要显式 `addon_utils.enable("cycles")` + `compute_device_type='OPTIX'` + 启用非 CPU 设备 + `cycles.device='GPU'` |
-| 1.13 🔴 | **交付件带着不是用户的设置**：`engine=BLENDER_EEVEE`、`view_transform=AgX`、`cycles.device=CPU`、`unit=CENTIMETERS→METERS`、`samples=4096`。用户打开后**要逐个改**；且双方环境不同 ⇒ **出问题无法复现、无法纠错** | 默认写法用了 `--factory-startup`（**忽略 `userpref.blend` 与 `startup.blend`**），新建场景于是沿用了 **Blender 出厂默认**，而不是**用户的启动文件**。⚠️ 这些值**是写进 `.blend` 的** ⇒ 交付物本身就是错的，不是"环境差异可以接受" | ① **默认不加 `--factory-startup`**；② 交付前跑 `scripts/basics/audit_blender_settings.py --blend <产物> --keep "<刻意保留>" [--apply]`，**退出码 2 = 有非刻意差异**；③ 刻意保留的键（如全片规格 `render.fps` / 分辨率 / 帧范围）必须显式列出并在项目文档写理由。⚠️ 判据是"**用户基线**"不是"出厂默认" |
-| 1.14 ⚠️ | **同一签名有两个不同病因**：`engine=EEVEE` + `view_transform=AgX` + 出图极快 | ① `1.12`：`<blend>` 放在 `--` 之后，**根本没打开场景**；② `1.13`：用 `--factory-startup` 新建场景，**沿用出厂默认** | 看到这组签名**两个都要查**：先断言 `bpy.data.filepath` 非空（排除 ①），再跑设置审计（排除 ②） |
-| 1.5 | 动作作用在**旧场景**上 / 试渲崩溃 / 存盘损坏 | `bpy.ops.wm.open_mainfile`、`read_factory_settings` 会**摧毁**旧 Scene 对象 | 重开后**重新取全部引用**（`sc`/`cg`/`rl`/`vl`/depsgraph）。**本项目重复犯过 2 次** |
-| 1.6 | 改完物体后测量值不对 | 旧 depsgraph 给出过期的 evaluated mesh | 改完调 `view_layer.update()` 并**重新取** `evaluated_depsgraph_get()` |
-| 1.7 | `UnicodeEncodeError: 'gbk' codec` | Windows 控制台编码 | 日志用 ASCII 标记（`[OK]`/`[NG]`），或设 `PYTHONIOENCODING=utf-8` |
-| 1.8 | PowerShell 里 `--python-expr` 引号被吃 | shell 转义 | **写成 .py 文件**再 `--python` |
-| 1.9 | 参数解析错位 | 传了空字符串参数（如 `--grid ""`） | 解析时**跳过空 argv 元素** |
-| 1.10 | 两个 File Output 节点同名 → **互相覆盖** | 多节点用了同一 `file_name` | 每个节点**必须**不同名；脚本加**重名断言**（实测：两个都叫 `PASSES_A`，磁盘上只剩一个，**而渲染照样报告成功**） |
-| 1.11 | 重定向输出目录时把通道节点的名字也覆盖了 | 批量设 `file_name = prefix` | 主图节点用 prefix，`__PASS_*` 节点**加前缀但保留原名** |
-| 1.12 | **`<blend>` 放在 `--` 之后，静默渲染默认立方体** | Blender 把 `--` 之后全当脚本参数，**不打开场景** | `<blend>` 必须在 `--` **之前**；脚本断言 `bpy.data.filepath` 非空 + 引擎是 CYCLES。实测症状：EEVEE / AgX / **1.9 秒出图**、**零报错** |
+- **1.1–1.3**：`bpy.ops.clip.detect_features` 报 `context is incorrect` 时核对 `CLIP_EDITOR`。可在已授权的隔离实例临时复用现有 Area 的 `type`，结束后恢复。勿依赖 `bpy.data.screens.new()`；使用 `space.clip_user.frame_current`，不是 `space.frame_current`。不同版本须先核对 API。
+- **1.5**：`bpy.ops.wm.open_mainfile` 或 `read_factory_settings` 后旧场景引用失效，须重新取得场景、合成组、渲染层、视图层和依赖图。本条不是重置工程的授权。
+- **1.6**：修改后先调用 `view_layer.update()`，再以 `evaluated_depsgraph_get()` 获取新依赖图并重新求值网格。
 
----
+## 3. 输出与判定
 
-## 二、相机跟踪与解算（阶段 ⑦⑧）
-
-
----
-
-> 相关跟踪案例与方法见 `references/composite/pitfalls.md`；本文维护通用基础方法。历史行号不作为定位依据，样本环境与当前机器配置分别记录。
-
----
-
-## 命令行与路径
-
-## 八、命令行与路径
-
-| # | 坑 | 症状 | 对策 |
-|---|---|---|---|
-| 8.1 | **`<blend>` 写在 `--` 之后** | 静默渲染 factory 默认立方体（EEVEE/AgX/1.9s），**零报错** | `<blend>` 在 `--` **之前**；加强断言 |
-| 8.2 | `Select-Object -First N` 截断管道 | 上游进程被杀，**exit code 1** | 别把非零退码当命令失败；要看真错误就用 `Out-File` 存全量日志 |
-| 8.3 | 空参数 `--grid ""` | 参数错位 | 跳过空 argv 元素 |
-
----
-
-## 九、跟踪求解（627 帧手机手持案例，2026-09-24）
+- **1.10**：按[文件输出规则](render-and-passes.md)检查各节点最终文件路径；节点显示名不是判据。渲染成功仍须核对磁盘中的文件数与内容。
+- **1.11**：批量重定向时，主图可使用目标前缀；`__PASS_*` 通道节点加前缀后须保留原名，不得统一重写为相同 `file_name`。
+- 运行脚本应核实 `--python-exit-code 2` 等退出码转发要求。发生超时或异步结果未知时，先查询原进程和输出，不能自动重发。设置审计中 `NO_TARGET` 仅表示采集基线；有硬差异、操作错误或重开不符时停止交付。

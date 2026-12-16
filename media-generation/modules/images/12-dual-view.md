@@ -44,7 +44,7 @@
 | 背景 | 纯白背景 |
 | 数量与顺序 | 2 张：第 1 张必须为 front |
 
-> 若用于Tripo多视图建模，按 `model-generation/modules/generation/tripo.md` 复核输入；单独双视图请求不因此提交3D任务。
+> 用于 Tripo 多视图建模时，按[多视图要求](../../../model-generation/references/generation/tripo-views.md)复核输入。仅制作双视图时不得提交 3D 任务。
 
 ## 4. 执行流程
 
@@ -54,7 +54,7 @@
 4. **迭代**：不通过 → 改提示词/种子/重新生成，最多 2 次且受现有授权约束；仍失败 → 返回原因。改走其他通道时先核对能力与授权。
 5. **切图**：通过后使用 [split_asset_sheet.py](../../scripts/split_asset_sheet.py)，`--layout dual --object-id <object_id> --side left|right --source <同图双视图> --output-dir <新目录>`。输出`{object_id}_front.png`（画面左）、`{object_id}_side.png`（画面右）及含语义view_keys、像素框和哈希的`split_manifest.json`。必须显式指定物体左/右侧；切图不自动判断正交或身份。默认不缩放，分辨率不可等分时返回；留白/分隔线裁边只能统一声明，不能切掉对象或独立拉伸两视图。裁后复查边界、比例和视图语义。
 
-交给Tripo官方CLI前，按[标准视图准备](../../../model-generation/scripts/generation/prepare_tripo_views.py)从切图回执生成精确front/left/right文件名；执行、授权及恢复见[Tripo适配](../../../model-generation/modules/generation/tripo.md)。
+交给 Tripo 官方 CLI 前，在已授权的新目录中按[标准视图准备](../../../model-generation/references/generation/prepare-views.md)核对回执并准备 front/left/right 文件。后续调用按[模型入口](../../../model-generation/SKILL.md)区分新建与原任务恢复。
 
 ## 5. 落盘
 

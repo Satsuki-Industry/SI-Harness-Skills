@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "owner": "conventions",
+  "groups": {},
+  "capabilities": {
+    "rules.guard": {
+      "name": "公共保护", "entry": "modules/01-guard.md",
+      "required": ["modules/01-guard.md"]
+    },
+    "rules.common": {
+      "name": "任务分流、授权与证据", "entry": "modules/00-common.md",
+      "required": ["modules/00-common.md"]
+    },
+    "rules.project": {
+      "name": "制作工程规约", "entry": "modules/20-production-projects.md",
+      "required": ["modules/20-production-projects.md"],
+      "tools": ["scripts/production/workspace_scope.py", "scripts/production/validate_state.py"]
+    },
+    "rules.product": {
+      "name": "产品视频接入与质检", "entry": "references/production/product-video-conditions.md",
+      "required": ["references/production/product-video-conditions.md"]
+    },
+    "rules.video": {
+      "name": "短剧与 MV 接入、交接及专项判据", "entry": "references/production/video-conditions.md",
+      "required": ["references/production/video-conditions.md"]
+    },
+    "rules.video-qc": {
+      "name": "短剧与 MV 共用质检", "entry": "references/production/shared-video-conditions.md",
+      "required": ["references/production/shared-video-conditions.md"]
+    },
+    "rules.asset": {
+      "name": "3D 资产接入与验收", "entry": "references/production/3d-asset-conditions.md",
+      "required": ["references/production/3d-asset-conditions.md"]
+    },
+    "rules.input": {
+      "name": "资产输入与兼容字段", "entry": "references/production/asset-input-contract.md",
+      "required": ["references/production/asset-input-contract.md"]
+    },
+    "rules.review": {
+      "name": "结项只读复盘", "entry": "references/production/review-conditions.md",
+      "required": ["references/production/review-conditions.md"]
+    },
+    "rules.retention": {
+      "name": "过程工程保留与存储复核", "entry": "references/production/engineering-retention.md",
+      "required": ["references/production/engineering-retention.md"], "tools": ["scripts/production/plan_retention.py"]
+    },
+    "rules.software": {
+      "name": "软件项目规约", "entry": "modules/30-software-projects.md",
+      "required": ["modules/30-software-projects.md"]
+    },
+    "rules.change": {
+      "name": "开发基线与局部实现", "entry": "references/development/10-change.md",
+      "required": ["references/development/10-change.md"]
+    },
+    "rules.testing": {
+      "name": "测试、诊断与证据", "entry": "references/development/20-testing.md",
+      "required": ["references/development/20-testing.md"]
+    },
+    "rules.host": {
+      "name": "宿主隔离与外部恢复", "entry": "references/development/30-host-integration.md",
+      "required": ["references/development/30-host-integration.md"]
+    },
+    "rules.release": {
+      "name": "版本管理、发布与恢复", "entry": "references/development/40-release-recovery.md",
+      "required": ["references/development/40-release-recovery.md"]
+    },
+    "rules.protocol": {
+      "name": "变更单与两类审查", "entry": "references/development/change-protocol.md",
+      "required": ["references/development/change-protocol.md"]
+    },
+    "rules.contract": {
+      "name": "开发执行清单契约", "entry": "references/development/execution-contract.md",
+      "required": ["references/development/execution-contract.md"]
+    },
+    "rules.github": {
+      "name": "GitHub 操作与认证", "entry": "references/development/github-operations.md",
+      "required": ["references/development/github-operations.md"]
+    },
+    "rules.profile": {
+      "name": "技能与插件专项验收", "entry": "references/development/skill-and-plugin-profiles.md",
+      "required": ["references/development/skill-and-plugin-profiles.md"]
+    }
+  },
+  "aliases": {"input-validation": "rules.input"}
+}

@@ -10,8 +10,7 @@ permits Blockout only. Do not edit formal
 topology for a part whose physical role, separation reason, construction method, connection method,
 final object ownership, or route-changing uncertainty remains unresolved.
 
-The Router owns route, stage, retry, and rollback state. This module owns direct mesh construction and
-local topology evidence only; it must not restart analysis or choose a replacement route.
+Return direct mesh construction and local topology evidence to the Router. Do not restart analysis or reroute.
 
 Read `part_review_scores.json` before each part transaction. Continue independent parts when a
 non-critical part is paused. Never touch a part marked `needs_user_review`; do not turn its local

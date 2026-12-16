@@ -9,8 +9,7 @@ an already working Blender system.
 Follow `references/production/router/system-choice-contract.md` and
 `references/production/router/production-protocol.md`.
 
-- The Router alone owns `task_route.json`, `stage_state.json`, retry budgets, rollback, and pauses.
-- This module discovers candidates and inspects their public interface and provenance.
+- Inspect candidate interfaces and provenance only. `task_route.json` and `stage_state.json` remain under Router control.
 - The Router-selected domain module owns whether a candidate is used and how it is integrated:
   - geometry graph: `modules/production/08-geometry-nodes-studio.md`;
   - repetition, source dependencies, and procedural route: `modules/production/07-procedural-systems.md`;

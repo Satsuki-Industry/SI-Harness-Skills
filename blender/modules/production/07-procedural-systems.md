@@ -4,10 +4,9 @@ Use procedural systems for repetition, distribution, fields, and reusable relati
 
 ## Suite Authority
 
-Follow `references/production/router/production-protocol.md` and
-`references/production/router/native-component-contract.md`. The Router owns route,
-stage, budgets, rollback, and pauses. This module owns source systems, native modifiers, curves,
-instances, and procedural evidence only; it may not restart analysis or reroute the task.
+Follow [production controls](../../references/production/router/production-protocol.md) and [native component requirements](../../references/production/router/native-component-contract.md). Return evidence to the [Router](../10-production.md#状态权威).
+
+Report sources, modifiers, curves, instances and procedural evidence. Do not restart analysis or reroute.
 
 Reversible Blockout may use semantic anchors and provisional source/control objects. Formal systems
 require approved affected parts and formal sources. Report local failures as repair requests.

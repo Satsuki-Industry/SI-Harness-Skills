@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "owner": "model-generation",
+  "groups": {
+    "inputs": ["modules/01-input-validation.md"],
+    "status": ["modules/generation/tripo.md"],
+    "service": ["@status", "references/generation/tripo-cli.md"],
+    "views": ["references/generation/tripo-views.md"],
+    "planning": ["@service", "@inputs", "modules/20-3d-generation.md"]
+  },
+  "capabilities": {
+    "model.validate": {
+      "name": "模型输入检查", "entry": "modules/01-input-validation.md", "batch_scope": "plan",
+      "requires": ["rules.input"], "required": ["@inputs"], "options": {"multiview": {"true": ["@views"]}}
+    },
+    "model.views": {
+      "name": "Tripo 标准视图准备", "entry": "references/generation/prepare-views.md", "batch_scope": "views",
+      "requires": ["rules.input"], "required": ["@service", "@inputs", "@views", "references/generation/prepare-views.md"], "tools": ["scripts/generation/prepare_tripo_views.py"]
+    },
+    "model.plan": {
+      "name": "生成路线与费用预检", "entry": "modules/20-3d-generation.md", "batch_scope": "plan",
+      "requires": ["rules.input"], "required": ["@planning"]
+    },
+    "model.generate": {
+      "name": "Tripo 新建模型", "entry": "modules/generation/new-task.md", "batch_scope": "$input",
+      "requires": ["rules.input"], "required": ["@planning", "modules/generation/new-task.md"], "required_options": ["input"],
+      "options": {"input": {
+        "text": ["references/generation/tripo-text.md"],
+        "image": ["references/generation/tripo-image.md"],
+        "multiview": ["@views", "references/generation/tripo-multiview.md"]
+      }}
+    },
+    "model.status": {
+      "name": "查询原任务", "entry": "modules/generation/tripo.md", "batch_scope": "query",
+      "required": ["@status"]
+    },
+    "model.recover": {
+      "name": "恢复查询与等待", "entry": "modules/generation/recover.md", "batch_scope": "query",
+      "required": ["@status", "modules/generation/reconcile.md", "modules/generation/recover.md"]
+    },
+    "model.reconcile": {
+      "name": "缺少原任务 ID 时只读对账", "entry": "modules/generation/reconcile.md", "batch_scope": "query",
+      "required": ["@status", "modules/generation/reconcile.md"]
+    },
+    "model.download": {
+      "name": "下载原任务成果", "entry": "modules/generation/download.md", "batch_scope": "download",
+      "required": ["@status", "modules/generation/download.md"]
+    },
+    "model.convert": {
+      "name": "Tripo 新建转换任务", "entry": "modules/generation/convert.md", "batch_scope": "convert",
+      "required": ["@service", "modules/generation/convert.md"]
+    },
+    "model.review": {
+      "name": "模型技术验收与来源记录", "entry": "modules/30-asset-review.md", "batch_scope": "review",
+      "required": ["modules/30-asset-review.md"],
+      "options": {"source": {"tripo": ["references/generation/tripo-api.md"], "blender": ["blender/references/production/asset-specs.md"]}}
+    }
+  },
+  "aliases": {
+    "3d-generation": "model.plan",
+    "tripo-generation": "model.plan",
+    "tripo-inputs": "model.views",
+    "tripo-status": "model.status",
+    "tripo-convert": "model.convert",
+    "asset-review": "model.review"
+  }
+}

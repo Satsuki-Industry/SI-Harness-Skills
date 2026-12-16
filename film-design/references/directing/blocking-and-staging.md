@@ -265,11 +265,12 @@ Worked: the same woman leaves the same room, three ways. `Exits frame-right at c
 
 ## Eyeline and attention
 
-- Where a character looks is an instruction to the audience. They will look there roughly one beat later. An unmotivated eyeline is a lie the audience will try to honour and then resent.
-- The look-then-reveal structure: Shot 1 is the look — a face near a frame edge, eyeline pointed off-frame; Shot 2 is the thing, framed from roughly the looker's height and angle. Cost: two clips. Payoff: the audience builds the geography themselves and the model never has to render two subjects in one frame.
-- False eyeline as tension: point the look off-frame at nothing and either never pay it off, or pay it off somewhere else. Hold the look 1.5–3 s past comfortable. Use once; twice teaches the audience to stop believing you.
-- Height rule: generate the reverse at a camera height matching the looker's eye height, or the two clips will not read as the same room. A seated person's view of a stander is a low angle; render that reverse from standing eye level and the geometry lies — most obviously in interrogation and bedside scenes. Keep the metre value in the shot plan for yourself, but put the *consequence* in the prompt ("the camera sits below his shoulder line and the ceiling is visible behind him"), because models honour visible geometry far more reliably than numbers. Height ladder in [cinematic-language.md](cinematic-language.md).
-- For the axis of action (180-degree rule) and eyeline-match continuity across cuts, see [cinematic-language.md](cinematic-language.md).
+- **Eyeline:** A look directs attention, often about one beat later. Establish what motivates it.
+- **Look and reveal:** Frame the face near an edge, looking off screen. Cut to its target from the observer’s approximate eye height and angle. Two clips can establish spatial relationships without a two-subject render.
+- **False eyeline:** For tension, withhold or displace the reveal. Hold 1.5–3 s beyond the expected cut. Use sparingly; repetition weakens the cue.
+- **Height:** Match the observer’s eye height in the reverse. A seated observer looking at a standing person requires a low angle. This matters especially in interrogation and bedside scenes.
+- Keep measured height in the shot plan. Describe its visible effect in the prompt: “the camera sits below his shoulder line and the ceiling is visible behind him”.
+- For the height ladder, 180-degree axis and eyeline matches, see [cinematic-language.md](cinematic-language.md).
 
 Worked, two clips: (1) MCU, a woman at the right edge of frame, eyes pointed off frame-left and slightly down, held 2 s past comfortable, one blink; (2) locked wide from her eye height, angled frame-left, of a kitchen table with two mugs on it and only one of them steaming. Neither clip contains two people, neither asks the model to invent anything, and between them the audience has built a room, a relationship, and an absence.
 

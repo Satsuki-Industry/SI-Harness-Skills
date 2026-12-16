@@ -4,9 +4,7 @@ Load this file when the user asks about shot effort, retry cost, design dependen
 
 ## The loop
 
-Eight gates. A gate is a question with a yes/no answer and a named place to go back to when the answer is no. Nothing advances on "it's probably fine".
-
-Gate numbers below are execution-loop numbers, not the 13-step pipeline. The "Pipeline" column maps each gate onto the pipeline steps it consumes, so "go back to gate 1" and "go back to pipeline step 6" stay distinguishable in a review note.
+Each check requires a clear pass or return point. Gate numbers refer to this review loop; the Pipeline column maps them to the 13 directing steps. Cite the numbering system in review notes.
 
 | Gate | Step | Pipeline | Input | Gate question | Passes when | On fail, return to |
 |---|---|---|---|---|---|---|
@@ -19,24 +17,18 @@ Gate numbers below are execution-loop numbers, not the 13-step pipeline. The "Pi
 | 7 | Review | 12–13 | Assembled cut, sound bed | Does the scene do the job the beat sheet said it would? | Someone who has not seen the plan can state the dramatic question after one viewing | Gate 1. A cut cannot be fixed at gate 6 if the plan was wrong |
 | 8 | Deliver | — | Approved cut plus source | Can a stranger rebuild this without asking you a question? | The handoff package below is complete | Whichever artefact is missing |
 
-Sound is the step most often discovered late. Pipeline step 11 is written at gate 1 alongside the shot plan and executed at gate 6, not invented after picture lock — by then the cut has been trimmed to a rhythm that leaves no room for it, and every fix costs a re-trim.
+Plan sound (Step 11) at gate 1 and assemble it at gate 6. Reserve time for sound before picture lock.
 
 ## The hard gate
 
-Never spend a video generation on an unapproved keyframe（关键帧）. It is the rule this file exists to enforce, and it has exactly two carve-outs, listed below.
+Do not generate video from an unapproved keyframe. Record the approved filename and version in the approval log. Verify identity, clothing, framing, lens character, light direction, palette and set dressing in the still; motion cannot reliably repair them. Historical still costs were roughly one order of magnitude lower than video; check current prices.
 
-The cost logic: in image-to-video, the still already carries identity, wardrobe, framing, lens feel, light direction, palette, and set dressing. Motion adds failure surface, it does not repair anything. So a clip generated from an 80%-correct frame is at best 80% correct and usually worse, because the model interpolates the wrong parts too. Meanwhile a still typically returns far faster than a clip and at a much lower credit cost — as of writing that gap is roughly an order of magnitude on the platforms covered by this method, but treat the direction as stable and the number as something to re-check against your platform's current pricing. The still is the cheapest place in the pipeline to be wrong. Fail there on purpose.
-
-The practical form: no video generation without an approved, named, versioned keyframe file recorded in the approval log.
-
-Two carve-outs are licensed, and they are licensed because the thing the gate protects — identity — is not at stake in either.
+Only the following two routes may omit a keyframe. Neither waives project approval or cost limits:
 
 1. **A labelled text-to-video feasibility probe.** You have written the word *probe* on it and budgeted it as throwaway. It answers "is this motion achievable at all", and nothing it returns is delivered. The moment you find yourself trying to keep one, it was not a probe and it goes through the gate.
 2. **A shot with no legible face in it** — an environment plate, a faceless insert, a detail, a texture, a hand at a size where the hand is the subject and no identity is readable. Text-to-video is a legitimate production route for these, not just a probe: there is no face to drift, so the cheapest place to be wrong is the returned clip itself. They still have to match their neighbours, so judge them against the continuity axes on return — geography, light direction, palette and lens feel all drift in a plate exactly as readily as in a close-up.
 
-Anything with a face in frame goes through an approved keyframe, whatever the shot size and however short the clip. "It is only two seconds" and "it is only a wide" are the two sentences that precede most identity failures.
-
-Corollary: when a clip fails on identity, wardrobe, framing, or light, do not rewrite the motion prompt. Go back to the frame. The concrete shape of that mistake:
+Face-bearing production shots require an approved keyframe regardless of size or duration. For identity, wardrobe, framing or lighting errors, check the still before revising the motion prompt.
 
 ```text
 WRONG  kf v02 has the key on the wrong side. Six motion prompts follow, each adding
@@ -129,7 +121,7 @@ Every number here is planning guidance for sizing a schedule — not a measured 
 | Amber | 3–8 | 3–6, serial | 30–90 min | If you pass 12 clip generations, stop prompting and change the shot |
 | Red, after splitting | 6–15 per half | 6–15 per half | 2–5 h | If a half still fails after a full split, cut the beat or cover it in sound |
 
-Count generations, not "attempts": a batch of four is four generations even though it is one decision. A *generation* here is one clip the tool returned, kept or discarded — it is a cost, not an asset. That is a different quantity from the takes you end up cutting from, which is what the footage-ordering arithmetic in [editing-and-assembly.md](editing-and-assembly.md) counts; do not feed one number into the other's formula. On this file's counting, a 20-shot Amber-heavy scene plans out at 60–120 clip generations before you count the Red shots, so budget 150 and not 20. First-time users plan for 20 and lose the schedule in the first afternoon. Keep a running tally per shot; the tally is what tells you a shot was mis-scored, and it is the only number in this section that is a measurement.
+For a planning estimate, count generations, not "attempts": a batch of four is four generations even though it is one decision. Planning quantities and stop suggestions are not approval gates or permission to pay. Record actual submissions and fees using the execution channel; stop when the first applicable business gate, execution limit or authorization boundary is reached. A *generation* here is one clip the tool returned, kept or discarded — it is a cost, not an asset. That is a different quantity from the takes you end up cutting from, which is what the footage-ordering arithmetic in [editing-and-assembly.md](editing-and-assembly.md) counts; do not feed one number into the other's formula. On this file's counting, a 20-shot Amber-heavy scene plans out at 60–120 clip generations before you count the Red shots, so budget 150 and not 20. First-time users plan for 20 and lose the schedule in the first afternoon. Keep a running tally per shot; the tally is what tells you a shot was mis-scored, and it is the only number in this section that is a measurement.
 
 Scored scene, using the six-shot bus-shelter example from [continuity-bible.md](continuity-bible.md). Columns are Action / People / Camera / Duration / Interaction / Continuity.
 

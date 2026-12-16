@@ -1,15 +1,8 @@
-# 短剧与 MV 的影视生成检查
+# 短剧与 MV 共用检查流程
 
-产品广告的门禁仍由产品视频模块定义。本文件供短剧/MV 共用，不引入产品保真或广告卖点要求。
-检查内容的唯一来源是 `film-design/assets/directing/qc-checklist.md`、其关键帧模板，以及相关表演/空间/声音专业规则；记录格式遵循 `conventions/modules/20-production-projects.md`。
+适用于[短剧](../video/short-drama.md)与 [MV](../video/music-video.md)。各节点通过后返回所属管线；未通过时按[停止与复验规约](../../../conventions/references/production/shared-video-conditions.md#停止与复验)暂停或返回受影响节点。
 
-| 时点 | 放行条件 | 记录 |
-|---|---|---|
-| ⑤ 完成后、⑥⑦ 执行前 | 提示词推演已完成，`reasoning_gate.status == passed`；PRE ≥80/100 且无 blocker | `00_SPEC/gates.json` + `03_QC/Doc/gate_pre_V<N>.md` |
-| 每张关键帧后 | 关键帧模板的适用检查全过；身份、空间、文字与表演无关键漂移 | `03_QC/Doc/gate_keyframe_<镜号>_V<N>.md` |
-| 每段视频后 | POST ≥80/100 且无 blocker；按项目检查声音口型和实际起终态 | `03_QC/Doc/gate_clip_<镜号>_V<N>.md` |
-| 完成组接后 | SEQUENCE ≥85/100 且无 blocker；短剧查叙事/表演连续性，MV 查音乐时间与节奏 | `03_QC/Doc/gate_sequence_V<N>.md` |
-
-把适用项、证据、未通过原因写进门记录，汇总到 `03_QC/Doc/scorecard_index.md`。非适用项说明原因，不虚构满分。
-同一镜同一门连续三次不过，停止同类生成重试，记录失败归因并提出改方向或拆镜的选择；已有授权不扩展为无限付费重试。
-`validate_state.py` 检查记录和产物一致性，不替代视觉判门，也不单独构成执行生成的授权。
+- **⑤完成后、⑥及⑦执行前**：调用[提示词与 PRE 门](../../../conventions/references/production/shared-video-conditions.md#提示词与-pre-门) → 通过后进入相应生成节点；未通过则返回⑤或修正上游输入。
+- **每张关键帧完成后**：调用[关键帧门](../../../conventions/references/production/shared-video-conditions.md#关键帧门) → 所需关键帧均通过后进入⑦前检查；未通过则返回⑥，提示词问题返回⑤。
+- **每段视频完成后**：调用[POST 门](../../../conventions/references/production/shared-video-conditions.md#post-门) → 通过后进入组接；未通过则返回⑦或对应上游节点。
+- **组接完成后**：调用[SEQUENCE 门](../../../conventions/references/production/shared-video-conditions.md#sequence-门) → 通过后返回所属管线交付；未通过则返回组接或对应片段。尚未组接时返回所属管线的素材交接分支。

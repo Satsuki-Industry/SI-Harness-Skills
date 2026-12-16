@@ -3,11 +3,11 @@
 """validate_state.py — 跨管线的「状态一致性」检查器（core 校验器 + 管线 schema）。
 
 用法:
-    python scripts/validate_state.py <项目根目录>                    # 自动识别管线 schema
-    python scripts/validate_state.py <项目根目录> --schema product-video
-    python scripts/validate_state.py <项目根目录> --schema 3d-asset
-    python scripts/validate_state.py <项目根目录> --tolerance 3600 --json
-    python scripts/validate_state.py                                 # 只做 skill 自检(引用成链)
+    python -B scripts/production/validate_state.py <项目根目录>  # 自动识别管线 schema
+    python -B scripts/production/validate_state.py <项目根目录> --schema product-video
+    python -B scripts/production/validate_state.py <项目根目录> --schema 3d-asset
+    python -B scripts/production/validate_state.py <项目根目录> --tolerance 3600 --json
+    python -B scripts/production/validate_state.py              # 仅执行 skill 自检
 
 退出码:
     0 = 没有 BLOCK(允许有 WARN)
@@ -21,8 +21,8 @@
     本脚本把「一致性」变成一条能跑、会说"不"的命令。
 
 两层结构(见 project-conventions §6.1):
-    core(本文件,与管线无关)  C1..C12 通则;不写死任何目录名、编号、关卡数
-    schema(scripts/schemas/<管线>.json)  state_dir / doc_dirs / required_files /
+    core(本文件)  C1..C12 通则；已冻结的旧声明通过独立的兼容投影适配
+    schema(scripts/production/schemas/<管线>.json)  state_dir / doc_dirs / required_files /
         stages(关卡编号·名称·圆圈字符·产物) / tolerance_seconds / artifact_globs /
         shot 目录与门记录正则 / 决策 ID 正则 / artifact_placement / deliverable_dirs
         等全部管线差异
@@ -39,8 +39,8 @@
     C9  gates.json(如 schema 声明了)结构合法
     C10 目录拓扑:没有未声明的顶层目录;顶层目录名必须匹配命名规范;声明的类别目录不缺失
     C11 产物落位(如 schema 声明了 artifact_placement):同类产物只有一个家
-    C12 交付物唯一家(如 schema 声明了 deliverable_dirs):「最终交付物」存在且落在**任一**交付目录内
-        (交付物按类型分家:blend 类在 `02_PROJ/blender/`,视频/序列帧类在 `05_OPS/`)
+    C12 交付定位(如 schema 声明了 deliverable_dirs): v2 已发布成果在 ../DELIVERABLES/ 内，
+        旧布局沿用各自声明；未发布时记录「未产出」。路径可用不代表验收通过。
 
 关于 C10..C12(2026-09-24 新增,原因见 project-conventions §1.6):
     这以前是三个洞 —— 实测事故:相机跟踪项目的 88 个 .blend 散在 6 个目录里,
@@ -99,8 +99,7 @@ def _in_free_zone(rel: Path, suffixes: tuple[str, ...] = DEFAULT_FREE_ZONE_SUFFI
       ① `_` 开头的目录段(`_work/`、`_raw/`),或
       ② `_IP` 结尾的目录段(`S5_Track_IP/`)
 
-    即算。自由区里的东西按规约"任何时刻可删",所以它既不参与状态新鲜度判定,
-    也不受产物落位约束 —— 这是**天生豁免**,不必逐条声明。
+    即算。此类目录不参与新鲜度、产物落位检查；豁免不构成删除授权。
     """
     for part in rel.parts[:-1]:
         if part.startswith("_"):
@@ -583,12 +582,49 @@ def count_artifacts(root: Path, relpaths: list[str]) -> tuple[int, list[str]]:
     return total, hits
 
 
-def check_gate_order(root: Path, text: str, schema: Schema, rep: Report) -> None:
+def _asset_stage_projection(root: Path, text: str, schema: Schema, gates: dict[int, str],
+                            rep: Report, delivery: str | None) -> tuple[dict[int, tuple[int, list[str], str]], set[int]]:
+    """Adapt frozen 3D declarations without rewriting schema, stage names or checkboxes."""
+    counts = {}
+    not_applicable = set()
+    if 2 in gates:
+        # The old generic evidence parent also holds geometry, lighting and review files.
+        paths = [p for p in schema.stages_by_num[2].artifacts if p != '03_QC/Evidence']
+        paths.extend(['03_QC/Evidence/images', '03_QC/Evidence/image'])
+        n, hits = count_artifacts(root, paths)
+        counts[2] = (n, hits, ', '.join(paths))
+        note = re.search(r'(?m)^[ \t]*(?:[-*][ \t]+)?(?:各阶段已做事项与不适用项[:：][ \t]*)?'
+                         r'②[ \t]*不适用[ \t]*[:：][ \t]*\S', text)
+        if note:
+            if gates[2] != STATUS_TODO:
+                rep.block('② 已登记进行中或已完成，不得同时声明整阶段不适用；请按对象核实范围')
+            elif not n:
+                # Exempt only from the gap warning. The artifact conflict still takes precedence.
+                not_applicable.add(2)
+    if 4 in gates:
+        # C12 remains the sole path verifier; a missing or invalid reference is not evidence.
+        # In v2, work renders in 05_OPS cannot start or complete publication.
+        selected = delivery if delivery is not None else check_deliverable(root, text, schema, Report())
+        if getattr(schema, 'shared_project_delivery', False):
+            counts[4] = (int(bool(selected)), [selected] if selected else [], '未发布或缺少有效的 ../DELIVERABLES/ 定位')
+        elif gates[4] == STATUS_DONE and selected:
+            target = root / selected
+            if target.is_file() or next(_workspace_scope().walk_files(target), None) is not None:
+                counts[4] = (1, [selected], selected)
+    return counts, not_applicable
+
+
+def check_gate_order(root: Path, text: str, schema: Schema, rep: Report, *, delivery: str | None = None) -> None:
     gates = parse_gates(text, schema)
     if not gates:
         rep.warn(f"状态文档里没找到形如 `{schema.stage_example}` 的关卡清单,跳过关卡顺序检查")
         return
 
+    counts, not_applicable = {}, set()
+    if schema.name == '3d-asset':
+        root = _workspace_scope().audit_root(root)
+        schema = schema_for_scope(root, schema)
+        counts, not_applicable = _asset_stage_projection(root, text, schema, gates, rep, delivery)
     todo_but_has_output = []
     for num, status in sorted(gates.items()):
         stage = schema.stages_by_num.get(num)
@@ -598,13 +634,17 @@ def check_gate_order(root: Path, text: str, schema: Schema, rep: Report) -> None
         # schema 已在 artifacts_note 里写明理由,这类关卡不参与产物一致性判定。
         if not stage.artifacts:
             continue
-        n, hits = count_artifacts(root, stage.artifacts)
+        if num in counts:
+            n, hits, expectation = counts[num]
+        else:
+            n, hits = count_artifacts(root, stage.artifacts)
+            expectation = ', '.join(stage.artifacts)
         if status == STATUS_TODO and n > 0:
             todo_but_has_output.append(
                 f"{stage.circled} {stage.name} 标记为「未开始」,但 " + "、".join(hits) + f" 已有 {n} 个文件"
             )
         elif status == STATUS_DONE and n == 0:
-            rep.warn(f"{stage.circled} {stage.name} 标记为「已完成」,但找不到对应产物({', '.join(stage.artifacts)})")
+            rep.warn(f"{stage.circled} {stage.name} 标记为「已完成」,但找不到对应产物({expectation})")
 
     if todo_but_has_output:
         for msg in todo_but_has_output:
@@ -613,7 +653,8 @@ def check_gate_order(root: Path, text: str, schema: Schema, rep: Report) -> None
         rep.ok("关卡顺序合法:「未开始」的关卡没有产物")
 
     started = [n for n, s in gates.items() if s != STATUS_TODO]
-    skipped = [n for n in range(min(started or [1]), max(started or [1]) + 1) if gates.get(n) == STATUS_TODO]
+    skipped = [n for n in range(min(started or [1]), max(started or [1]) + 1)
+               if gates.get(n) == STATUS_TODO and n not in not_applicable]
     if skipped:
         rep.warn("存在「中间关卡未开始、后面关卡却在推进」:" + "、".join(schema.circled.get(n, str(n)) for n in skipped))
 
@@ -850,7 +891,11 @@ def check_dir_topology(root: Path, schema: Schema, rep: Report) -> None:
             + "、".join(f"`{d}`" for d in bad_decl[:6]) + f" —— 应匹配 `{schema.dir_name_pattern}`"
         )
 
-    absent = sorted(d for d in sorted(schema.stage_artifact_dirs) if not (root / d).is_dir())
+    required_dirs = schema.stage_artifact_dirs
+    if schema.name == '3d-asset':
+        # An editable 3D asset does not require a render output directory (C5/C12).
+        required_dirs.discard('05_OPS')
+    absent = sorted(d for d in required_dirs if not (root / d).is_dir())
     if absent:
         rep.warn(
             "schema 声明的类别目录在盘上不存在(可能是尚未开工,也可能是幽灵目录 —— 检查拼写):"
@@ -909,48 +954,48 @@ def check_artifact_placement(root: Path, schema: Schema, rep: Report) -> None:
             f"{ext} 在 `{top}/` 有 {len(files)} 个(如 `{files[0]}`)"
             for (ext, top), files in sorted(bad.items(), key=lambda kv: -len(kv[1]))
         )
-        allow_map = "; ".join(
-            f"{e} → " + ("、".join(v) if v else "仅自由区")
-            for e, v in sorted(schema.artifact_placement.items())
-        )
-        _severity(
-            rep, schema.placement_severity,
-            f"产物落位违规:{detail} —— 按 §1.4 的归属判定顺序:交付物 → `05_OPS/`;"
-            "生产工程与 blend 交付 → `02_PROJ/blender/`;视频/序列帧交付 → `05_OPS/`;"
-            "试过的 → 该任务的 `<任务名>_IP/`;"
-            "无归属的 → 顶层 `_work/`。"
-            f"本管线声明:{allow_map}",
-        )
+        version = scope.layout_roots(root)['version']
+        hints = []
+        for ext in sorted({ext for ext, _ in bad}):
+            allowed = schema.artifact_placement[ext]
+            if version >= 1:
+                allowed = [p for p in allowed if p.split('/')[0] != '04_ASSETS']
+            hints.append(f"{ext} → " + ('、'.join(allowed) if allowed else '无受管正式位置，核对共享资产范围'))
+        if version >= 2:
+            guidance = 'v2 的 05_OPS/ 仅存工作输出；获准发布的版本归 ../DELIVERABLES/。'
+        else:
+            guidance = '旧布局按当前管线声明确定交付目录。'
+        _severity(rep, schema.placement_severity,
+                  f'产物落位违规:{detail}。{guidance}受管产物允许位置:{"; ".join(hints)}')
     else:
         rep.ok(f"产物落位:{total} 个受管产物都在声明目录内({', '.join(schema.artifact_placement)})")
 
 
 # ------------------------------------------------------- C12 交付物唯一家
-def check_deliverable(root: Path, text: str, schema: Schema, rep: Report) -> None:
-    """C12:`pipeline_state.md` 必须写出**唯一**的「最终交付物」(§2.1 / §1.4)。
-
-    这是"东西在哪"的唯一定位 —— 用户抱怨"不好找最后完成的那个文件",
-    根因就是规约从没要求状态文档写出这一个路径。
-    """
+def check_deliverable(root: Path, text: str, schema: Schema, rep: Report) -> str | None:
+    """C12: return the selected path only when it is an actual, valid delivery reference."""
     root = _workspace_scope().audit_root(root)
     schema = schema_for_scope(root, schema)
     if not schema.deliverable_dirs and not getattr(schema, 'shared_product_delivery', False):
         return
     label = schema.deliverable_label
-    m = re.search(rf"{re.escape(label)}\s*[:：]\s*(.+)", text)
+    matches = list(re.finditer(rf"{re.escape(label)}[ \t]*[:：][ \t]*([^\r\n]*)", text))
+    if getattr(schema, 'shared_project_delivery', False) and len(matches) > 1:
+        rep.block(f'v2 的 {label} 须为唯一一行，不得同时登记多个版本或未发布状态')
+        return
+    m = matches[0] if matches else None
     if not m:
         rep.block(
-            f"{schema.state_file} 缺少 `{label}：<路径>` 行 —— 这是「最终产物在哪」的唯一定位(§2.1)。"
-            f"还没到交付关就写 `{label}：未产出`"
+            f"{schema.state_file} 缺少 `{label}：<相对路径>` 行；未发布时填写 `{label}：未产出`"
         )
         return
     m2 = re.match(r"`?([^\s`（()【】，,]+)`?", m.group(1).strip())
     raw = (m2.group(1).strip() if m2 else "").rstrip("。，,;；")
+    if not raw and getattr(schema, 'shared_project_delivery', False):
+        rep.block(f'v2 的 {label} 不得留空；未发布时填写 `{label}：未产出`')
+        return
     if raw in ("", "未产出", "无", "none", "None", "N/A", "-"):
         rep.ok(f"{label}:尚未产出(允许)")
-        return
-    if not (root / raw).exists():
-        rep.block(f"{label} 指向的路径不存在:`{raw}` —— 交付物必须真实落盘")
         return
     if getattr(schema, 'shared_project_delivery', False):
         scope = _workspace_scope()
@@ -959,21 +1004,27 @@ def check_deliverable(root: Path, text: str, schema: Schema, rep: Report) -> Non
         relative = Path(raw)
         # Allow only the leading parent hop to the shared container; keep other
         # components lexical so ownership sees junctions and subsequent '..'.
-        target = layout['container'].joinpath(*relative.parts[1:]) if relative.parts[:1] == ('..',) else root / relative
+        if relative.parts[:2] != ('..', published.name):
+            rep.block(f'{label} 须填写 ../DELIVERABLES/ 下的相对路径；未发布时记录未产出')
+            return
+        target = layout['container'].joinpath(*relative.parts[1:])
         if (target != published and target.is_relative_to(published)
                 and scope.is_owned(layout['container'], target)
                 and (target.is_file() or (target.is_dir()
                      and next(scope.walk_files(published, target), None) is not None))):
             rep.ok(f'{label} = `{raw}`；已选发布路径可用，不代签验收')
-            return
+            return raw
         rep.block('新v2最终发布交付须指向DELIVERABLES内的实际文件或非空发布包，不能指向根目录、空包或链接；未发布时记录未产出')
+        return
+    if not (root / raw).exists():
+        rep.block(f"{label} 指向的路径不存在:`{raw}` —— 交付物必须真实落盘")
         return
     if getattr(schema, 'shared_product_delivery', False):
         scope = _workspace_scope()
         shared = scope.layout_roots(root)['shared']
         if scope.is_shared_reference(root, root / raw) and (root / raw).resolve().is_relative_to((shared / 'PRODUCT').resolve()):
             rep.ok(f'{label} = `{raw}`；共享PRODUCT引用可用，不据此认证质量或门通过')
-            return
+            return raw
     if not _workspace_scope().is_owned(root, root / raw):
         rep.block('交付引用越界或经过链接，不能按Agent交付目录通过: ' + raw)
         return
@@ -981,12 +1032,12 @@ def check_deliverable(root: Path, text: str, schema: Schema, rep: Report) -> Non
     if not any(raw == d or raw.startswith(d + "/") for d in homes):
         rep.block(
             f"{label} `{raw}` 不在任何交付目录之下(声明的是 {'、'.join(f'`{d}/`' for d in homes)})"
-            " —— 交付物按类型分家(§1.4):blend 类在 `02_PROJ/blender/`,视频/序列帧类在 `05_OPS/`;"
-            "工作区与实验区都不许放最终交付物"
+            "；应按旧布局的实际交付范围填写，不得使用实验目录"
         )
         return
     where = next(d for d in homes if raw == d or raw.startswith(d + "/"))
     rep.ok(f"{label} = `{raw}`(位于交付目录 `{where}/`)")
+    return raw
 
 
 # ------------------------------------------------------------- schema 自动识别
@@ -1144,18 +1195,18 @@ def validate_project(root: Path, schema: Schema, tol: int, rep: Report) -> None:
     check_dir_topology(root, schema, rep)
     check_referenced_paths(root, text, schema, rep)
     check_artifact_placement(root, schema, rep)
-    check_gate_order(root, text, schema, rep)
+    delivery = check_deliverable(root, text, schema, rep)
+    check_gate_order(root, text, schema, rep, delivery=delivery or '')
     check_decisions(root, stated, schema, rep)
     check_gate_records(root, schema, rep)
     check_gates_json(root, schema, rep)
-    check_deliverable(root, text, schema, rep)
 
 
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(prog="validate_state", description="状态一致性检查(core 校验器 + 管线 schema)")
     ap.add_argument("project_root", nargs="?", help="项目根目录(含 00_SPEC/ 等状态目录);省略则只做 skill 自检")
-    ap.add_argument("--schema", help="管线 schema 名(scripts/schemas/<名>.json);省略则自动识别")
+    ap.add_argument("--schema", help="管线 schema 名(scripts/production/schemas/<名>.json);省略则自动识别")
     ap.add_argument("--tolerance", type=int, default=None, help="产物比状态“新”多少秒算漂移(默认取 schema 的 tolerance_seconds)")
     ap.add_argument("--json", action="store_true", help="输出 JSON")
     args = ap.parse_args()

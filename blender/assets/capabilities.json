@@ -1,0 +1,164 @@
+{
+  "version": 1,
+  "owner": "blender",
+  "groups": {
+    "base": ["modules/00-basics.md"],
+    "build": ["@base", "modules/10-production.md"],
+    "native": ["references/production/router/native-component-contract.md"],
+    "topology": ["references/production/router/topology-first-production-contract.md", "@native"],
+    "choice": ["references/production/router/system-choice-contract.md"],
+    "material": ["modules/production/09-material-surfacing.md"],
+    "composite": ["@base", "modules/20-composite.md", "references/composite/overview.md"]
+  },
+  "capabilities": {
+    "blender.basics": {
+      "name": "基础操作", "entry": "modules/00-basics.md", "required": ["@base"],
+      "options": {"topic": {
+        "environment": ["references/basics/environment.md"],
+        "cli": ["references/basics/headless-and-cli.md"],
+        "color": ["references/basics/color-management.md"],
+        "alpha": ["references/basics/scene-light-compositing.md"],
+        "render": ["references/basics/render-and-passes.md"],
+        "placement": ["references/basics/placement-and-up-axis.md"]
+      }}
+    },
+    "blender.local": {
+      "name": "已有工程局部修改或诊断", "entry": "references/production/router/existing-task-contract.md",
+      "requires": ["rules.common"], "required": ["references/production/router/existing-task-contract.md", "@base"],
+      "required_options": ["mode", "kind"], "batch_scope": "$mode",
+      "options": {
+        "mode": {"local-edit": [], "diagnose": []},
+        "kind": {
+          "view-transform": ["references/basics/color-management.md"],
+          "compositing": ["references/basics/scene-light-compositing.md"],
+          "material": ["@material"],
+          "texture-transfer": ["@material"],
+          "animation": ["modules/production/05-deformation-rigging.md"],
+          "text": [],
+          "geometry": ["modules/production/03-direct-surface-modeling.md"]
+        }
+      },
+      "rules": [
+        {"when": {"mode": "local-edit", "kind": "material"}, "load": ["@choice", "@native"]},
+        {"when": {"mode": "local-edit", "kind": "texture-transfer"}, "load": ["@choice", "@native"]},
+        {"when": {"mode": "local-edit", "kind": "animation"}, "load": ["@choice", "@native"]},
+        {"when": {"mode": "local-edit", "kind": "geometry"}, "load": ["@topology"]}
+      ],
+      "tools": ["scripts/production/router/route_blender_task.py"]
+    },
+    "blender.asset-analysis": {
+      "name": "参考意图与资产技术分析", "entry": "references/production/reference-reconstruction/asset-analysis.md",
+      "required": ["references/production/reference-reconstruction/asset-analysis.md"]
+    },
+    "blender.production-router": {
+      "name": "制作分流与状态职责", "entry": "modules/10-production.md", "required": ["@build"], "batch_scope": "build",
+      "tools": ["scripts/production/router/route_blender_task.py"]
+    },
+    "blender.scene-design": {
+      "name": "场景设计", "entry": "modules/production/01-scene-design.md", "batch_scope": "build",
+      "required": ["@build", "modules/production/01-scene-design.md"]
+    },
+    "blender.reference-reconstruction": {
+      "name": "参考重建与场景归位", "entry": "modules/production/02-reference-reconstruction.md", "batch_scope": "build",
+      "required": ["@build", "modules/production/02-reference-reconstruction.md"],
+      "options": {"mixed": {"true": ["references/production/reference-reconstruction/scene-reconstruction-workflow.md"]}}
+    },
+    "blender.direct-surface-modeling": {
+      "name": "直接建模与拓扑", "entry": "modules/production/03-direct-surface-modeling.md", "batch_scope": "build",
+      "required": ["@build", "modules/production/03-direct-surface-modeling.md", "@topology"]
+    },
+    "blender.assembly-structure": {
+      "name": "装配与结构", "entry": "modules/production/04-assembly-structure.md", "batch_scope": "build",
+      "required": ["@build", "modules/production/04-assembly-structure.md", "@native"]
+    },
+    "blender.deformation-rigging": {
+      "name": "形变与绑定", "entry": "modules/production/05-deformation-rigging.md", "batch_scope": "build",
+      "required": ["@build", "modules/production/05-deformation-rigging.md", "@native", "@choice"]
+    },
+    "blender.simulation-effects": {
+      "name": "模拟与效果", "entry": "modules/production/06-simulation-effects.md", "batch_scope": "build",
+      "required": ["@build", "modules/production/06-simulation-effects.md", "@native", "@choice"]
+    },
+    "blender.procedural-systems": {
+      "name": "程序化系统", "entry": "modules/production/07-procedural-systems.md", "batch_scope": "build",
+      "required": ["@build", "modules/production/07-procedural-systems.md", "@native", "@choice"]
+    },
+    "blender.geometry-nodes-studio": {
+      "name": "几何节点", "entry": "modules/production/08-geometry-nodes-studio.md", "batch_scope": "build",
+      "required": ["@build", "modules/production/08-geometry-nodes-studio.md", "@native", "@choice", "references/production/geometry-nodes-studio/graph-layout-contract.md"]
+    },
+    "blender.material-surfacing": {
+      "name": "材质与表面", "entry": "modules/production/09-material-surfacing.md", "batch_scope": "build",
+      "required": ["@build", "@material", "@choice", "@native"]
+    },
+    "blender.lighting-analysis": {
+      "name": "参考光照与布光", "entry": "modules/production/10-lighting-analysis.md", "batch_scope": "build",
+      "required": ["@build", "modules/production/10-lighting-analysis.md", "@native", "references/production/lighting-analysis/lighting-analysis.md"],
+      "tools": ["scripts/production/lighting-analysis/validate_lighting_plan.py"]
+    },
+    "blender.npr-eevee": {
+      "name": "Eevee 风格化渲染", "entry": "modules/production/11-npr-eevee.md", "batch_scope": "build",
+      "required": ["@build", "modules/production/11-npr-eevee.md", "@native", "@choice"]
+    },
+    "blender.npr-cycles": {
+      "name": "Cycles 风格化渲染", "entry": "modules/production/12-npr-cycles.md", "batch_scope": "build",
+      "required": ["@build", "modules/production/12-npr-cycles.md", "@native", "@choice"]
+    },
+    "blender.geometry-validation": {
+      "name": "几何验证", "entry": "modules/production/13-geometry-validation.md", "batch_scope": "build",
+      "required": ["@build", "modules/production/13-geometry-validation.md", "@native"]
+    },
+    "blender.local-asset-library": {
+      "name": "本地资产库只读检索", "entry": "modules/production/14-local-asset-library.md",
+      "required": ["@base", "modules/production/14-local-asset-library.md", "@choice", "references/production/local-asset-library/asset-library-policy.md"]
+    },
+    "blender.surface": {
+      "name": "材质专项参考", "entry": "references/production/material-surfacing/material-production.md",
+      "required": ["references/production/material-surfacing/material-production.md"],
+      "options": {"topic": {
+        "metal": ["references/production/material-surfacing/metal-materials.md"],
+        "wood": ["references/production/material-surfacing/wood-materials.md"],
+        "water": ["references/production/material-surfacing/water-and-wetness-materials.md"],
+        "common": ["references/production/material-surfacing/common-materials.md"]
+      }}
+    },
+    "blender.protocol": {
+      "name": "制作契约补充", "entry": "references/production/router/production-protocol.md",
+      "required": ["references/production/router/production-protocol.md"],
+      "options": {"topic": {"artifacts": ["references/production/router/artifact-contract.md"], "topology": ["@topology"], "native": ["@native"], "choice": ["@choice"]}}
+    },
+    "blender.tracking": {
+      "name": "相机跟踪与诊断", "entry": "modules/20-composite.md", "batch_scope": "tracking",
+      "required": ["@composite"], "required_options": ["step"],
+      "options": {"step": {
+        "routing": ["references/composite/tracking-model-routing.md"],
+        "solve": ["references/composite/tracking.md"],
+        "planar": ["references/composite/planar-resection.md"],
+        "selection": ["references/composite/tracking-selection.md"],
+        "reference": ["references/composite/tracking-reference.md"],
+        "regression": ["references/composite/tracking-regression.md"],
+        "motion": ["references/composite/motion-tracking-decision-table.md"],
+        "repeatability": ["references/composite/solver-reproducibility.md"],
+        "recovery": ["references/composite/degenerate-segment-recovery.md"]
+      }}
+    },
+    "blender.composite": {
+      "name": "定面、产品合成与交付", "entry": "modules/20-composite.md", "batch_scope": "tracking",
+      "required": ["@composite"], "required_options": ["step"],
+      "options": {"step": {
+        "surface": ["references/composite/surface-workflow.md"],
+        "proxy": ["references/composite/proxy-review.md"],
+        "support": ["references/composite/surface-support-and-sensitivity.md"],
+        "placement": ["references/composite/compositing.md"],
+        "gates": ["references/composite/gates-and-metrics.md"],
+        "delivery": ["references/composite/delivery.md"]
+      }}
+    }
+  },
+  "aliases": {
+    "blender-modeling": "blender.production-router",
+    "blender-uv": "blender.production-router",
+    "blender-procedural": "blender.procedural-systems",
+    "scene-reconstruction": "blender.reference-reconstruction:mixed=true"
+  }
+}

@@ -5,10 +5,9 @@ hypothesis and gray-model prerequisites are recorded.
 
 ## Suite Authority
 
-Follow `references/production/router/production-protocol.md` and
-`references/production/router/native-component-contract.md`. The Router owns route,
-stage, budgets, rollback, and pauses. This module owns illumination evidence, gray-light setup, and
-accountable light roles only; it may not move an accepted camera or restart analysis to hide geometry.
+Follow [production controls](../../references/production/router/production-protocol.md) and [native component requirements](../../references/production/router/native-component-contract.md). Return evidence to the [Router](../10-production.md#状态权威).
+
+Report lighting evidence, gray-light setup and light roles. Do not move an accepted camera or restart analysis to conceal geometry defects.
 
 ## Evidence Order
 

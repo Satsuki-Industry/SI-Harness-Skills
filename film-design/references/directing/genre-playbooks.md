@@ -1,33 +1,44 @@
 # Genre Playbooks
 
-Load this file when the project has a genre or format but no named director style lens, or when you need to check a genre's default before deviating from it.
+Use genre defaults without a named director lens, or to assess a proposed deviation.
 
 ## How to use a playbook
 
-A playbook is a set of pre-decided defaults for one genre. It fires at **Step 5 (Director's book)**, is written into Mode C, and carries through Step 6 (blocking), Step 7 (shot list), Step 10 (video prompts), Step 11 (sound), and Step 12 (edit). It does not replace craft reasoning — it pre-decides the twelve items every block below carries, so you argue them once per project instead of once per scene.
+Record defaults once in the Step 5 director’s book (Mode C). Apply them to blocking (6), shot list (7), video prompts (10), sound (11) and edit (12).
 
 Precedence, highest wins:
 
 1. Explicit user instruction ("shoot it flat, no push-ins").
-2. Director style lens chosen at Step 4 (`director_styles/`). **A lens outranks a genre on every field it defines.** If the lens sets `lighting.key_ratio: "2:1"` and the horror playbook says 8:1–16:1, you shoot 2:1. The genre still supplies what the style parameter schema does not carry at all — the dramatic engine and the audience contract — plus any field the lens sets to `null`.
+2. Director style lens chosen at Step 4 (`director_styles/`). A defined field overrides the genre default. For example, `lighting.key_ratio: "2:1"` replaces horror’s 8:1–16:1 setting.
 3. This file's genre defaults.
 4. Directing defaults in `modules/10-directing.md` (relative to the `film-design` root).
 
-Four axes set the fields, and each owns different ones. Settle this before you argue any individual default:
+Apply precedence by field:
 
-- **Delivery format owns the container.** Aspect ratio, safe margins, clip duration, the **ASL floor** — the shortest shot the format permits, never the ASL target — and the beat **structure**: hook / demonstration / claim / end card for a commercial, hook / change / change / payoff for a social vertical, premise / escalation / barrage / button for a trailer. Where a format and a genre both propose a structure, the format's blocks win and the genre fills them.
-- **The director lens owns the craft.** Camera and lens, movement, lighting, palette, blocking, sound, and pacing — including the **ASL target**, which is the number the format's floor constrains from below and nothing constrains from above. These are the seven craft dials named below. This is precedence 2 restated: a lens outranks a genre on every field it defines.
-- **The genre owns the dramaturgy.** Dramatic engine and audience contract, always — no lens carries them, and no format replaces them. The seven craft dials come from the genre only when no lens is loaded, or on a field the lens sets to `null`.
-- **Delivery format outranks the lens on aspect and clip duration only.** It does not outrank the lens on composition. Where a lens's composition rules assume the aspect in its `aspect_bias` field, the lens is neither ignored nor pasted through unchanged: it owes a **restated** composition rule for the delivery aspect. Log the restatement in the director's book as `lens rule at <aspect_bias> → restated as <rule> at <delivery aspect>`, so every later shot inherits the restatement rather than re-deciding it.
-- **A genre is a starting position, not a cage.** Deviate freely, but log it in the director's book as `genre default X → chosen Y because Z`. If you have overridden more than three of the seven craft dials named below, you are not deviating — you have chosen a different genre or a hybrid. Say which, and re-derive from that playbook instead of drifting.
+- **Delivery** fixes the aspect ratio, safe margins, clip duration, shot-length floor and beat structure.
+  - Commercial: hook / demonstration / claim / end card.
+  - Social vertical: hook / change / change / payoff.
+  - Trailer: premise / escalation / barrage / button.
+- **Lens** sets camera, movement, lighting, palette, pacing, sound and blocking. Record `lens rule at <aspect_bias> → restated as <rule> at <delivery aspect>`.
+- **Genre** retains the dramatic engine and audience contract. It supplies craft values only when no lens applies or the matching field is `null`.
+- **Deviations:** record `genre default X → chosen Y because Z`. If more than three of the seven craft settings change, name the new genre or hybrid and derive its defaults again.
 
-Worked, format × genre. Horror delivered vertically keeps horror's 8:1–16:1 key and its silence; takes vertical's 9:16 frame, its safe margins and its top-third face placement; and takes vertical's **0.7 s ASL floor**, which is a minimum and not a range. The ASL target stays horror's 3–8 s build, because the format forbids a shot shorter than the floor and obliges nothing else. A vertical horror piece cutting at an average of 4 s is correct; one cutting at 0.4 s is out of spec.
+**Vertical horror.** Preserve the 8:1–16:1 key and silence. Use 9:16 framing, safe margins and top-third face placement. Retain the 3–8 s build.
 
-Worked, format × lens. A lens whose signature is a standing figure at 8–15% of frame height with the camera 12–22 m back ([19_michael_mann.md](director_styles/19_michael_mann.md), `aspect_bias: "2.39:1 / 1.85:1"`) cannot hold that number at 9:16. Frame-height fraction is a function of vertical field of view, so at native vertical the same figure at the same distance on the same focal reads at roughly half the fraction, and [cinematic-language.md](cinematic-language.md) is explicit that an extreme wide in vertical wastes sky and floor and leaves the subject a few pixels tall. The lens survives as a restatement, not as an abandonment: at 9:16 produce the smallness by **depth down a subject that is itself vertical** — stair core, ramp, parking-deck run, alley — and by glass-reflection layering that puts the city over the face, never by lateral distance. The 8–15% height target holds only in those genuinely vertical subjects; everywhere else the figure goes one size step tighter, per the vertical direction rules in `cinematic-language.md`. What the signature was ever about is a person small against a bright field, and vertical can still deliver that in depth — so restate it, do not drop it and do not crop to it.
+The vertical playbook’s 0.7 s floor is a minimum, not a target. A 4 s average is compatible with the build if individual shots meet the floor; a 0.4 s average is not.
 
-Field key, in the order every block uses it: **dramatic engine** (what mechanically generates scenes) · **audience contract** (what the viewer is owed) · **camera** (default framing register, plus **lens bias** in mm) · **movement bias** · **lighting** (quality, motivation, and **key ratio**（布光比）) · **palette** · **pacing** (**ASL**, the average-shot-length range, and the **pacing signature**, kept on one line because they are read together; the arithmetic lives in [editing-and-assembly.md](editing-and-assembly.md)) · **sound** · **blocking bias** · **classic amateur mistake** · **AI risk + mitigation** · **seed prompt** to start Step 10 from.
+**Vertical staging.** [Mann’s example](director_styles/19_michael_mann.md) places a standing figure at 8–15% of frame height from 12–22 m, with `aspect_bias: "2.39:1 / 1.85:1"`.
 
-Twelve bullets, nine of which are settings. Two are dramaturgical — engine and contract — and are held whenever you re-register a scene. Seven are the craft dials the tone-dial section below turns: **camera, movement, lighting, palette, pacing, sound, blocking**. The remaining three (mistake, risk, seed) are notes, not settings. Count moved dials against that seven whenever you deviate. Social vertical carries two extra lines — `contract under a lens`, because it is the genre most often requested with a lens attached and the one whose contract a lens most often breaks, and `platform grammar`, because the Chinese-platform vocabulary has no equivalent elsewhere in this file.
+For 9:16, verify projected height against the actual vertical field of view. Do not assume a fixed change in scale or crop a wide shot.
+
+Use a stair core, ramp, parking deck or alley to create depth. Layer city reflections over the face. Retain the 8–15% figure only where the vertical setting supports it. Otherwise move one shot size closer, preserving the small figure against a bright field.
+
+**Field key**
+
+- Engine: what generates scenes. Contract: the expected audience experience. Retain both when changing style.
+- Seven craft settings: camera and lens bias (mm), movement, lighting and key ratio（布光比）, palette, pacing, sound and blocking.
+- Record average shot length (ASL) and pacing signature together. See [editing and assembly](editing-and-assembly.md) for calculations.
+- The remaining three fields are notes: common error, AI risk and mitigation, and a Step 10 seed prompt. Social vertical adds `contract under a lens` and `platform grammar`.
 
 Focal lengths here are full-frame (35mm-format) equivalents; convert for your capture format, and remember an AI model reads "28mm" as a look, not as optics — pair the number with the effect you want (see [prompt-lexicon.md](prompt-lexicon.md)). Seeds are English; for a Chinese-UI tool keep the same slot order and translate, e.g. the horror seed becomes `固定广角，28mm，视平线，夜晚厨房。女子背对未点灯的走廊洗碗，走廊占画面右侧三分之一，始终空无一人。只有抽油烟机灯亮着。她停下不动。镜头不动。结束于她开始转头。`
 
@@ -388,11 +399,11 @@ All four shifts below run on the same control scene the director style modules u
 - Moved 3, blocking: 1.5 m back with open space behind her becomes 40 cm from the door, hand resting on the frame, her back to a closed wall. The door is standing in for the person behind it, so measure the distance to it in centimeters and write the number down; the proxemics are the change, not the mood.
 - Held: movement (same 5% drift, which now reads as tenderness instead of surveillance), palette, pacing, sound. Nothing about the object or the decision to leave changes.
 
-Working method: write the three moved dials into the director's book as `dial: from → to` lines before you generate anything. If a clip comes back in the wrong register, one of those three is at fault, and you can re-prompt it without rewriting the scene. If you find yourself wanting a fourth, stop and check whether you have actually chosen a different genre — the precedence rules at the top of this file apply to you too.
+Before generation, record each change as `dial: from → to` in the director’s book. Check those three settings first if the register drifts. A fourth change requires reassessing genre or hybrid selection.
 
 ## Hybrid and subverted genre
 
-A hybrid is not an average. Averaging two playbooks produces a scene with no contract, which audiences experience as incompetence rather than as originality. Two rules:
+Preserve one audience contract. Distinguish hybrid design from single-field subversion:
 
 - **Split by domain, not by shot.** Assign each of the seven craft dials to one parent genre and write the assignment down. Pacing ownership is never shared — a scene can only have one rhythm. Worked example, crime-horror: crime takes camera (observer position through a doorway), movement (motivated dolly, hard stop), palette (sodium amber against blue-green), and blocking (door control, who is between whom and the exit); horror takes lighting (12:1 off one practical, inside its 8:1–16:1 band), pacing (3–8 s build collapsing to under 1.5 s), and sound (bed plus cut-to-silence). Engine and contract stay crime's — somebody is still trying to get paid. Seven dials, two owners, no field arbitrated twice; that reads as a coherent third thing.
 - **Subvert exactly one dial.** A subversion only registers as intentional against an otherwise correct baseline. Run the genre straight on six of the seven craft dials and break the last one hard.
@@ -404,4 +415,4 @@ Worked subversions that hold up:
 - Action with documentary movement: keep action's geography discipline, screen direction, 4:1 separation, and choreographic beats; change only movement to operator-found handheld that arrives late. You have now spent your subversion — do not also strip the geography, because that is action's core contract, and losing the contract as well as the movement leaves the audience with nowhere to stand.
 - Period with contemporary sound: keep period's lenses, staging, colorant-limited palette, and 7–16 s ASL; change only sound to a score the period could not produce. The picture stays honest, so the anachronism reads as commentary rather than as error.
 
-Failure signature to watch for in review: if you cannot name which genre the scene is subverting, you did not subvert one dial, you abandoned the playbook — re-derive from the block, restore the other six dials, and try again. For how genre defaults interact with per-shot retry budgets and version tracking, see [production-workflow.md](production-workflow.md); for diagnosing a clip that came back in the wrong register, see [failure-modes.md](failure-modes.md).
+If the original genre is unclear, restore the six unchanged settings and reassess the exception. See [production workflow](production-workflow.md) for retry budgets and versions, and [failure modes](failure-modes.md) for register drift.

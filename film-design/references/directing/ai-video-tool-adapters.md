@@ -1,19 +1,15 @@
 # AI Video Tool Adapters
 
-Load this file when you reach Step 9 (tool adapter selection) or Step 10 (AI video prompt construction), when the user names a video model or says "I'm generating in X", or when a clip has failed and the tool is part of the diagnosis.
+Use for adapter selection (Step 9), prompt design (Step 10), named models and tool-related failures.
 
-**Staleness warning, before anything else.** Both capability matrices below and every per-tool block describe capability *classes as of writing*, not a live feature list. Vendors ship, rename, and remove controls constantly, and different surfaces of the same product expose different ones. Nothing on this page is a fact you can quote to a client — re-check it against current documentation, and read the panel in front of you before you promise a user a control.
+**Version scope:** The matrices and tool notes classify controls at the time of writing. Verify current documentation and the actual interface before promising any control.
 
 ## The capability-first rule
 
-Do not memorize tools. Tools rename features, ship new versions, and drop capabilities every few weeks. What is stable is the **set of control surfaces** a tool exposes. So:
-
-1. Ask (or infer) which control surfaces the user's tool exposes: does it take a first frame? a last frame? a character reference? does it have a camera slider, a motion-strength number, a negative-prompt field, native audio?
-2. Map those surfaces to one of four **prompt shapes** below.
-3. Write the prompt in that shape's slot order. Move any instruction into a UI control if a UI control exists for it — a slider always beats an adjective.
-4. Only then apply the tool-specific notes.
-
-Corollary: never put the same instruction in two places. If you set a camera slider, delete the camera sentence. If the tool has a negative field, the positive prompt carries zero exclusions. Duplicated instructions produce doubled motion.
+1. Verify supported inputs and controls: first or last frame, character reference, camera, motion strength, negative prompt and native audio.
+2. Select the matching prompt shape below. A last frame alone is not an S3 pair; preserve its role and use the verified platform mode.
+3. Follow slot order. Prefer a dedicated control over prose; omit duplicate camera instructions and keep exclusions in the negative field where available.
+4. Apply tool notes only after checking the [platform compiler](../../../media-generation/modules/prompting/00-entry.md).
 
 ## The four prompt shapes
 
@@ -53,7 +49,7 @@ Rule: slots 5-7 are where mood words creep in. Write geometry and hardware there
 
 ### S3 — Keyframe pair (first + last frame)
 
-Use for controlled transformation, a guaranteed endpoint, or a designed transition between two compositions.
+Use for a controlled transformation, a specified endpoint or a transition between two compositions. Verify the generated endpoint rather than promising an exact match.
 
 Slot order:
 
@@ -64,7 +60,7 @@ Slot order:
 5. What must not change across the interpolation
 6. Exclusions (only if the tool has no negative field)
 
-The design skeleton for these six slots is the S3 block in [the directing module](../../modules/10-directing.md) Step 10 and Template 2 in [the video template](../../assets/directing/video-prompt-template.md). Compile the final model-facing text through `media-generation/modules/prompting/00-entry.md` with the approved shot constraints.
+The design skeleton for these six slots is the S3 block in [the motion design guide](motion-design.md) Step 10 and Template 2 in [the video template](../../assets/directing/video-prompt-template.md). Compile the final model-facing text through `media-generation/modules/prompting/00-entry.md` with the approved shot constraints.
 
 Rule: the model interpolates, it does not reason. If the two frames differ in more than one of {subject pose, camera position, light state}, it will morph rather than move. Too far apart? Build a middle keyframe and make it two clips.
 

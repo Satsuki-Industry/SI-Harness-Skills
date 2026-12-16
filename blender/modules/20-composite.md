@@ -1,8 +1,8 @@
 # 跟踪与产品合成模块
 
-本模块属于 `blender`，负责相机求解、世界定向与标定、产品落地、光照匹配、时序和合成输出。
-跟踪、标定、落地、时序和输出是工具内部步骤，不增加所属管线阶段；产品视频采用路线B时属于其⑦的执行。案例中保留的⑦–⑩是历史步骤标签，不写入当前项目状态。
-先读取 [基础模块](00-basics.md) 中与当前操作相关的调用约定，再读取 [输入契约与适用范围](../references/composite/overview.md)。资源裸路径相对 `blender` 根目录。
+本模块负责相机求解、世界定向与标定、产品落地、光照匹配、时序及合成输出。产品视频 B 路线在⑦调用；历史案例的⑦–⑩编号不得写入当前项目状态。
+
+先核对[基础模块](00-basics.md)与[输入契约](../references/composite/overview.md)。资源裸路径相对 `blender` 根目录。
 
 ## 按当前任务加载
 
@@ -12,14 +12,14 @@
 |---|---|---|
 | 批量素材去重、区分固定/二维层/平面/三维路线，新观测与固定身份留出比较 | [全素材观测与模型分流](../references/composite/tracking-model-routing.md) | `tracking_image_observations.py`、`tracking_model_diagnostics.py`、`tracking_observations_bridge.py`（均在`scripts/composite/`）；网格区域不等于静态掩膜 |
 | 近远漂移分因、跨帧可见性、固定平面地图重定位与诊断工程 | [平面诊断与固定地图重定位](../references/composite/planar-resection.md) | `scripts/composite/plane_diagnostics.py`、`planar_map.py`、`planar_map_bridge.py`；条件候选不等于物理高度通过 |
-| 在多个相机候选中按必需空间区域选择、拒绝无合格候选的情况 | [空间合同与候选选择](../references/composite/tracking-selection.md) | `scripts/composite/tracking_selection.py`；先用公共训练平面生成comparison，再重算排序 |
+| 多个相机候选的空间覆盖与选择 | [空间合同与候选选择](../references/composite/tracking-selection.md) | `scripts/composite/tracking_selection.py`；以公共训练平面生成 comparison，再重算排序。无合格候选时停止。 |
 | 对照曾验收的工程、区分近/中远区域与历史门、试验历史跟踪配方 | [历史工程对照与分区验收](../references/composite/tracking-reference.md) | `scripts/composite/tracking_reference.py`：capture → measure → compare；`track_autopilot.py --profile last-refine` |
 | 判断素材可跟踪性、选解算路线、求解或诊断 | [跟踪方法](../references/composite/tracking.md) | `scripts/composite/lk_trackability.py`、`scripts/composite/track_autopilot.py`、`scripts/composite/track_camera2.py` |
 | 修改自动跟踪后用自行准备的固定语料复跑、核对完整与局部窗口 | [跟踪回归与结果契约](../references/composite/tracking-regression.md) | `scripts/composite/run_tracking_benchmark.py`、`scripts/composite/tracking_contract.py`；空清单模板在 `assets/composite/tracking-benchmark.json` |
 | Agent识别承载面、给粗带/面内区域、跨帧验证并输出定向工程 | [视觉定面工作流](../references/composite/surface-workflow.md) | `scripts/composite/surface_workflow.py`：prepare → Agent读图 → fit → Agent复核 → apply |
 | 检查有高度代理物的落地、投影、纹理支持范围及诊断阴影 | [代理物复核](../references/composite/proxy-review.md) | `scripts/composite/proxy_review.py`；输出诊断预览，不自动认证真实高度/灯光/遮挡 |
 | 补充空间观测、比较同轨迹焦距与产品顶部投影差异 | [观测支持与相机敏感性](../references/composite/surface-support-and-sensitivity.md) | `scripts/composite/surface_observations.py`、`scripts/composite/camera_sensitivity.py` |
-| 裸跟踪结果整理成可用工程 | [跟踪方法中的交付契约](../references/composite/tracking.md) + [交付检查](../references/composite/delivery.md) | `setup_solver_camera.py` → `orient_world_axis.py` → `scale_world.py` → `check_tracked_blend.py`（均在 `scripts/composite/`） |
+| 将解算结果整理为可交付工程 | [跟踪交付契约](../references/composite/tracking.md)与[交付检查](../references/composite/delivery.md) | `setup_solver_camera.py` → `orient_world_axis.py` → `scale_world.py` → `check_tracked_blend.py`（均在 `scripts/composite/`） |
 | 世界尺度对齐、产品落地、位置/光照/时序、通道与序列帧 | [合成方法](../references/composite/compositing.md) | `scripts/composite/align_world.py`、`place_product.py`、`setup_compositor.py` 等 |
 | 保存或交付工程、出具测量证据 | [交付检查与脚本索引](../references/composite/delivery.md) + [门与指标](../references/composite/gates-and-metrics.md) | 对应步骤的检查脚本；设置审计在 `scripts/basics/` |
 
@@ -35,4 +35,4 @@
 ## 交接要求
 
 按当前任务提供真实产物、执行参数、适用范围、未通过项与证据。跟踪工程的相机随动、Z-up、地面位置、尺度来源均需核查；输入未提供真实尺度时显式标记未标定，不能编造尺寸。
-整片路线和放行由 `pipelines` 的具体管线决定，文件与状态遵循 `conventions/modules/20-production-projects.md`。本模块不修改上游已接受的设计，也不负责剪辑软件中的最终成片制作。
+整片流程由 `pipelines` 编排，验收依据见适用规约与项目规格，文件与状态遵循[制作工程规约](../../conventions/modules/20-production-projects.md)。本模块不得修改已确认的设计，不负责剪辑成片。

@@ -10,7 +10,7 @@
 | print | 重点检查水密、厚度、单位和可打印性，不用固定面数排序代替检查 |
 | anim | 形变拓扑、绑定、UV和导出完整性 |
 
-需求未明时按下游用途判断，只补充会改变当前制作的缺口，不默认所有资产都是game-pc。生成服务型号与参数归 `model-generation/modules/generation/tripo.md`。
+需求未明时按下游用途判断，仅补充影响当前制作的信息，不默认套用 game-pc 预算。生成服务型号与参数见[Tripo 版本参考](../../../model-generation/references/generation/tripo-cli.md)。
 
 交付可为blend、FBX、OBJ、GLB、STL、USD等，以当前版本真实导出能力与需求为准；图像/序列只在要求渲染时输出。检查拓扑破面、适用非流形限制、UV拉伸与允许的重叠、贴图映射、动画曲线及实际渲染。无法测量的项目标未验证。
 

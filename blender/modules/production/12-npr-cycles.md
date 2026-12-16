@@ -5,10 +5,9 @@ This is a shader workflow, not Geometry Nodes.
 
 ## Suite Authority
 
-Follow `references/production/router/production-protocol.md` and
-`references/production/router/native-component-contract.md`. The Router owns route,
-stage, budgets, rollback, and pauses. This module owns Cycles raycast shading and outline evidence
-only; it cannot reroute, restart analysis, or use NPR to conceal geometry defects.
+Follow [production controls](../../references/production/router/production-protocol.md) and [native component requirements](../../references/production/router/native-component-contract.md). Return evidence to the [Router](../10-production.md#状态权威).
+
+Report Cycles raycast shading and outline evidence. Do not reroute, restart analysis or conceal geometry defects.
 
 ## System Choice And Asset Boundary
 

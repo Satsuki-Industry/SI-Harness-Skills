@@ -5,10 +5,9 @@ objects share a parent, collection, material, or object container.
 
 ## Suite Authority
 
-Follow `references/production/router/production-protocol.md` and
-`references/production/router/native-component-contract.md`. The Router alone owns
-route, stage, budgets, rollback, and pauses. This module owns object boundaries, interfaces,
-placement, and assembly evidence only; it cannot restart analysis, reroute, or delete a project.
+Follow [production controls](../../references/production/router/production-protocol.md) and [native component requirements](../../references/production/router/native-component-contract.md). Return evidence to the [Router](../10-production.md#状态权威).
+
+Report object boundaries, interfaces, placement and assembly evidence. Do not reroute, restart analysis or delete a project.
 
 Use a provisional Part Graph for reversible Blockout. Require an approved Part Graph only when
 entering `formal_production` or committing Functional Parts. Emit local repair requests instead of

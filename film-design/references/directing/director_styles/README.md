@@ -1,8 +1,6 @@
 # Director Style Modules
 
-Style overlays used by the main `modules/10-directing.md` skill. Each file is a coherent lens — narrative tendencies, camera grammar, lens kit, lighting, palette, editing rhythm, sound, performance, a machine-readable parameter block, a transferable shot checklist, prompt templates, and a worked example — that overrides defaults in the main workflow when the user asks for an "in the style of X" treatment.
-
-These are **reference modules**, not standalone skills. The host agent never loads them on its own. The main skill pulls exactly one in at Step 4 (Style lens selection) when a style is named.
+[Directing](../../../modules/10-directing.md) selects one reference lens at Step 4 when a director is named. Each module supplies craft guidance, YAML parameters, a shot checklist, prompt templates and a worked example. These references are not standalone skills.
 
 > Usage rule: these files describe high-level methods only. Do not copy specific shots, lines, characters, plots, or other copyrighted expression from any director's actual films. Use them to inform original work.
 
@@ -33,7 +31,7 @@ These are **reference modules**, not standalone skills. The host agent never loa
 
 ## Module structure
 
-Every module follows the same section order, so switching lenses is a diff and adding one is a template fill:
+Keep this section order for comparison and extension:
 
 ```markdown
 ## 一句话镜头 / Lens in one line              # bilingual, 20 words or fewer each
@@ -61,7 +59,7 @@ Every module ends by directing the **same** control scene — a person stands at
 
 ## See it in action
 
-[example_comparisons.md](example_comparisons.md) takes a single scene and treats it under eight lenses back to back, with a matrix of what each one changes and a "choosing a lens" table covering all twenty. Load it at Step 4 whenever a lens has to be chosen — the user named two directors, or named none and wants to see what an overlay concretely buys. Every figure in it is quoted from a module; where they disagree, the module wins.
+At Step 4, use [example_comparisons.md](example_comparisons.md) to compare eight treatments of one scene and select among twenty lenses. Module parameters take precedence over the comparison table.
 
 ## How the main skill uses these
 
@@ -74,7 +72,7 @@ Every module ends by directing the **same** control scene — a person stands at
 3. Precedence is **director lens > genre playbook > project tone > skill defaults**.
 4. If no director is named, the main skill uses [../genre-playbooks.md](../genre-playbooks.md) and the project's own tone.
 
-Only one style is active at a time. If a user names two, pick the one that better serves the scene's dramatic core, say so in one line, and note what the other would have changed — [example_comparisons.md](example_comparisons.md) exists to make that comparison in one read.
+Only one director lens may be active. If two are named, select the one that best serves the dramatic core and briefly state how the alternative would differ. See [the comparison](example_comparisons.md).
 
 ## Adding a new style
 

@@ -8,10 +8,9 @@ the better production system.
 
 ## Suite Authority
 
-Follow `references/production/router/production-protocol.md` and
-`references/production/router/native-component-contract.md`. The Router owns route,
-stage, budgets, rollback, and pauses. This module owns node graphs, fields, instances, simulation
-zones, and graph evidence only; it may not restart analysis or reroute the task.
+Follow [production controls](../../references/production/router/production-protocol.md) and [native component requirements](../../references/production/router/native-component-contract.md). Return evidence to the [Router](../10-production.md#状态权威).
+
+Report graphs, fields, instances, simulation zones and evaluated results. Do not restart analysis or reroute.
 
 When this module participates in reversible Blockout, require minimum Production Analysis and
 semantic source/control objects. Formal systems require passed Production Analysis and an approved

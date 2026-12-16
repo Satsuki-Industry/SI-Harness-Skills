@@ -1,6 +1,6 @@
 # 电影风格基因索引
 
-片名、导演名仅用于检索。最终提示词必须使用风格卡中的可观察规则，不把名称当成魔法词。
+片名和导演名只用于检索。提示词须将风格卡转为可观察的构图、光线、色彩、运动与成像特征。
 
 ## 使用方法
 
@@ -45,6 +45,7 @@
 | `blue-orange-magical-realism` | URI、蓝色窗景、空中游鱼 | 超现实、海洋蓝、橙鱼、象征、绘画感 | `styles-speculative-surreal.md` |
 | `symbolic-double-exposure` | 双重曝光、人物与风景融合 | 内心世界、剪影、叠化、象征 | `styles-speculative-surreal.md` |
 | `observational-coastal-leisure` | 海边度假实拍、旅行实拍 | 海滩、朋友、自然动作、航拍、反广告 | `styles-speculative-surreal.md` |
+| `realtime-toon-cgi` | 干净三渲二、实机三渲二、二次元游戏实机、清爽卡通着色 | 三维体块、成组明暗、细结构线、统一光向、单帧／动态 | [风格化三维渲染](styles-stylized-rendering.md) |
 
 ## 不纳入独立风格的条目
 

@@ -1,256 +1,73 @@
 # Blender Reference Reconstruction
 
-Convert image evidence into a testable three-dimensional explanation. Use a reversible Blockout to
-test provisional spatial hypotheses after minimum analysis instead of waiting for every ambiguity
-to disappear. This module owns spatial interpretation, projective reasoning, and visual convergence;
-  it does not replace geometry, deformation, simulation, procedural, shading, or validation modules.
+Interpret spatial evidence, test hypotheses in reversible Blockout, and compare results. `modules/production/01-scene-design.md` sets visual intent. Construction choices and repairs belong to the relevant domains. Report the earliest local failure; do not restart analysis or create parallel state.
 
-## Mixed Scene Reconstruction
+## Scope and authority
 
-For a user-selected concept or text/reference-driven concept selection, read
-[概念图到混合场景还原](../../references/production/reference-reconstruction/scene-reconstruction-workflow.md).
-It connects the existing R0/R1 blockout to native modeling and generated assets without adding stages.
-Use the [assembly plan template](../../assets/production/reference-reconstruction/scene_assembly.plan.template.json)
-and [box/placement tool](../../scripts/production/reference-reconstruction/scene_assembly.py) only for explicitly registered task objects.
-Image extraction, dual-view sheets and Tripo execution remain in `pipelines/references/shared/asset-routing-contract.md`.
+A reference does not imply a shot-only task. For a fixed shot, preserve visible geometry, contacts, reflections and shadows. For reusable assets or navigable scenes, connections, support and off-camera completion matter as much as the reference view. A matching projection does not prove valid depth or connectivity. Do not promise first-pass fidelity from one image.
 
-## Suite Authority
+For selected concepts or concept selection, follow [混合场景还原](../../references/production/reference-reconstruction/scene-reconstruction-workflow.md). Use the [assembly plan](../../assets/production/reference-reconstruction/scene_assembly.plan.template.json) and [box/placement tool](../../scripts/production/reference-reconstruction/scene_assembly.py) only for registered task objects. Route extraction, dual views and Tripo per `pipelines/references/shared/asset-routing-contract.md`.
 
-This module owns observed reference evidence, spatial hypotheses, and reference comparison evidence.
-`modules/production/01-scene-design.md` owns authored visual intent; `blender-production-router` owns route, stage,
-retry, rollback, and deletion state. Map R0-R4 to the Router's existing stages; do not create a
-parallel state machine, restart full analysis for a local failure, or choose a construction method.
+R0–R4 are cumulative evidence gates under the Router’s `stage_state.json`: `R0=analysis`, `R1=blockout`, `R2=primary_surface`, `R3=surfacing_lighting`, `R4=final`. Only the Router changes stages, retries or rollback state. Each required check needs `passed` and its own evidence. Preserve the accepted camera, crop, hierarchy, P0 silhouette, material identity, lighting direction and declared scope even when changing methods.
 
-## Visual Authority
+## Evidence protocol
 
-Do not infer the deliverable from the existence of a reference image. For a fixed shot, the visible
-frame governs. For a reusable asset or navigable environment, spatial coherence, connections,
-support geometry, and off-camera completion are co-primary with reference-frame fidelity.
+Inspect every original at source resolution. For nontrivial reference-locked work, use `scripts/production/reference-reconstruction/init_reference_artifacts.py` to initialize schema `1.0`. Populate only fields affecting routing, gates, repair or handoff, at the stage needed. Record observations before inferences, confidence `0.0`–`1.0` and unknown or inapplicable fields. Neither ambiguous evidence nor a convenient build method establishes identity.
 
-Preserve an accepted camera, crop, hierarchy, `P0` silhouette, material identity, and lighting
-direction while downstream modules change construction methods. Technical evidence may reject an
-implementation, but it must not silently redefine either the visual target or the declared spatial
-scope.
+| Record | Required evidence |
+|---|---|
+| `reference_observation.json` | Sources, dimensions, regions, entities, normalized bounds, uncertainty, evidence and confidence. Rank P0/P1/P2 by frame importance. For P0 record supported contours, overlaps, contacts, negative space and occlusion order. Set `production_domain`: geometry, material, lighting, atmosphere, post, presentation or spatial_region. |
+| `spatial_hypothesis.json` | Before final naming: scene kind, coordinates, camera region, axes, depth, portals, connectivity, elevations, occlusions, hidden support, scale anchors, alternatives, invariants and cross-view evidence. |
+| `camera_match.json` | Projection, lens range, horizon, vanishing evidence, anchors, negative-space ratios and tolerances. |
+| `material_hypotheses.json` | Substrate, coating, damage, contamination, age, wetness, light response, physical causes, alternatives and confidence. |
+| `visual_targets.json` | Hierarchy, luminance zones, palette, light sources, depth, photographic treatment and simplification limits. |
+| `reference_gate.json` | Checks, measurements, evidence paths, approvals, blockers. |
+| `reference_derivatives.json` | At startup check generation/editing availability and authorization. If available and permitted, attempt one depth and one neutral white-model guide; record provenance. Use `skipped_capability_unavailable` for unavailable tools and `failed_non_blocking` for failed attempts. Neither blocks work. Guides are low-confidence hypotheses, not topology or source truth. |
 
-Judge progress in this order: camera/crop, negative space, `P0` silhouette and contact, grayscale
-hierarchy, material identity, lighting direction, then secondary detail. Stop at the earliest failed
-category. More detail cannot compensate for an earlier failure.
+Under `references/production/reference-reconstruction/`, read `spatial-reconstruction.md` first for architecture or environments, then `directional-structure-recovery.md` for stairs, railings, ramps, curved paths or other directional structures. Consult `reference-audit.md`, `material-forensics.md` and `visual-comparison-gates.md` as needed.
 
-## Required Artifacts
+## Gate R0: Reference Audit
 
-For every non-trivial reference-locked task, initialize these schema `1.0` files, then fill them
-progressively at the gate that needs the decision:
+- **Entry:** verify sources, target, deliverable, protection, major P0 parts/regions, scale strategy and provisional camera/spatial route. Stop for missing targets, protected-asset risk, uncertain deliverable/system class or incompatible irreversible outcomes. After at most two automatic reviews, document ordinary uncertainty as assumptions. Run `scripts/production/reference-reconstruction/validate_reference_artifacts.py --artifact-dir <dir> --stage blockout_entry`. A pass permits only reversible task-owned Blockout with `production_analysis.status=provisional`.
+- **Formal readiness:** require at least three composition/camera anchors, connected spatial hypothesis, scale anchors, material/light hypotheses, five form levels, approved manufacturing Part Graph, geometry vs shading decisions and routes for affected parts. Required before R1 passes or formal topology, systems, surfacing or destructive work begins. Run the validator’s corresponding full stage before each visual advance.
 
-- `reference_observation.json`: source dimensions, observed regions/entities, normalized bounds, production domain, occlusion order, evidence, confidence, and uncertainty register.
-- `spatial_hypothesis.json`: coordinate frame, camera region, spatial axes, depth regions, portals, elevation changes, hidden/off-frame support space, scale anchors, alternative hypotheses, invariants, and cross-view blockout evidence.
-- `camera_match.json`: projection hypothesis, lens range, horizon, vanishing evidence, frame anchors, negative-space ratios, and tolerances.
-- `material_hypotheses.json`: substrate, coating, physical state, aging cause, wetness, required cues, alternatives, and confidence.
-- `visual_targets.json`: hierarchy, luminance zones, palette, light sources, depth cues, photographic treatment, and simplification limits.
-- `reference_gate.json`: gate state, evidence paths, measured comparison results, approvals, and unresolved blockers.
-- `reference_derivatives.json`: one-attempt depth/white-model guide status and provenance. It is
-  always non-blocking and never outranks the source reference.
+Validator stage names for R0–R4 are `preflight`, `blockout`, `primary_surface`, `lookdev`, `final` respectively. Provide `--construction-graph <file>` for geometry evidence. Inspect the report: a zero exit may include warnings.
 
-At R0, prioritize observation, spatial topology, provisional camera, and blocking uncertainty.
-Defer detailed construction requirements until R2 and final comparison evidence until R4. Do not
-elaborate fields that cannot change a route, gate decision, repair, or handoff.
+## Gate R1: Camera And Blockout
 
-Gate checks are cumulative. Each required check must be `passed` and cite evidence; a global
-image score cannot substitute for `semantic_material_identity` or `final_semantic_review`.
+Compare a material-free render to the source. Require explicit passes for projection, horizon, P0 anchors and bounds, negative space, occlusion, silhouette, connections, portals, elevation, direction and scale. Environments require distinct camera, top, front and side views. Model required doorways, corridors, landings and hidden spaces; dark planes cannot replace them.
 
-Use `scripts/production/reference-reconstruction/init_reference_artifacts.py` to create the files. Run
-`scripts/production/reference-reconstruction/validate_reference_artifacts.py --stage blockout_entry` before reversible Blockout, then
-run the normal gate stage before advancing a visual gate. Read
-`references/production/reference-reconstruction/spatial-reconstruction.md` first for environments or architecture, then read
-`references/production/reference-reconstruction/directional-structure-recovery.md` for stairs, railings, ramps, curved paths, or other
-direction-dependent structures, and read
-`references/production/reference-reconstruction/reference-audit.md`, `references/production/reference-reconstruction/material-forensics.md`, and
-`references/production/reference-reconstruction/visual-comparison-gates.md` as needed.
+Keep the camera provisional but fixed during geometry changes. Reopen projection only if multiple stable lines or anchors show error. Lock after camera and cross-view checks pass. Until then, no hero materials, simulations, secondary props, final lighting or photographic effects. Never use camera shifts, lighting, crop or depth of field to mask layout errors.
 
-## Evidence Protocol
+Score only substantially complete white models attempting to leave Blockout, not entry or intermediate work. Body score /100: form and proportion 30, layout/connectivity 25, directional structures 25, contact/support/clearance 20. Judge camera separately. Critical directional errors (stair ascent, railing bend, supported edge, landing link, path frame) cap the total at 39.
 
-1. Inspect every supplied image at original resolution.
-2. Separate observation from inference. Record visible evidence first; add one or more hypotheses second.
-3. Assign confidence from `0.0` to `1.0`. Never turn a low-confidence hypothesis into an object name or material fact.
-4. Fill `spatial_hypothesis.json` before naming final objects: camera region, scene kind, axes,
-   regions, connectivity, elevation changes, occlusion order, scale anchors, and alternatives.
-5. Mark each observation `P0`, `P1`, or `P2` by visible-frame importance and classify its
-   `production_domain` as geometry, material, lighting, atmosphere, post, presentation, or
-   spatial region.
-6. Record normalized bounds and every visibly supported silhouette, overlap, contact, and
-   negative-space cue for `P0` observations. Mark non-applicable or unobservable fields instead of
-   inventing evidence.
-7. Decompose material appearance into substrate, coating, damage, contamination, wetness, and
-   light response. Uniform noise is not material analysis.
-8. Route each buildable observation to the existing domain module that expresses its
-   construction or physical cause.
-9. Before Gate R2, expand `construction_graph.json` for geometric P0 observations and real material
-   receivers. Do not force lighting, atmosphere, post effects, or spatial regions into fake mesh
-   objects. Architectural negative space must reference its surrounding boundaries and connected
-   spatial region.
-10. At startup, inspect whether image generation/editing is callable. If available, attempt one
-    depth-map guide and one neutral white-model guide. If unavailable, mark both
-    `skipped_capability_unavailable`; if generation fails, mark `failed_non_blocking`. Continue in
-    either case. Treat generated images as low-confidence hypotheses and never as topology truth.
+1. Record evidence via `scripts/production/reference-reconstruction/update_blockout_score.py`. Immediately apply its decision through `scripts/production/router/apply_blockout_score_decision.py`. No intervening validation or Blender mutation. Only the latter writes production state.
+2. `continue_r1_checks` (≥40) clears only the rebuild threshold; all R1 checks and approval remain mandatory.
+3. `rebuild_required` (first score <40): preserve evidence and user camera. Revise spatial/model hypotheses and fully rebuild the task-owned Blockout from semantic anchors. Identify the failed attempt with `--rebuild-from-attempt`; rerendering does not count.
+4. `stop_and_request_deletion_decision` (second consecutive <40 only after declared rebuild): stop all Blender mutation. Present exact project paths and protections for user decision. Never delete projects, backups, protected objects or unrelated assets without explicit approval.
 
-## Reconstruction Gates
+Score parts separately in `part_review_scores.json`. Two consecutive scores below 60 pause only that part; independent parts may continue. Only a critical primary failure blocks the current gate. Part failure never triggers project deletion.
 
-These are evidence labels attached to the Router's single `stage_state.json`, not an independent
-workflow. Use `R0=analysis`, `R1=blockout`, `R2=primary_surface`, `R3=surfacing_lighting`, and
-`R4=final`. A reference check may keep the current stage closed or issue a local repair request,
-but it cannot advance, roll back, or restart the production state by itself.
+## Gate R2: Primary Form And Material Identity
 
-### Gate R0: Reference Audit
+Use manufacturing seams, motion, interfaces, instancing and export ownership, not color patches, to partition parts. Before R2, map each buildable P0 and material receiver by ID in `construction_graph.json` with nonempty `requirements` understood by `modules/production/13-geometry-validation.md`. Link negative space to boundaries and regions; never invent meshes for light, atmosphere, post or regions.
 
-Use two bounded states:
+Require approved Part Graph and final mappings, routed formal geometry, continuous topology and component counts. Replace, convert or explicitly reclassify visible P0 proxies. No overlapping placeholders in Structural or Transition Forms. Pass Primary, Structural and Transition Forms before Functional or Detail parts. Classify visible contacts; require real assembly interfaces or welded/fused topology. Evaluate scale-appropriate Primary/Secondary/Micro/Sharp edges. Supply distinct front, side, top, hero clay, wireframe, MatCap, reflective and close-up topology evidence.
 
-1. **Blockout entry**: require valid source files, deliverable/protected scope, major P0 parts or
-   regions, a scale strategy, provisional camera/spatial route, and no critical destructive blocker.
-   After at most two automatic reviews, record ordinary uncertainty as assumptions and allow only
-   task-owned reversible Blockout with `production_analysis.status=provisional`.
-2. **Formal production readiness**: before R1 can pass, complete at least three camera/composition
-   anchors, connected spatial hypothesis, scale anchors, material/light hypotheses, five form
-   levels, approved manufacturing Part Graph, geometry-versus-shading decisions, and construction
-   routes for affected parts.
+Join, overlap, smoothing and Weighted Normal do not establish fusion or bevels. Check `semantic_material_identity`: wood-like construction cannot represent a plastic crate by color alone; noise is not print, emission is not window projection, reflection alone is not water and a periodic sheet is not simulated cloth when behavior matters.
 
-Block even Blockout only when ambiguity risks protected assets, changes the deliverable or system
-class, lacks the target/reference, or forces materially different irreversible results. Do not use
-ordinary uncertainty to loop indefinitely in R0.
+## Gate R3: Lighting And Surface State
 
-### Gate R1: Camera And Blockout
+Match practical-light direction, bounce, shadow detail, glass transmission, atmosphere, localized wetness and wear. Demonstrate transport or a documented photographic/compositing cause. Use gravity, contact, cavities, handling, oxidation or flow, not global noise. Retain R1 camera and layout unless new image evidence disproves them.
 
-Require a material-free render and reference comparison. Validate projection, horizon, anchor
-positions, negative-space ratios, occlusion order, silhouette, region connectivity, portals,
-elevation changes, and scale before primary surfaces. For environments, require unique camera,
-top, front, and side blockout views. Do not use lighting or depth of field to hide a camera or
-layout mismatch.
+## Gate R4: Final Visible Frame
 
-Score each substantially complete white-model attempt out of 100 when attempting to leave
-Blockout, not while entering or iterating inside it, with
-`scripts/production/reference-reconstruction/update_blockout_score.py`: primary form and proportion `30`, spatial layout/connectivity
-`25`, directional structures `25`, and structural contact/support/clearance `20`. Camera quality is
-reviewed separately and never lowers this model-body score. A wrong stair ascent, railing bend,
-supported edge, landing connection, or path frame is a critical directional failure and caps the
-total at `39`.
+Run `scripts/production/reference-reconstruction/compare_reference_render.py --observation reference_observation.json`. Review overlay and difference at thumbnail and full size. Require P0 regions, matching anchors, identities, luminance zones and `final_semantic_review`. No similarity score or visual appeal overrides semantic failure. Completion requires `reference_gate.json` at R4 `passed`, existing visual evidence and no unresolved blocker. Report uncertainties. `WARN` and `REVIEW_REQUIRED` denote candidates, not delivery.
 
-`update_blockout_score.py` is a reference-evidence writer only. It must not mutate
-`stage_state.json`. After recording a score, pass the result through the Router-owned
-`scripts/production/router/apply_blockout_score_decision.py`; only that entry point may
-apply `rebuild_required`, `continue_r1_checks`, or `stop_and_request_deletion_decision` to the
-production state. Do not validate or begin another Blender mutation between these two steps.
+## Iteration and handoff
 
-Keep the camera `provisional` during the R1 solve. Hold it temporarily while adjusting geometry;
-reopen it only when multiple stable lines or anchors demonstrate a projection error. Lock it when
-camera-view and cross-view spatial checks both pass. Require explicit pass evidence for camera
-projection, `P0` bounds, negative space, occlusion order, silhouette, and spatial connectivity. If
-one fails, do not begin hero materials, simulation, secondary props, final lighting, or
-photographic effects. On the first score below `40`, preserve evidence, reopen the model/spatial
-hypothesis while preserving the user's camera, replace the task-owned Blockout, and rebuild from semantic anchors rather than local
-nudges. A second consecutive score below `40` is counted only after a declared full rebuild; then
-stop all Blender mutation and ask whether the user wants the exact task project deleted. Never
-delete the project, backups, protected objects, or unrelated assets without explicit user approval.
+Compare each unique render in order: camera/crop → negative space → P0 silhouette/contact → grayscale hierarchy → material identity → light direction → detail. Address only the first failed cause or region; rerender under the same review settings. Accept improvement only without earlier regression; otherwise restore the checkpoint. Preserve review images under unique names. No falsified checks, validation-only geometry or administrative work in place of repair.
 
-### Gate R2: Primary Form And Material Identity
+Within authorized limits, continue actionable technical repairs or report the blocker. Pause for user approval at Blockout, Primary Surface, visible Systems if present, and Final; never request approval of a known technical failure.
 
-Require formal geometry from the routed construction method, classified visible connections,
-correct material category, scale-consistent edge language, and close-up topology evidence. A
-plastic crate rendered with a wood-like construction or a water volume represented by a reflective
-slab fails this gate even if its color is similar.
-
-Replace, convert, or explicitly reclassify every Blockout proxy in visible `P0` regions. Require:
-
-- approved Part Graph and final object mappings;
-- continuous primary topology with recorded connected-component counts;
-- passed Primary, Structural, and Transition Forms;
-- real assembly interfaces or fused/welded topology for every visible contact;
-- evaluated Primary/Secondary/Micro/Sharp edge policy;
-- unique front, side, top, hero clay, wireframe, MatCap, and reflective evidence.
-
-`Join`, overlap, smooth shading, and Weighted Normal are not evidence of topology fusion or bevels.
-A generic noise texture is not a floral
-print, an emission rectangle is not projected window light, a reflective surface is not water, and
-an authored periodic sheet is not a simulated cloth result when cloth behavior is visibly required.
-
-At this gate, every `P0` entity must exist in `construction_graph.json` under the same ID and
-contain a non-empty `requirements` object understood by `modules/production/13-geometry-validation.md`.
-
-### Gate R3: Lighting And Surface State
-
-Require causal wear, localized wetness, practical-light direction, bounce policy, black-level detail, glass transmission, and atmosphere to match the observation artifacts. Dirt must accumulate from gravity, contact, cavities, handling, oxidation, or flow rather than one global procedural noise.
-
-Validate the light transport or documented photographic/compositing cause, not merely the final
-color patch. Keep the accepted R1 camera and object layout fixed during this gate unless new image
-evidence proves the earlier gate wrong.
-
-### Gate R4: Final Visible Frame
-
-Run `scripts/production/reference-reconstruction/compare_reference_render.py` with `--observation reference_observation.json`.
-Review the overlay and difference image at thumbnail and full resolution. Require all `P0`
-anchors, material identities, luminance zones, and unresolved uncertainties to pass. A comparison
-without P0 regions can never return PASS. Numerical similarity supports the decision but never
-overrides a semantic mismatch.
-
-`WARN` and `REVIEW_REQUIRED` are candidate states, not delivery states. A final candidate may be
-shown for review, but it must not be described as complete. Return to the earliest failed category
-or report a genuine blocker.
-
-For an autonomous generation request, continue evidence-directed technical iterations while a
-concrete repair remains available. Pause at the Blockout, Primary Surface, Systems when present,
-and Final visual gates. Do not ask the user to approve a candidate that already fails a measurable
-topology, spatial, or reference check.
-
-## Convergence Loop
-
-1. Compare the newest unique render with the reference at thumbnail and full resolution.
-2. Name the earliest failed category and the affected `P0` regions.
-3. Change one causal system or one region-level construction problem.
-4. Render from the locked camera with the same review settings.
-5. Accept the change only if the target category improves without regressing an earlier accepted category; otherwise restore the checkpoint.
-
-A score of `40` or more only clears the emergency-rebuild threshold. It does not pass R1 by
-itself; all camera, cross-view, spatial, directional, and semantic checks still need evidence.
-
-Also score individual parts through `part_review_scores.json`. Two consecutive scores below `60`
-pause that part only. Keep independent parts moving; only a critical primary part may close the
-current visual gate. Individual part failure never triggers the whole-project deletion question.
-
-## Hard Rules
-
-- Do not promise first-pass perfection from a single image. Require measured iteration toward a fixed-view result.
-- Do not begin formal topology, systems, surfacing, or destructive work before Gate R0 formal
-  readiness passes. Reversible task-owned Blockout may begin after the minimum entry state passes.
-- Do not partition the model from image color patches; use manufacturing, motion, material
-  interface, instancing, export ownership, and real seams.
-- Do not carry overlapping Blockout primitives into Structural or Transition Forms.
-- Do not accept Functional or Detail parts while middle-scale Structural/Transition Forms are absent.
-- Do not accept a clay render without wireframe evidence that explains the visible structure.
-- Do not assume that a task is shot-only because it has a reference image.
-- Do not lock the camera before the spatial hypothesis and cross-view blockout pass.
-- Do not use screen-space agreement as proof of valid depth or connectivity.
-- Do not replace a doorway, corridor, stair landing, or hidden required space with a flat dark plane.
-- Do not move the camera merely to compensate for incorrect architecture; identify the failed variable.
-- Do not identify a hidden or ambiguous state from a convenient modeling shortcut.
-- Do not treat color similarity as material identity.
-- Do not use shot-only scope to simplify visible hero geometry, visible contacts, reflections, or shadows.
-- Do not use uniform noise as a substitute for construction history or aging causes.
-- Do not accept a render because it is cinematic, attractive, or plausible when it differs from the reference hierarchy.
-- Do not manually rewrite failed comparison evidence into a passing validation report.
-- Preserve every accepted review image with a unique filename.
-- Do not optimize validator status by moving an accepted camera, changing the target hierarchy, or adding visible validation-only geometry.
-- Do not spend a visual iteration expanding administrative artifacts while an earlier visual gate is failed.
-
-## Handoff
-
-- Send spatial boundaries, portals, support geometry, unique static form, and topology connections
-  to `modules/production/03-direct-surface-modeling.md`.
-- Send manufactured part boundaries, seams, mounts, clearances, pivots, hierarchy, and constraints
-  to `modules/production/04-assembly-structure.md`.
-- Send controlled bends and path-following construction to `modules/production/05-deformation-rigging.md`.
-- Send gravity, flow, collision, and time-dependent state to `modules/production/06-simulation-effects.md`.
-- Send repetition and distribution to `modules/production/07-procedural-systems.md`.
-- Send substrate, coating, metal, wood, liquid, wetness, PBR mapping, and aging construction to
-  `modules/production/09-material-surfacing.md` after material hypotheses are accepted.
-- Send shadow/source inference and the accountable Sun/World-to-production-light sequence to
-  `modules/production/10-lighting-analysis.md`.
-- Send final topology, connection, shading, volume, and evidence checks to `modules/production/13-geometry-validation.md`.
-
-Completion requires `reference_gate.json` at `R4` with `passed`, no unresolved blocking uncertainty, and referenced visual evidence that exists on disk. Otherwise label the result as a candidate and state the earliest unresolved category.
+Route by physical cause under `modules/production/`: `03-direct-surface-modeling.md` for boundaries, support, static form and topology; `04-assembly-structure.md` for interfaces, pivots and constraints; `05-deformation-rigging.md` for controlled bends and paths; `06-simulation-effects.md` for gravity, flow and collision; `07-procedural-systems.md` for distribution. After hypothesis approval use `09-material-surfacing.md` for material construction and PBR, `10-lighting-analysis.md` for sources and Sun/World-to-production lighting, `13-geometry-validation.md` for topology, connection, shading, volume and evidence.

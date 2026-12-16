@@ -116,3 +116,7 @@
 - 总时长不等于目标时长，或免责声明无法读完。
 - 分镜包被描述成“已完成视频”。
 
+## 11. 产品视频验收口径
+
+本清单提供广告专业检查项。产品视频各门的适用条件及判定见[产品视频规约](../../../conventions/references/production/product-video-conditions.md)。
+

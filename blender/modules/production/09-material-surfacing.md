@@ -4,10 +4,9 @@ Build a material as evidence of a physical surface, not as a decorative color gr
 
 ## Suite Authority
 
-Follow `references/production/router/production-protocol.md` and
-`references/production/router/native-component-contract.md`. The Router owns route,
-stage, budgets, rollback, and pauses. This module owns substrate response, mapping, node graphs, and
-material evidence only; it cannot use surfacing to conceal geometry or restart production analysis.
+Follow [production controls](../../references/production/router/production-protocol.md) and [native component requirements](../../references/production/router/native-component-contract.md). Return evidence to the [Router](../10-production.md#状态权威).
+
+Report substrate response, mapping, shader graphs and material evidence. Do not conceal geometry defects or restart production analysis.
 
 ## System Choice And Asset Boundary
 

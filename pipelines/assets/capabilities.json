@@ -1,0 +1,169 @@
+{
+  "version": 1,
+  "owner": "pipelines",
+  "groups": {
+    "shots": ["modules/video/70-shot-coordination.md"],
+    "video-checks": ["modules/shared/90-shared-checks.md"],
+    "asset-routing": ["references/shared/asset-method-selection.md", "references/shared/asset-routing-contract.md"],
+    "release": ["modules/development/40-release-recovery.md"],
+    "contract": ["references/development/execution-contract.md"],
+    "profile": ["references/development/skill-and-plugin-profiles.md"]
+  },
+  "capabilities": {
+    "flow.video": {
+      "name": "视频类型分流", "entry": "modules/20-video.md", "batch_scope": "video",
+      "required": ["modules/20-video.md"], "requires": ["rules.video"]
+    },
+    "flow.product": {
+      "name": "产品视频与 TVC", "entry": "modules/video/product-video.md", "batch_scope": "product",
+      "required": ["modules/video/product-video.md"], "requires": ["rules.product"],
+      "options": {
+        "stage": {"admit": [], "1": [], "2": [], "3": [], "4": [], "5": [], "6": [], "7": []},
+        "strategy": {"true": []},
+        "branch": {"image": [], "video": [], "handoff": [], "tracking": [], "placement": [], "gates": [], "edit": [], "qc": []}
+      },
+      "rules": [
+        {"when": {"stage": "admit"}, "requires": ["rules.project"]},
+        {"when": {"strategy": "true"}, "require": ["stage=1"], "requires": ["film.commercial:brief=true"]},
+        {"when": {"stage": "2"}, "requires": ["film.cinematic-style"]},
+        {"when": {"stage": "3"}, "requires": ["film.art-direction"]},
+        {"when": {"stage": "4"}, "requires": ["film.directing:mode=shots"], "allow": ["film.performance", "film.spatial-layout", "film.coordination"]},
+        {"when": {"stage": "5", "branch": null}, "requires": ["media.image.prompt:target=keyframe"], "allow": ["media.video.prompt"]},
+        {"when": {"branch": "image"}, "require": ["stage=5"], "requires": ["media.image.prompt:target=keyframe"]},
+        {"when": {"branch": "video"}, "require": ["stage=5"], "requires": ["media.video.prompt"]},
+        {"when": {"branch": "handoff"}, "require": ["stage=5"], "requires": ["media.image.prompt:target=keyframe", "media.video.prompt"]},
+        {"when": {"stage": "6"}, "requires": ["media.image.generate"]},
+        {"when": {"stage": "7", "branch": null}, "requires": ["media.video.prompt"]},
+        {"when": {"branch": "tracking"}, "require": ["stage=7"], "requires": ["blender.tracking:step=solve"]},
+        {"when": {"branch": "placement"}, "require": ["stage=7"], "requires": ["blender.composite:step=placement"]},
+        {"when": {"branch": "gates"}, "require": ["stage=7"], "requires": ["blender.composite:step=gates"]},
+        {"when": {"branch": "edit"}, "require": ["stage=7"], "requires": ["film.directing:mode=edit"]},
+        {"when": {"branch": "qc"}, "require": ["stage=7"], "requires": ["film.directing:mode=qc"]}
+      ]
+    },
+    "flow.drama": {
+      "name": "短剧与剧情片段", "entry": "modules/video/short-drama.md", "batch_scope": "drama",
+      "required": ["modules/video/short-drama.md"], "requires": ["rules.video"],
+      "options": {
+        "branch": {"image": [], "video": [], "handoff": [], "placement": [], "edit": [], "qc": []},
+        "stage": {"admit": [], "1": [], "2": [], "3": [], "4": ["@shots"], "5": ["@video-checks"], "6": ["@video-checks"], "7": ["@video-checks"]}
+      },
+      "rules": [
+        {"when": {"stage": "admit"}, "requires": ["rules.project"]},
+        {"when": {"stage": "2"}, "requires": ["film.directing:mode=sound"]},
+        {"when": {"stage": "3"}, "requires": ["film.art-direction", "film.spatial-layout"]},
+        {"when": {"stage": "4"}, "requires": ["film.directing:mode=shots", "film.coordination"], "allow": ["film.performance", "film.spatial-layout"]},
+        {"when": {"stage": "5"}, "requires": ["rules.video-qc"]},
+        {"when": {"stage": "5", "branch": null}, "requires": ["media.image.prompt:target=keyframe", "media.video.prompt:audio=true"]},
+        {"when": {"branch": "image"}, "require": ["stage=5"], "requires": ["media.image.prompt:target=keyframe"]},
+        {"when": {"branch": "video"}, "require": ["stage=5"], "requires": ["media.video.prompt:audio=true"]},
+        {"when": {"branch": "handoff"}, "require": ["stage=5"], "requires": ["media.image.prompt:target=keyframe", "media.video.prompt:audio=true"]},
+        {"when": {"stage": "6"}, "requires": ["rules.video-qc", "media.image.generate"]},
+        {"when": {"stage": "7"}, "requires": ["rules.video-qc"]},
+        {"when": {"stage": "7", "branch": null}, "requires": ["media.video.prompt:audio=true"]},
+        {"when": {"branch": "placement"}, "require": ["stage=7"], "requires": ["blender.composite:step=placement"]},
+        {"when": {"branch": "edit"}, "require": ["stage=7"], "requires": ["film.directing:mode=edit"]},
+        {"when": {"branch": "qc"}, "require": ["stage=7"], "requires": ["film.directing:mode=qc"]}
+      ]
+    },
+    "flow.mv": {
+      "name": "MV 与音乐视频", "entry": "modules/video/music-video.md", "batch_scope": "mv",
+      "required": ["modules/video/music-video.md"], "requires": ["rules.video"],
+      "options": {
+        "branch": {"image": [], "video": [], "handoff": [], "placement": [], "edit": [], "qc": []},
+        "stage": {"admit": [], "1": [], "2": [], "3": [], "4": ["@shots"], "5": ["@video-checks"], "6": ["@video-checks"], "7": ["@video-checks"]}
+      },
+      "rules": [
+        {"when": {"stage": "admit"}, "requires": ["rules.project"]},
+        {"when": {"stage": "2"}, "requires": ["film.directing", "film.cinematic-style"]},
+        {"when": {"stage": "3"}, "requires": ["film.art-direction"]},
+        {"when": {"stage": "4"}, "requires": ["film.directing:mode=shots", "film.coordination"], "allow": ["film.performance", "film.spatial-layout"]},
+        {"when": {"stage": "5"}, "requires": ["rules.video-qc"]},
+        {"when": {"stage": "5", "branch": null}, "requires": ["media.image.prompt:target=keyframe", "media.video.prompt:audio=true"]},
+        {"when": {"branch": "image"}, "require": ["stage=5"], "requires": ["media.image.prompt:target=keyframe"]},
+        {"when": {"branch": "video"}, "require": ["stage=5"], "requires": ["media.video.prompt:audio=true"]},
+        {"when": {"branch": "handoff"}, "require": ["stage=5"], "requires": ["media.image.prompt:target=keyframe", "media.video.prompt:audio=true"]},
+        {"when": {"stage": "6"}, "requires": ["rules.video-qc", "media.image.generate"]},
+        {"when": {"stage": "7"}, "requires": ["rules.video-qc"]},
+        {"when": {"stage": "7", "branch": null}, "requires": ["media.video.prompt:audio=true"]},
+        {"when": {"branch": "placement"}, "require": ["stage=7"], "requires": ["blender.composite:step=placement"]},
+        {"when": {"branch": "edit"}, "require": ["stage=7"], "requires": ["film.directing:mode=edit"]},
+        {"when": {"branch": "qc"}, "require": ["stage=7"], "requires": ["film.directing:mode=qc"]}
+      ]
+    },
+    "flow.shots": {
+      "name": "镜头统筹与返工", "entry": "modules/video/70-shot-coordination.md", "batch_scope": "shots",
+      "required": ["@shots"], "requires": ["rules.video", "film.coordination"]
+    },
+    "flow.plan": {
+      "name": "资产路线分析", "entry": "references/shared/asset-method-selection.md", "batch_scope": "planning",
+      "required": ["@asset-routing"], "requires": ["rules.input", "blender.asset-analysis"]
+    },
+    "flow.asset": {
+      "name": "3D 资产与场景", "entry": "modules/30-3d-assets.md", "batch_scope": "asset",
+      "required": ["modules/30-3d-assets.md"], "requires": ["rules.asset"],
+      "options": {
+        "stage": {"admit": [], "1": ["@asset-routing"], "2": [], "3": ["references/shared/asset-routing-contract.md"], "4": ["references/video/3d-asset/acceptance.md"]},
+        "branch": {"validate": [], "extract": [], "dual-view": [], "split": [], "blender": [], "plan": [], "recover": [], "status": [], "reconcile": [], "download": [], "convert": [], "review": []}
+      },
+      "rules": [
+        {"when": {"stage": "admit"}, "requires": ["rules.project"]},
+        {"when": {"stage": "1"}, "requires": ["rules.input", "blender.asset-analysis"], "allow": ["film.art-direction"]},
+        {"when": {"stage": "2", "branch": null}, "requires": ["media.image.generate"], "allow": ["media.image.validate", "media.image.extract", "media.image.dual-view", "media.image.prompt:target=general"]},
+        {"when": {"branch": "validate"}, "require": ["stage=2"], "requires": ["media.image.validate"]},
+        {"when": {"branch": "extract"}, "require": ["stage=2"], "requires": ["media.image.extract"]},
+        {"when": {"branch": "dual-view"}, "require": ["stage=2"], "requires": ["media.image.dual-view"]},
+        {"when": {"branch": "split"}, "require": ["stage=2"], "requires": ["rules.input", "media.image.split"]},
+        {"when": {"stage": "3", "branch": null}, "allow": ["blender.reference-reconstruction", "blender.production-router", "blender.asset-analysis", "model.plan", "model.validate"]},
+        {"when": {"branch": "blender"}, "require": ["stage=3"], "requires": ["blender.production-router"], "allow": ["blender.reference-reconstruction", "blender.asset-analysis", "blender.protocol", "blender.basics", "blender.scene-design", "blender.direct-surface-modeling", "blender.material-surfacing", "blender.geometry-nodes-studio", "blender.assembly-structure", "blender.procedural-systems", "blender.deformation-rigging", "blender.simulation-effects", "blender.lighting-analysis", "blender.npr-eevee", "blender.npr-cycles", "blender.geometry-validation", "blender.local-asset-library", "blender.surface"]},
+        {"when": {"branch": "plan"}, "require": ["stage=3"], "requires": ["model.plan"], "allow": ["model.validate", "media.image.validate"]},
+        {"when": {"branch": "recover"}, "require": ["stage=3"], "requires": ["model.recover"], "allow": ["model.status", "model.reconcile"]},
+        {"when": {"branch": "status"}, "require": ["stage=3"], "requires": ["model.status"]},
+        {"when": {"branch": "reconcile"}, "require": ["stage=3"], "requires": ["model.reconcile"]},
+        {"when": {"branch": "download"}, "require": ["stage=3"], "requires": ["model.download"]},
+        {"when": {"branch": "convert"}, "require": ["stage=3"], "requires": ["model.convert"]},
+        {"when": {"branch": "review"}, "require": ["stage=3"], "requires": ["model.review"]},
+        {"when": {"stage": "4"}, "requires": ["model.review"]}
+      ]
+    },
+    "flow.review": {
+      "name": "已结束项目只读复盘", "entry": "modules/shared/80-completed-review.md", "batch_scope": "review",
+      "required": ["modules/shared/80-completed-review.md"], "requires": ["rules.review", "rules.project"],
+      "tools": ["scripts/video/inspect_completed_project.py"],
+      "options": {"retention": {"true": []}},
+      "rules": [{"when": {"retention": "true"}, "requires": ["rules.retention"]}]
+    },
+    "flow.dev": {
+      "name": "软件开发与交付", "entry": "modules/10-development.md", "batch_scope": "dev",
+      "required": ["modules/10-development.md", "modules/development/00-development-workflow.md"],
+      "requires": ["rules.common", "rules.software"],
+      "options": {"step": {
+        "change": ["modules/development/10-change.md"],
+        "test": ["modules/development/20-testing.md"],
+        "review": [],
+        "host": ["modules/development/30-host-integration.md", "@contract"],
+        "release": ["@release"],
+        "deploy": ["@release", "modules/development/30-host-integration.md", "@contract"],
+        "github": ["@release", "references/development/github-operations.md"],
+        "contract": ["@contract"],
+        "profile": ["modules/development/20-testing.md", "@profile"]
+      }},
+      "rules": [
+        {"when": {"step": "change"}, "requires": ["rules.change", "rules.protocol"]},
+        {"when": {"step": "test"}, "requires": ["rules.testing"]},
+        {"when": {"step": "review"}, "requires": ["rules.protocol"]},
+        {"when": {"step": "host"}, "requires": ["rules.host", "rules.contract"]},
+        {"when": {"step": "release"}, "requires": ["rules.release"]},
+        {"when": {"step": "deploy"}, "requires": ["rules.release", "rules.host", "rules.contract"]},
+        {"when": {"step": "github"}, "requires": ["rules.release", "rules.github"]},
+        {"when": {"step": "contract"}, "requires": ["rules.contract"]},
+        {"when": {"step": "profile"}, "requires": ["rules.testing", "rules.profile"]}
+      ]
+    }
+  },
+  "aliases": {
+    "asset-project": "flow.asset",
+    "production-status": "flow.shots",
+    "asset-planning": "flow.plan"
+  }
+}

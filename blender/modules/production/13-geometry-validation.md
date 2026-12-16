@@ -4,11 +4,9 @@ Treat validation as an independent gate. A successful Python call or attractive 
 
 ## Suite Authority
 
-Follow `references/production/router/production-protocol.md` and
-`references/production/router/native-component-contract.md`. The Router owns route,
-stage, retry budgets, rollback, and pauses. This module reports technical evidence as `PASS`, `WARN`,
-or `FAIL`; it cannot reroute, mutate production state, restart analysis, or delete a project.
-Send local repair requests with evidence to the Router.
+Follow [production controls](../../references/production/router/production-protocol.md) and [native component requirements](../../references/production/router/native-component-contract.md). Return evidence to the [Router](../10-production.md#状态权威).
+
+Report `PASS`, `WARN` or `FAIL` with local repair evidence. Do not change state, reroute, restart analysis or delete a project.
 
 ## Required Inputs
 

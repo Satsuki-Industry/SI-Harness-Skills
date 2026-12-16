@@ -1,47 +1,50 @@
 ---
 name: film-design
-description: 用于影视设计：导演方案、剧本转分镜、镜头与调度、美术与服化道、场景俯视布局和轴线、人物或动物情绪表演、电影风格与关键帧、TVC广告策略和产品亮相。按任务读取内部模块，支持短剧、MV、广告与单幅电影画面。提示词编译、生产台账、出图出片和Blender执行分别进入对应专业入口。
+description: 用于影视文案、导演与分镜、美术、场景布局、表演、电影风格、关键帧设计及 TVC 广告策略。适用于短剧、MV、广告与单幅画面，支持三渲二风格及镜头连续性分析。
 ---
 
 # 影视设计
 
-把故事、brief 或已有资产转成可执行的设计决定。先选任务模块，再按该模块的当前步骤读模板和方法；不把六个专业全文一起加载。
-资源裸路径相对本 Skill 根目录，Markdown 相对链接相对所在文件。涉及落盘与状态时加载 `conventions/modules/20-production-projects.md`。
+## 适用范围
 
-## 选择模块
+依据剧本、需求说明或已确认资产，制定可执行的设计方案。单项任务仅调用对应模块；综合任务按设计依赖选用模块。资源路径以本 Skill 为基准，Markdown 链接以所在文件为基准。
 
-| 当前需要决定什么 | 模块 | 主要交付 |
+## 能力选择
+
+<!-- capabilities:start -->
+| 能力 ID | 任务与手动入口 | 选项（* 必填） |
 |---|---|---|
-| 故事如何被看见；分镜、镜头、调度、声音与剪辑意图 | [导演与分镜](modules/10-directing.md) | 导演方案、节拍、镜头表、关键帧计划、诊断 |
-| 人物和世界是什么样；服化道、材质、图形与资产身份 | [美术](modules/20-art-direction.md) | 视觉圣经、资产母版卡、状态与一致性规则 |
-| 场景真实位置与摄影机能放在哪里；俯视图、四视图、轴线 | [空间布局](modules/30-spatial-layout.md) | 空间账本、站位动线、机位可行区、逐镜首尾状态 |
-| 情绪如何在身体上可见；哭戏、克制、爆发、拟人动物 | [情绪表演](modules/40-performance.md) | 表演卡、强度与时间变化、连续性检查 |
-| 哪种电影观看立场、画幅、光色与成像适合当前画面 | [电影风格](modules/50-cinematic-style.md) | 风格选择、单幅/三联关键帧设计；需要正文时调用提示词编译 |
-| 广告要改变什么；卖点、品牌世界、产品亮相与策略分镜 | [TVC 策略](modules/60-commercial.md) | 策略 brief、露出路由、符号映射、广告分镜包 |
+| `film.directing` | [导演、调度与分镜](modules/10-directing.md) | `mode=analysis/beats/book/shots/keyframe/motion/continuity/sound/edit/qc/repair` |
+| `film.art-direction` | [美术与资产母版](modules/20-art-direction.md) | `reference=true` |
+| `film.spatial-layout` | [空间、机位与轴线](modules/30-spatial-layout.md) | `views=true` |
+| `film.performance` | [情绪与表演](modules/40-performance.md) | `crying=true`；`animal=true`；`taxonomy=true` |
+| `film.cinematic-style` | [电影风格与关键帧](modules/50-cinematic-style.md) | `lookup=true`；`card=east-asian-period/period-pastoral/speculative-surreal/stylized-rendering/urban-observation/youth-memory` |
+| `film.commercial` | [TVC 策略与广告分镜](modules/60-commercial.md) | `brief=true`；`storyboard=true`；`review=true` |
+| `film.coordination` | [镜头交接与连续性复核](references/directing/video-shot-coordination.md) | — |
+<!-- capabilities:end -->
 
-- 只问一项就完成该项。综合任务按依赖连接所需模块：导演确定镜头目的，美术锁定身份，空间验证机位，表演细化可见动作，风格落实拍摄感。不是每个任务都要跑完这条链。
-- 产品出现在短剧或 MV 中，不自动触发 TVC 策略；只有传播目标、卖点或露出策略需要设计时才进入广告模块。
-- 导演定镜头意图，风格模块服务该意图；空间不重排已锁定场景，表演不改角色外观，风格不改身份与连续性。存在冲突时标明受影响决定，不静默覆盖已批准成果。
-- 用户已指定画幅、风格或版本时沿用；只有任务要求重新设计时才调整。人工制作成果也可作为已确认输入，登记缺口不触发重做。
+## 组合读取
 
-## 交给其他入口
+已确认任务时可在本 Skill 根目录使用[共用只读加载器](../media-generation/scripts/load_capability.py)，无需先查询索引。每个能力为一个参数，`/` 表示可选值。下例分别用于单镜综合设计和正式镜头表交接：
 
-| 请求 | 入口 |
-|---|---|
-| 从开项目到阶段放行、恢复或复盘已结束项目 | `pipelines` |
-| 镜号、版本台账、生成队列、缺失项与返工范围 | `pipelines/modules/video/70-shot-coordination.md` |
-| 设计已锁定，只写/改可投喂提示词、首尾帧、声音口型 | `media-generation/modules/prompting/00-entry.md`；先读 `media-generation/modules/prompting/00-reasoning.md`，图像关键帧再读 `media-generation/modules/prompting/30-image-keyframe.md` |
-| 实际生成概念图、资产图或双视图 | `media-generation/modules/images/10-image-production.md` |
-| 已有图像的噪点、伪五官或空间崩坏修复 | `media-generation/modules/repair/00-entry.md` |
-| 建模、相机跟踪、合成、渲染 | `blender`；生成式建模进入 `model-generation/modules/20-3d-generation.md` |
+```text
+python -B ../media-generation/scripts/load_capability.py film.directing film.spatial-layout film.performance film.cinematic-style
+python -B ../media-generation/scripts/load_capability.py "film.directing:mode=shots" film.coordination
+```
 
-模块中的 E/F 提示词模式、动作句式与示例提供设计约束；最终正文遵循 `media-generation/modules/prompting/00-entry.md` 的目标模型规则，不在本入口维护第二套平台编译规范。用户只需提示词且设计已明确时，直接进入编译。
+1. 仅加载尚需判断的专业。已确认的剧本、空间、表演、风格与母版应直接作为输入。单镜简案无需镜头表；正式分镜表用 `mode=shots`，仅复核交接时用 `film.coordination`，不创建项目状态。
+2. 哭戏、动物表演须分别选 `crying=true`、`animal=true`，两者同时适用时用逗号组合。需要风格检索时选 `lookup=true`；已知分类时直接选 `card`，含索引和对应分类。TVC 完整项目、编写分镜、审查分别选 `brief=true`、`storyboard=true`、`review=true`。按模块规定补读必要专项。
+3. 正文超限时使用 `--plan` 核对体量，按实际阶段分组。仅在完整正文仍可见时，才可用 `--seen <sha256>` 复用。无 Python 3.10+ 或加载器时，先核对[公共保护](../conventions/modules/01-guard.md)，再通过表中链接手动读取。镜头交接须核对[统筹与返工](../conventions/references/production/video-conditions.md#统筹与返工)，按任务补充[参考风格分析](references/asset-style-reference-library.md)等资料。
+4. [能力声明](assets/capabilities.json)用于生成上表。原[任务定位器](scripts/resolve_design_route.py)及[路由表](assets/design-routes.json)仍可按原任务 ID 查询文件。旧名称仅作查询别名；两种工具均不负责自然语言分类或项目写入。
 
-## 执行边界
+## 专业衔接
 
-- 设计方案、技术检查、真实生成效果与用户验收分别记录；设计包不等于成片，方法库里的历史审计数字不作为本次迁移或当前作品的验证证据。
-- 生产阶段、门禁通过线与是否推进由管线决定；本 Skill 提供方法、设计产物与质检依据。单项请求不启动整片管线。
-- 当前按单 Agent 工作，角色名表示职责；本入口不启动子代理，也不因设计请求自动执行生成、渲染或剪辑。
-- 如需程序化定位，可运行 [任务定位器](scripts/resolve_design_route.py)：`python -B <本 Skill>/scripts/resolve_design_route.py --task performance`。它按明确任务 ID 返回文件，支持旧入口名作为查询别名；不对自然语言做分类、不写项目状态。路由表见 [design-routes.json](assets/design-routes.json)。
+- 设计已确认且仅需提示词时，直接调用[媒体入口](../media-generation/SKILL.md)的 `media.image.prompt:target=keyframe` 或 `media.video.prompt`，不重复加载设计模块。手动读取时按[提示词编译](../media-generation/modules/prompting/00-entry.md)和[推演要求](../media-generation/modules/prompting/00-reasoning.md)执行；图像关键帧另用[关键帧编译](../media-generation/modules/prompting/30-image-keyframe.md)。E/F 模式和动作示例只约束设计，不决定平台格式。先核对宿主要求的相关 Skill，不得用资料包代替必要的入口加载。
+- 概念图、资产图及双视图调用[图像制作](../media-generation/SKILL.md)；伪细节和空间缺陷调用[受控修复](../media-generation/modules/repair/00-entry.md)。原生建模、跟踪、合成与渲染调用 [Blender](../blender/SKILL.md)；生成式建模调用[模型生成](../model-generation/modules/20-3d-generation.md)。
+- 项目记录遵循[制作工程规约](../conventions/modules/20-production-projects.md)。镜头队列交由[镜头统筹流程](../pipelines/modules/video/70-shot-coordination.md)编排；产品视频的检查条件见[专项规约](../conventions/references/production/product-video-conditions.md)。
 
-需要从参考中识别风格而非还原对象时，按需读[参考风格方法](references/asset-style-reference-library.md)；它不替用户重新选择已锁风格。
+## 执行限制
+
+1. 用户指定的画幅、风格、版本及已确认的人工成果应予保留。记录缺失不得作为重做依据。设计冲突应列明影响范围，未经批准不得变更镜头目的、身份、场景布局或连续性。
+2. 仅在需要设计传播目标、卖点或露出策略时调用广告模块。短剧或 MV 中出现产品不构成调用依据。
+3. 设计任务不自动启动子代理、生成、渲染或剪辑。设计交付、技术检查、实际效果与用户验收应分别记录，历史检查结果不得用于本次验收。

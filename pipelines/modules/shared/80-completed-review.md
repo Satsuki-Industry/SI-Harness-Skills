@@ -1,12 +1,11 @@
 # 已结束项目的只读复盘
 
-用于用户已说明项目结束、复盘旧项目或用历史工程验证套件。先加载 `conventions/modules/20-production-projects.md`。保留原项目；报告、复制的工程和测试输出放到项目外的明确目录。
+## 流程摘要
 
-- 用户声明的项目完成、磁盘上的成果、Agent 的状态记录和验收证据分别记录。人工制作及外部剪辑可能未同步给 Agent；旧清单未勾选不证明工作未做，磁盘有视频也不证明某一版已获验收。
-- 读取状态、决策、产物与门记录，说明各自覆盖的时间和范围。旧待办不自动成为当前任务，历史失败门不自动判定当前成片失败，历史通过门也不升级为最终验收。
-- 使用 [只读检查脚本](../../scripts/video/inspect_completed_project.py)：`python -B <本 Skill>/scripts/video/inspect_completed_project.py <项目根> --declared-complete --out <项目外的新报告.json>`。即使输入 Agent 工作区，报告也必须在完整项目容器之外，且不得覆盖已有文件。脚本保留状态校验原始 BLOCK/WARN，列出 `05_OPS/` 根目录视频候选及门记录的路径问题，不替用户选择定稿，不评价成片质量。子目录视频/序列帧及其他交付物按项目约定补查。
-- 根据问题按需路由：纯 CG 制作走 `blender/modules/10-production.md`，跟踪合成走 `blender/modules/20-composite.md`；同一项目可以两者都有。验证已有工程时只读副本并输出外部报告，不保存源工程、不重新生成、求解或渲染。
-- 复盘结论写明已测范围和未验证项。记录缺口先报告；只有用户要求补登记或续作时，才核对人工完成的范围、当前采用的版本及受影响门禁，再修改项目状态。用户说项目结束并不等于替所有技术门判通过。
-- 完成时按需提出工程保留／存储复核：依据规约层engineering-retention规则，只生成候选计划，不删除、移动、压缩或保存源工程。先确认最终可编辑源及其依赖、采用里程碑、发布成果和必要证据保留；_IP或旧版本名不构成可删证明，同盘归档不称空间回收。只有另行明确清理授权与依赖／当前哈希证据后，才进入单独清理任务，不由复盘自动执行。
+确认[只读边界](../../../conventions/references/production/review-conditions.md#只读边界) → 核查历史记录与成果 → 按需复核工程 → 提交外部报告并结束。复盘不进入生产流程。
 
-脚本退出码 0 只表示复盘执行成功；历史 BLOCK 仍保留。退出码 2 表示输入、管线识别或检查执行错误。报告中的 `production_action` 固定为 `none`。
+## 复盘流程
+
+1. **核查记录**：按[检查规约](../../../conventions/references/production/review-conditions.md#执行与解释)调用[只读检查](../../scripts/video/inspect_completed_project.py) → 执行失败时停止并报告原因；执行成功后核对实际成果，保留历史问题。
+2. **复核工程**：需要工程证据时，按适用范围对副本调用 [Blender 制作检查](../../../blender/modules/10-production.md)或[跟踪合成检查](../../../blender/modules/20-composite.md)，两项可并用 → 将结果及未验证项返回报告。无需工程复核时直接汇总。
+3. **汇总与结束**：需要存储复核时调用[只读保留规划](../../../conventions/references/production/engineering-retention.md) → 按[报告规约](../../../conventions/references/production/review-conditions.md#报告与后续)提交项目外报告并结束。补登记、续作或清理仅在另获授权后转入独立任务。

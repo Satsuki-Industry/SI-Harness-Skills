@@ -5,10 +5,9 @@ Build toon fill and object outline as two independent layers. Use this module on
 
 ## Suite Authority
 
-Follow `references/production/router/production-protocol.md` and
-`references/production/router/native-component-contract.md`. The Router owns route,
-stage, budgets, rollback, and pauses. This module owns Eevee NPR nodes and outline evidence only;
-stylization cannot replace construction or restart analysis.
+Follow [production controls](../../references/production/router/production-protocol.md) and [native component requirements](../../references/production/router/native-component-contract.md). Return evidence to the [Router](../10-production.md#状态权威).
+
+Report Eevee NPR nodes and outline evidence. Stylization cannot replace construction or restart analysis.
 
 ## System Choice And Asset Boundary
 

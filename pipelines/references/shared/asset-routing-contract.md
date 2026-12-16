@@ -1,14 +1,17 @@
-# 跨能力资产定位契约
+# 资产能力定位
 
-本页只定位当前专业方法，不制作资产、不创建项目或拥有另一个任务状态。
+本节点仅返回所需能力。已知任务 ID 时，使用[任务定位器](../../scripts/shared/resolve_asset_route.py)查询[任务表](../../assets/shared/asset-task-routes.json)。不得依据旧角色名称推定任务。
 
-| 请求 | 当前入口 |
+| 请求 | 调用入口 |
 |---|---|
-| 参考职责、原生／生成选择、复杂场景依赖 | [方法选择](asset-method-selection.md) |
-| 输入类别、兼容字段和基本证据 | conventions的asset-input-contract；实际检查按当前能力 |
-| 图像、提取、正侧视图、修复或图像／视频提示词 | media-generation |
-| Tripo等生成模型、原任务查询／恢复、技术来源记录 | model-generation |
-| 原生建模、UV、材质、动画、渲染和DCC检查 | blender |
-| 需要创作／修改影视设计 | film-design |
+| 参考用途、原生与生成方式选择、复杂场景依赖 | [资产任务分流](asset-method-selection.md) |
+| 输入类别、兼容字段和必要证据 | [资产输入契约](../../../conventions/references/production/asset-input-contract.md) |
+| 图像制作、元素提取、正侧视图、修复及图像或视频提示词 | [媒体制作](../../../media-generation/SKILL.md) |
+| 生成式建模的输入与方案 | [模型入口](../../../model-generation/SKILL.md) `model.validate`、`model.plan` |
+| 已有 Tripo 任务、状态未知或等待中断 | [查询](../../../model-generation/modules/generation/tripo.md) `model.status` 或[恢复](../../../model-generation/modules/generation/recover.md) `model.recover`，不得转入新建 |
+| 取回现有成果、转换或技术验收 | 按[模型入口](../../../model-generation/SKILL.md)分别选择 `model.download`、`model.convert` 或 `model.review` |
+| 既有工程局部调整或只读诊断 | [Blender 局部任务](../../../blender/SKILL.md#任务直达) `blender.local` |
+| 原生建模、UV、材质、动画、渲染及工程检查 | [Blender 能力目录](../../../blender/SKILL.md#能力选择)，路线未定时调用 `blender.production-router` |
+| 影视设计的创建与修改 | [影视设计](../../../film-design/SKILL.md) |
 
-已有设计／人工资产直接复用，独立单项沿用用户指定目录。原object_id/task_id/schema/owner保留；[原任务ID表](../../assets/shared/asset-task-routes.json)的执行路径用[显式任务定位器](../../scripts/shared/resolve_asset_route.py)，不按旧角色名猜新任务。费用和累计重试由执行能力的唯一规则维护，切模块不清零；API成功不代替身份、视觉或业务验收。图像输出契约在media-generation，模型metadata与检查在model-generation，主阶段只由pipelines决定。
+单项任务返回调用方；跨阶段任务返回所属流程。沿用已确认的资产、指定目录、原任务标识和预算。切换能力不得重置重试次数、扩大费用授权或建立第二套项目状态。接口调用成功不代表身份、视觉或业务验收通过。

@@ -36,7 +36,7 @@
 - [ ] ⑦ 视频生成
 
 ## 文档版本
-<!-- 文档类文件名形如 <品牌>_<产品>_<文档类型>_V<N>.<ext>，放 01_DOC/（见 §2.3） -->
+<!-- 路径、命名与版本按 conventions/modules/20-production-projects.md 的实际布局。v2 采用文档引用 ../DOCS/，共享母版引用 ../ASSETS/，未采用草稿留在 Agent 工作区；旧布局沿用原路径。 -->
 - brief：
 - 设计契约：
 - 分镜脚本：
@@ -51,6 +51,6 @@
 
 ---
 
-<!-- 收尾自检（强制，见 project-conventions §3.1-5）：
-     python <conventions>/scripts/production/validate_state.py <项目根目录>
-     有 [BLOCK] 必须先修正本文件、再向用户汇报。 -->
+<!-- 检查与处理按 conventions/modules/20-production-projects.md §3.1：
+     python -B <conventions>/scripts/production/validate_state.py <实际项目根>
+     先核布局、真实输入和产物；共同规格缺失不可用状态改写代替，真实阻塞保留，只在状态确有误且获准时更正。 -->

@@ -4,10 +4,9 @@ Use a controllable deformation system before manually moving many vertices.
 
 ## Suite Authority
 
-Follow `references/production/router/production-protocol.md` and
-`references/production/router/native-component-contract.md`. The Router owns route,
-stage, retries, and rollback. This module owns native deformation, rigging, constraints, drivers,
-and local control-range evidence only. It may not restart analysis or reroute after a failure.
+Follow [production controls](../../references/production/router/production-protocol.md) and [native component requirements](../../references/production/router/native-component-contract.md). Return evidence to the [Router](../10-production.md#状态权威).
+
+Report native deformation, rigging, constraints, drivers and tested control ranges. Do not restart analysis or reroute.
 
 ## System Choice And Asset Boundary
 
