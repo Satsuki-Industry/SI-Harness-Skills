@@ -21,7 +21,7 @@
 | 拓扑/连接/碰撞/模拟/性能/场景保护验证 | modules/production/13-geometry-validation.md |
 | 只读检索本地 Blueish 资产库 | modules/production/14-local-asset-library.md |
 
-仅加载当前路线所需的模块。
+只加载当前路线所需模块，按[专项索引](../references/production/workshop/index.md)补充方法，不改变领域职责。
 
 ## 状态权威
 
@@ -118,10 +118,10 @@
 
 ### 恢复
 
-1. 先分清生产项目根与当前Blender任务目录，核对人工/外部工具已完成范围。
-2. 读取任务目标与已锁定决定、task_route.json和stage_state.json，再查看其真实引用的工程和证据。
-3. 从当前有效恢复点继续；未登记不等于未制作，不重做已验收关卡。
-4. 工具内部视觉门、局部修复与预算按本模块执行；其状态不能代替所属管线的pipeline_state和业务验收。
+1. 区分项目根与 Blender 任务目录，核对人工及外部成果。
+2. 核对目标、锁定决定、task_route.json、stage_state.json、采用工程与证据。参考重建恢复、保存及过门见[对账与批准](../references/production/reference-reconstruction/scene-progress.md)。
+3. 沿有效恢复点继续。未登记不等于未制作，不重做已验收关卡。
+4. 内部视觉门、局部修复和预算按本模块执行；状态职责见上表。
 
 ## 缓存
 
@@ -129,8 +129,10 @@
 
 ## 验收
 
-- 非平凡任务的工具恢复点和证据位于实际分配的任务目录，机器字段符合artifact-contract，所属管线记录与工具内部状态分开。
-- 新建／重建的四个视觉关卡有用户批准与唯一证据；局部任务仅核对受影响检查和本轮确认要求，不重开无关审批。技术通过、视觉检查、用户认可分别说明；部件评审与受限恢复按适用范围执行。
+- 画面合格不代表工程完成；须另验[制作源复用](../references/production/workshop/handoff.md)。
+
+- 非平凡任务的恢复点与证据须在分配目录，字段符合 artifact-contract。工具状态与主管线分开。
+- 新建／重建核对上述四门的用户批准与唯一证据；局部任务只复核受影响项和本轮确认。分列技术、视觉及用户结论，按需执行部件评审与受限恢复。
 - 几何验证报告由 Router 判定；存在未解决的阻塞时，不得声明完成。
 - 模块路径、脚本路径与参考路径解析正确（references/production/router/、scripts/production/router/、modules/production/）。
 

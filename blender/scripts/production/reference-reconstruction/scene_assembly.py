@@ -246,7 +246,8 @@ def main():
     from validate_reference_artifacts import validate
     reference_dir = Path(args.reference_dir).resolve()
     observation = json.loads((reference_dir / "reference_observation.json").read_text(encoding="utf-8"))
-    primary = observation.get("reference_files", [{}])[0].get("path", "")
+    from scene_baseline import primary_source
+    primary = primary_source(observation)['path']
     if Path(primary).resolve() != file_evidence(plan["concept"], plan_path.parent):
         raise ValueError("reference evidence is not for the selected primary concept")
     gate = validate(reference_dir, "blockout_entry" if args.mode == "blockout" else "blockout")

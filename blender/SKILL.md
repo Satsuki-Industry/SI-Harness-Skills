@@ -24,6 +24,10 @@ python -B ../media-generation/scripts/load_capability.py blender.tracking:step=s
 3. **跟踪与合成**：按步骤加载基础、合成模块、输入契约及专项方法。交付工程与检查指标分别用 `step=delivery`、`step=gates`；不得以解算成功代替验收。
 4. **批量读取**：`/` 表示选择其一，`*` 不写入命令。可并列兼容请求；诊断、局部修改、制作与跟踪合成不得混合。超限时用 `--plan` 核对依赖，分步读取。仅确认完整正文仍可见时可传 `--seen <sha256>`。缺少必读资料时暂停。仅返回路径的工具不得自动执行。
 
+三维预演、UV 烘焙、用途 QA、材质灯光对照、表情口型、动作、环境毛发、缓存、风格和交换回读按[专项索引](references/production/workshop/index.md)选读。例如 `blender.scene-design blender.workshop:topic=previs`。专项只补充方法，不替代任务入口或授权。
+
+只交渲染图也须留可复用制作源。合并模型先分清部件和材质；规划用 `blender.workshop:topic=handoff`，按需补 `parts`（分件与双 ID）、`inventory`（实际绑定与复用）、`ink`（透明印刷）。交接按[工程质量](references/production/workshop/handoff.md)复核。只读任务不转入制作。
+
 ## 能力选择
 
 <!-- capabilities:start -->
@@ -47,6 +51,7 @@ python -B ../media-generation/scripts/load_capability.py blender.tracking:step=s
 | `blender.npr-cycles` | [Cycles 风格化渲染](modules/production/12-npr-cycles.md) | — |
 | `blender.geometry-validation` | [几何验证](modules/production/13-geometry-validation.md) | — |
 | `blender.local-asset-library` | [本地资产库只读检索](modules/production/14-local-asset-library.md) | — |
+| `blender.workshop` | [制作专项补充](references/production/workshop/index.md) | `topic*=previs/bake/delivery/lookdev/face/reference/motion/environment/cache/style/exchange/surface/parts/inventory/ink/handoff/cad/assembly/views/finishes/graph` |
 | `blender.surface` | [材质专项参考](references/production/material-surfacing/material-production.md) | `topic=metal/wood/water/common` |
 | `blender.protocol` | [制作契约补充](references/production/router/production-protocol.md) | `topic=artifacts/topology/native/choice` |
 | `blender.tracking` | [相机跟踪与诊断](modules/20-composite.md) | `step*=routing/solve/planar/selection/reference/regression/motion/repeatability/recovery` |

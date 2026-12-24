@@ -6,9 +6,14 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import sys
 from pathlib import Path
 
 from PIL import Image
+
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+from scene_baseline import file_digest, source_hints
 
 
 SCHEMA_VERSION = "1.0"
@@ -28,10 +33,19 @@ def _source(path: Path) -> dict[str, object]:
 def build(
     reference_paths: list[Path],
     deliverable: str = "unresolved",
+    *, scene_review: bool = False,
 ) -> dict[str, dict[str, object]]:
     generated_at = dt.datetime.now(dt.timezone.utc).isoformat()
     sources = [_source(path) for path in reference_paths]
     primary = sources[0]
+    extra = {}
+    if scene_review:
+        for i, (path, row) in enumerate(zip(reference_paths, sources), 1):
+            with Image.open(path) as image:
+                row.update(id=f'ref_{i}', role=None, hints=source_hints(path, image),
+                           sha256=file_digest(path), confirmation_evidence=None)
+        extra = dict(primary_id='ref_1' if len(sources) == 1 else None,
+                     reference_revision=1, bbox_format='xywh_normalized_top_left')
     return {
         "reference_derivatives.json": {
             "schema_version": SCHEMA_VERSION,
@@ -58,6 +72,7 @@ def build(
             "schema_version": SCHEMA_VERSION,
             "generated_at": generated_at,
             "reference_files": sources,
+            **extra,
             "purpose": "reference_guided_spatial_reconstruction",
             "observations": [],
             "uncertainty_register": [],
@@ -138,6 +153,7 @@ def build(
             "simplification_limits": [],
         },
         "reference_gate.json": {
+            **({'scene_review': None} if scene_review else {}),
             "schema_version": SCHEMA_VERSION,
             "generated_at": generated_at,
             "state_authority": "stage_state.json",
@@ -224,6 +240,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--reference", action="append", required=True)
     parser.add_argument("--output-dir", required=True)
+    parser.add_argument('--scene-review', action='store_true', help='Use the scene evidence profile (default for environment/shot).')
     parser.add_argument(
         "--deliverable",
         choices=["asset", "animated_asset", "environment", "shot", "unresolved"],
@@ -237,9 +254,14 @@ def main() -> int:
     output_dir = Path(args.output_dir).expanduser().resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
     paths = {}
-    for name, payload in build(references, deliverable=args.deliverable).items():
+    artifacts = build(references, deliverable=args.deliverable,
+                      scene_review=args.scene_review or args.deliverable in {'environment', 'shot'})
+    if any((output_dir / name).exists() for name in artifacts):
+        raise SystemExit('Use a new output directory; existing reference evidence is protected')
+    for name, payload in artifacts.items():
         path = output_dir / name
-        path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+        with path.open('x', encoding='utf-8') as output:
+            json.dump(payload, output, indent=2, ensure_ascii=False)
         paths[name] = str(path)
     print(json.dumps({"status": "ok", "artifacts": paths}, indent=2, ensure_ascii=False))
     return 0

@@ -1,6 +1,6 @@
 # Blender Reference Reconstruction
 
-Interpret spatial evidence, test hypotheses in reversible Blockout, and compare results. `modules/production/01-scene-design.md` sets visual intent. Construction choices and repairs belong to the relevant domains. Report the earliest local failure; do not restart analysis or create parallel state.
+还原成像背后的三维世界。整景先按[场景检查](../../references/production/reference-reconstruction/scene-review.md)确认参考职责，分离光学效果与物体身份；过门复算绑定证据。纠错查同族，改动查依赖；只修首个失败原因，不另建状态。
 
 ## Scope and authority
 
@@ -35,7 +35,7 @@ Validator stage names for R0–R4 are `preflight`, `blockout`, `primary_surface`
 
 ## Gate R1: Camera And Blockout
 
-Compare a material-free render to the source. Require explicit passes for projection, horizon, P0 anchors and bounds, negative space, occlusion, silhouette, connections, portals, elevation, direction and scale. Environments require distinct camera, top, front and side views. Model required doorways, corridors, landings and hidden spaces; dark planes cannot replace them.
+Compare a material-free render to the source. Check projection, horizon, P0 anchors and bounds, negative space, occlusion, silhouette, connections, portals, elevation, direction and scale. Environments require distinct camera, top, front, side and axonometric views. Model needed openings, landings and hidden spaces; no dark substitutes.
 
 Keep the camera provisional but fixed during geometry changes. Reopen projection only if multiple stable lines or anchors show error. Lock after camera and cross-view checks pass. Until then, no hero materials, simulations, secondary props, final lighting or photographic effects. Never use camera shifts, lighting, crop or depth of field to mask layout errors.
 

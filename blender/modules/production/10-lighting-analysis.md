@@ -3,6 +3,8 @@
 Separate light inference from light creation. Analyze first; mutate Blender only after the lighting
 hypothesis and gray-model prerequisites are recorded.
 
+从天空和主光、实际发光体与反弹到摄影补光，最后检查雾、景深和合成。补光须说明来源、控制组、目标区域和移除损失；按[分组消融](../../references/production/reference-reconstruction/scene-optics.md)一次只关一组，复核保护区、高光和阴影。疑似冗余先比较合并方案，不按灯数或平均亮度自动删灯。
+
 ## Suite Authority
 
 Follow [production controls](../../references/production/router/production-protocol.md) and [native component requirements](../../references/production/router/native-component-contract.md). Return evidence to the [Router](../10-production.md#状态权威).

@@ -2,6 +2,10 @@
 
 Build a material as evidence of a physical surface, not as a decorative color graph.
 
+自然场景须注明纹理实际尺寸、材料生长或制造方向。积尘查凹陷及重力，苔藓查湿度、朝向和承载面，磨损查踏步及把手受力区。材质只表达不改变结构的细小起伏和光照响应；影响轮廓、接触和投影的缺陷返回[直接建模](03-direct-surface-modeling.md)。
+
+合并网格分材质、实物发光件、印刷分版或标识冲突时，先查[产品表面与实物对位](../../references/production/workshop/surface.md) `blender.workshop:topic=surface`。仅调整底色时按[同机位对照](../../references/production/workshop/lookdev.md)隔离变量，不把视图变换作为材料参数。
+
 ## Suite Authority
 
 Follow [production controls](../../references/production/router/production-protocol.md) and [native component requirements](../../references/production/router/native-component-contract.md). Return evidence to the [Router](../10-production.md#状态权威).
@@ -29,6 +33,8 @@ color, roughness, normal, bump, displacement, darkness, or wetness to conceal wr
 unclassified intersection.
 
 ## Start With Material Identity
+
+正式分配前按[材质规划](../../references/production/workshop/handoff.md)核对部件、材料族、共享控制和层。已有模型先查[实际槽与用户](../../references/production/workshop/material-inventory.md)。同一注塑底材上的普通图文优先用[透明印刷层](../../references/production/workshop/ink.md)，不复制整套基底、不把图案背景接到整壳 Alpha。增加独立槽须说明为什么原材质加局部参数或遮罩不能满足要求。
 
 Before creating nodes, record:
 
@@ -77,6 +83,8 @@ Read only the route-specific reference:
 
 ## Layering Rules
 
+局部光油与金属印刷按[多层表面](../../references/production/workshop/finishes.md)区分遮罩与响应。共享组或驱动改动前用[依赖审计](../../references/production/workshop/graph.md)查影响范围，改后用[求值分区复核](../../references/production/workshop/inspect_views.md)验实际面归属；节点内部遮罩仍须独立试片。
+
 - Keep dielectric coatings separate from conductive metal beneath them.
 - Treat rust, oxide, dirt, moss, and water as spatially limited layers with causes such as exposure, pooling, cavities, contact, drainage, edge wear, or orientation.
 - Do not use one Noise Texture to drive color, roughness, normal, damage, and wetness identically.
@@ -84,6 +92,8 @@ Read only the route-specific reference:
 - Keep puddles and thick water as geometry with volume; use a shader-only wetness layer only for a thin film.
 
 ## Completion Gate
+
+材质外观与可编辑性分别验收。按[工程质量](../../references/production/workshop/handoff.md)在隔离副本验证改色、适用时关印花及换图，以及未授权对象不变。不能把一张看似正确的渲染图当作复用测试。
 
 Do not mark surfacing complete until:
 

@@ -2703,6 +2703,8 @@ def write_artifacts(
     if task_mode != "production" or existing.looks_like_scoped_request(request):
         raise ValueError("Scoped/diagnostic requests must use the read-only local-edit or diagnose plan; do not initialize production state")
     output_dir.mkdir(parents=True, exist_ok=True)
+    if (output_dir / 'stage_state.json').exists() or (output_dir / '.scene-progress.pending').exists():
+        raise FileExistsError('Existing Router task: reconcile instead of reinitializing')
     route = classify_request(request, capabilities)
     route["official_doc_resolution"] = _resolve_official_docs(route, request, capabilities)
     resolved_sources = route["official_doc_resolution"].get("resolved_sources", [])
@@ -2743,10 +2745,16 @@ def write_artifacts(
             raise RuntimeError(f"Cannot load reference artifact initializer: {script}")
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
+        scene_review = route['deliverable'] in {'environment', 'shot'}
+        if scene_review:
+            route['scene_evidence_profile'] = 'scene-review-v1'
         reference_artifacts = module.build(
             [Path(value) for value in resolved_references],
             deliverable=route["deliverable"],
+            scene_review=scene_review,
         )
+        if any((output_dir / name).exists() for name in reference_artifacts):
+            raise FileExistsError('Existing reference evidence: use a new task directory')
         artifacts.update(reference_artifacts)
     paths: dict[str, str] = {}
     for name, payload in artifacts.items():

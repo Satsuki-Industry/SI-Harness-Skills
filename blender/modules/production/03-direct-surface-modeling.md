@@ -2,6 +2,8 @@
 
 Replace blockout geometry with intentional construction. Primitive placement is allowed for blockout, cutters, and genuinely separate manufactured parts; it is not a final connection method.
 
+自然物分尺度检查空间体量、主轮廓、构造分件、转折磨损、材料纹理和微观响应，不更改既有五级形体门。影响剪影、遮挡、接触、投影、反射轮廓或可见厚度的缺口优先用几何。石材先处理非平行拼缝和相邻断面，再按受力及通行位置局部崩边；修改承载面后[重验贴合](../../references/production/reference-reconstruction/scene-impact.md)。
+
 Before work, read `references/production/router/topology-first-production-contract.md` and
 `references/production/router/native-component-contract.md`.
 Require minimum-analysis scope for reversible Blockout and formal-production scope, an approved Part

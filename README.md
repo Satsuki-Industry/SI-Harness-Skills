@@ -1,10 +1,10 @@
-# SI-Harness Skills · P3 公开测试版
+# SI-Harness Skills · 公开开发版
 
-**版本：v0.3.0-preview.20261216** · 适合先试用只读任务。无需账号、API 密钥或素材即可完成下面的自检。此版本为测试快照，不是正式安装器。
+**main · 2026-12-24** · 本次更新包含三维制作、可编辑工程交接、单图场景还原和只读回放。无需账号、API 密钥或素材即可完成下面的自检。分支代码不是正式安装器；旧版 [P3 预发布](https://github.com/Satsuki-Industry/SI-Harness-Skills/releases/tag/v0.3.0-preview.20261216) 不包含本次更新。
 
 ## 快速开始
 
-1. 在 [GitHub Releases](https://github.com/Satsuki-Industry/SI-Harness-Skills/releases/tag/v0.3.0-preview.20261216) 下载 `SI-Harness-Skills-P3-20261216.zip`。可用 `Get-FileHash .\SI-Harness-Skills-P3-20261216.zip -Algorithm SHA256` 核对同页校验值。
+1. 从 [main 下载 ZIP](https://github.com/Satsuki-Industry/SI-Harness-Skills/archive/refs/heads/main.zip) 或克隆本仓库。需要复现某次测试时，请记录对应提交并使用该提交的源码，而不是随时间变化的分支归档。
 2. 解压到独立目录，进入包含本说明和六个技能文件夹的目录。保留所有相对路径，不要把整个压缩包作为单项 Skill 导入。下列命令需要 Python 3.10+，仅用标准库，不调用生成服务。
 3. 若要在 Agent 中试用，按宿主文档将**六个文件夹并列**放入独立测试配置的技能目录。不要覆盖工作库。刷新技能列表或重启测试实例，确认六项均可发现。没有隔离环境时只运行命令行检查。
 
@@ -14,7 +14,17 @@ python -B -X utf8 media-generation/scripts/load_capability.py --plan "flow.drama
 python -B -X utf8 media-generation/scripts/load_capability.py --plan "flow.asset:stage=3,branch=blender" scene-reconstruction
 ```
 
-第一条应返回 `complete_suite=true`、76 个能力、37 个别名。后两条应返回空的 `over_budget` 数组；去掉 `--plan` 可读取完整资料。加载器只提供方法，不会检查真实项目或自动执行操作。
+第一条应返回 `complete_suite=true`、77 个能力、37 个别名。后两条应返回空的 `over_budget` 数组；去掉 `--plan` 可读取完整资料。加载器只提供方法，不会检查真实项目或自动执行操作。
+
+## Blender 制作与检查
+
+- [三维制作索引](blender/references/production/workshop/index.md)：预演、装配、分件、材质、检查与[工程复用](blender/references/production/workshop/handoff.md)。
+- [整景检查](blender/references/production/reference-reconstruction/scene-review.md)：参考版本、逐线投影、圈选反馈、构造族候选、变换归组、外部依赖和区域图像差异。准备数据后按需运行，不会自动制作或重写项目。
+- [冻结案例回放](blender/references/production/reference-reconstruction/scene-replay.md)：使用自有获准样本。回放通过只表示诊断符合预期，不等于场景已验收。图像专项需 Pillow，部分网格工具需 NumPy，场景采集需 Blender。可先运行以下帮助命令：
+
+```powershell
+python -B blender/scripts/production/reference-reconstruction/scene_review.py --help
+```
 
 ## 六个入口
 

@@ -6,6 +6,8 @@
 
 ## 1. 必要检查
 
+输入是[三维预演](../../../blender/references/production/workshop/previs.md)时，按镜提取主体对应、相机相对位移、屏幕方向、遮挡先后及首尾姿态。例：青盒代表行人从产品后方通过，编译为“行人从画左移向画右，中段被产品遮住，产品保持原位”，不能把青色写成服装要求。外观和[风格约束](../../../blender/references/production/workshop/style.md)仍以批准母版为准；只有审片剪辑时不假设存在可用的运动控制输入。
+
 编写前须按[推演与验证](00-reasoning.md)确认目标、意图、参考职责、起终态、变化归属、观察方式及约束一致性。复用条件见第 4 节。目标不明且影响结果时才请求澄清。
 
 采用提示词门的管线进入⑥⑦生成前须核实 `reasoning_gate.status == passed`，保留 `skill` 值 `prompt-compiler#00-reasoning`。独立编译不创建项目状态或门文件。

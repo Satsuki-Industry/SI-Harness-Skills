@@ -112,6 +112,33 @@
       "name": "本地资产库只读检索", "entry": "modules/production/14-local-asset-library.md",
       "required": ["@base", "modules/production/14-local-asset-library.md", "@choice", "references/production/local-asset-library/asset-library-policy.md"]
     },
+    "blender.workshop": {
+      "name": "制作专项补充", "entry": "references/production/workshop/index.md",
+      "required": ["references/production/workshop/index.md"], "required_options": ["topic"],
+      "options": {"topic": {
+        "previs": ["references/production/workshop/previs.md"],
+        "bake": ["references/production/workshop/bake.md"],
+        "delivery": ["references/production/workshop/delivery.md"],
+        "lookdev": ["references/production/workshop/lookdev.md"],
+        "face": ["references/production/workshop/face.md"],
+        "reference": ["references/production/workshop/reference.md"],
+        "motion": ["references/production/workshop/motion.md"],
+        "environment": ["references/production/workshop/environment.md"],
+        "cache": ["references/production/workshop/cache.md"],
+        "style": ["references/production/workshop/style.md"],
+        "exchange": ["references/production/workshop/exchange.md"],
+        "surface": ["references/production/workshop/surface.md"],
+        "parts": ["references/production/workshop/parts.md"],
+        "inventory": ["references/production/workshop/material-inventory.md"],
+        "ink": ["references/production/workshop/ink.md"],
+        "handoff": ["references/production/workshop/handoff.md"],
+        "cad": ["references/production/workshop/cad.md"],
+        "assembly": ["references/production/workshop/assembly.md"],
+        "views": ["references/production/workshop/inspect_views.md"],
+        "finishes": ["references/production/workshop/finishes.md"],
+        "graph": ["references/production/workshop/graph.md"]
+      }}
+    },
     "blender.surface": {
       "name": "材质专项参考", "entry": "references/production/material-surfacing/material-production.md",
       "required": ["references/production/material-surfacing/material-production.md"],

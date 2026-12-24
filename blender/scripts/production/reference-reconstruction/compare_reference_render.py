@@ -5,7 +5,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
+
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+import scene_baseline as baseline
 
 from PIL import Image, ImageChops, ImageFilter, ImageOps, ImageStat
 
@@ -58,8 +63,8 @@ def compare(
         if observation.get("priority") != "P0":
             continue
         bbox = observation.get("bbox_normalized")
-        if not isinstance(bbox, list) or len(bbox) != 4:
-            continue
+        if not baseline.bbox_valid(bbox):
+            raise ValueError(f"invalid normalized xywh bbox: {observation.get('id')}")
         ref_region = _crop_normalized(ref_thumb, [float(value) for value in bbox])
         result_region = _crop_normalized(result_thumb, [float(value) for value in bbox])
         ref_region_gray = ImageOps.grayscale(ref_region)
@@ -135,7 +140,12 @@ def main() -> int:
     args = parser.parse_args()
     observations = None
     if args.observation:
-        observations = json.loads(Path(args.observation).expanduser().resolve().read_text(encoding="utf-8")).get("observations", [])
+        ledger = json.loads(Path(args.observation).expanduser().resolve().read_text(encoding="utf-8"))
+        if baseline.active(ledger):
+            audit = baseline.review(ledger)
+            if audit['status'] != 'PASS' or Path(baseline.primary_source(ledger)['path']).resolve() != Path(args.reference).resolve():
+                raise ValueError(f'check primary reference and baseline: {audit}')
+        observations = ledger.get('observations', [])
     report = compare(
         Path(args.reference).expanduser().resolve(),
         Path(args.render).expanduser().resolve(),

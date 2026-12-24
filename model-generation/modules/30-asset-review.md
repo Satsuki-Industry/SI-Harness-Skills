@@ -4,6 +4,8 @@
 
 ## 按用途检查
 
+需要分用途技术证据时，按[交付检查](../../blender/references/production/workshop/delivery.md)逐网格复核并标记未覆盖部件；涉及目标宿主再按[交换回读](../../blender/references/production/workshop/exchange.md)核实。技术检查不授权改网格、重新生成或发布。
+
 | 检查 | 证据与判断 |
 |---|---|
 | 文件与依赖 | 文件存在非空、实际可识别/打开；贴图、外链与交付格式符合需求 |

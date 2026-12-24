@@ -88,6 +88,35 @@ def inspect(root: Path) -> dict:
     return inspect_agent(module, scope, layout['agent'])
 
 
+def work_inventory(root: Path, owned) -> dict:
+    """Bounded, nonrecursive metadata for working assets; never publication evidence."""
+    rows = dict(stills=[], editable=[], empty=[], truncated=[],
+                scope='02_PROJ/renders and 02_PROJ/blender direct children only; not published')
+    for kind, folder, extensions in (
+        ('stills', 'renders', {'.png', '.jpg', '.jpeg', '.tif', '.tiff', '.webp', '.exr'}),
+        ('editable', 'blender', {'.blend'}),
+    ):
+        directory = root / '02_PROJ' / folder
+        if not owned(root, directory) or not directory.is_dir():
+            continue
+        for index, path in enumerate(directory.iterdir()):
+            if index >= 500:
+                rows['truncated'].append(folder)
+                break
+            if (path.suffix.lower() not in extensions or path.is_symlink()
+                    or not owned(root, path) or not path.is_file()):
+                continue
+            name = path.relative_to(root).as_posix()
+            size = path.stat().st_size
+            if size:
+                rows[kind].append(dict(path=name, bytes=size))
+            else:
+                rows['empty'].append(name)
+        rows[kind].sort(key=lambda row: row['path'])
+    rows['empty'].sort()
+    return rows
+
+
 def inspect_agent(module, scope, root: Path) -> dict:
     pipeline, reason = module.detect_schema(root, module.load_schemas())
     if pipeline is None:
@@ -114,6 +143,7 @@ def inspect_agent(module, scope, root: Path) -> dict:
             "completion_basis": "user_declared", "production_action": "none",
             "accepted_final": None, "quality_acceptance": "not_assessed",
             "state_delivery_declarations": declarations,
+            "work_inventory": work_inventory(root, scope.is_owned) if pipeline == '3d-asset' else None,
             "delivery_candidates": candidates, "candidate_scan_scope": "05_OPS 根目录视频；不含子目录/序列帧",
             "historical_validation": {"exit_code": result.returncode, **validation},
             "gates": gate_inventory(root, owned=scope.is_owned, human_reference=scope.is_human_reference,

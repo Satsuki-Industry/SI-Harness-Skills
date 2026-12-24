@@ -9,6 +9,8 @@ description: 用于生成式 3D 的输入检查、视图准备、文本／单图
 
 已有任务优先核对原 `task_id`。仅查状态、恢复等待或下载现有成果时，不进入新建分支。目标不明确时先区分“取回已有文件”与“创建新成果”，不得以转换替代下载。
 
+生成模型需要再加工时，按授权交给 Blender 做[贴图烘焙](../blender/references/production/workshop/bake.md)或[用途检查](../blender/references/production/workshop/delivery.md)。远端任务完成、文件可读和目标软件回读分别判定；发现问题不自动重生成。
+
 ## 能力选择
 
 <!-- capabilities:start -->

@@ -2,6 +2,8 @@
 
 Define what the scene or asset must communicate before specialists decide how to build it.
 
+整景白模前按极近景、主焦区、中远景规划轴向深度及清晰度；[预测焦外范围](../../references/production/reference-reconstruction/scene-optics.md)冲突时先查空间，不用光圈补救。按交付像素、换机位范围、轮廓、反射、投影和复用要求分配几何预算，首次分件即明确独立改款范围。
+
 ## Authority Boundary
 
 - Own design intent only: focal hierarchy, depth, flow, rhythm, representation, and performance.
@@ -55,4 +57,3 @@ Original scenes can define intent directly; they do not need a fabricated refere
 Review design at minimum analysis and once after reversible Blockout. The Router's two-review
 analysis budget includes both reviews. Later visible failures return to the earliest local design
 field that caused them; they do not reopen the complete design pass.
-

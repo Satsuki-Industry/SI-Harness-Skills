@@ -3,6 +3,8 @@
 Own object-level construction and scene assembly. Do not claim topology fusion merely because
 objects share a parent, collection, material, or object container.
 
+调整支撑面、父级、铰链或实例源时，按[依赖与接触](../../references/production/reference-reconstruction/scene-impact.md)列出受影响件；复核运动全程及连接，不只看当前帧或两端。
+
 ## Suite Authority
 
 Follow [production controls](../../references/production/router/production-protocol.md) and [native component requirements](../../references/production/router/native-component-contract.md). Return evidence to the [Router](../10-production.md#状态权威).
@@ -14,6 +16,8 @@ entering `formal_production` or committing Functional Parts. Emit local repair r
 creating a second state machine.
 
 ## Required Part Graph
+
+接手合并网格时先按[连通片与双 ID](../../references/production/workshop/parts.md)区分对象、几何岛、实体部件与材质区域。以制造接缝、装配关系、运动边界和检修需求核对部件；把已确认映射挂在现有 Part Graph 的对应部件证据上，不按岛数量自动拆件或为每件创建材质。歧义部分保留未决，不把临时色块写回母版。
 
 Before assembly, classify every buildable part in `construction_graph.json`:
 
@@ -51,6 +55,8 @@ assembly uses modular grids, snapping, repeated modules, host openings, or path-
   `modules/production/03-direct-surface-modeling.md`.
 
 ## Assembly Protocol
+
+导入的断开曲面可按[近共边分析](../../references/production/workshop/cad.md)提出候选，再用[部件语义与材质桥接](../../references/production/workshop/assembly.md)核对制造、运动、装配关系。候选不得直接写成已批准 Part Graph；改面序后重建证据。
 
 1. In `reversible_blockout`, record provisional part roles and interfaces before mutation; approve
    the affected Part Graph before formal production.

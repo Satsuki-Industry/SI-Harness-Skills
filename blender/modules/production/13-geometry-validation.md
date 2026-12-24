@@ -2,6 +2,8 @@
 
 Treat validation as an independent gate. A successful Python call or attractive screenshot is not proof of valid geometry.
 
+整景参考另验[独立投影方向](../../references/production/reference-reconstruction/scene-orientation.md)、[占位退出与更新范围](../../references/production/reference-reconstruction/scene-review.md)和[接触及动态净空](../../references/production/reference-reconstruction/scene-impact.md)。方向向量自洽不等于符合原图。
+
 ## Suite Authority
 
 Follow [production controls](../../references/production/router/production-protocol.md) and [native component requirements](../../references/production/router/native-component-contract.md). Return evidence to the [Router](../10-production.md#状态权威).
@@ -25,6 +27,10 @@ camera containment, and real connection-depth objects are checked against Blende
 `references/production/geometry-validation/validation-gates.md` for interpretation.
 
 ## Checks
+
+修改器、帧或求值模式影响面序时，另按[求值网格多视图](../../references/production/workshop/inspect_views.md)检查完整面集与投影盲区，不复用基础面号。
+
+产品分区验收另对照[逻辑部件与实际材质 ID](../../references/production/workshop/parts.md)和[面集差异](../../references/production/workshop/surface.md)，按[工程质量](../../references/production/workshop/handoff.md)复查编辑入口和复用证据。几何通过不能替代工程验收，透明印花层不得计作漏分配的独立部件。
 
 - Mesh legality: non-manifold edges, boundaries, loose elements, zero-area faces, degenerate edges, duplicate positions, normals, transforms.
 - Surface quality: aspect ratios, edge-length jumps, symmetry, boundary gap, adjacent-normal discontinuity, visible shading risk.

@@ -2,6 +2,8 @@
 
 适用于 Blender 环境确认、无头调用、设置核对及通用故障诊断。[资产制作](10-production.md)与[跟踪合成](20-composite.md)仅补充各自的专业要求。
 
+只交图也须按[复用验收](../references/production/workshop/handoff.md)保留可编辑制作源，不授权外发或诊断写入。
+
 ## 0. 环境确认
 
 1. 核对 `references/basics/environment.local.md` 中的路径、版本、宿主与 MCP 状态。路径和版本有效时，直接使用已确认的程序。
@@ -30,13 +32,11 @@
 4. **枚举检查**：以独立后台进程加载用户启动设置，禁止预先打开工程。运行 `blender --background --python-exit-code 2 --python scripts/basics/audit_blender_settings.py -- --blend <源.blend> --keep "<保留键>" --out <新报告.json>`。检查降噪设备、透明反弹次数、背景透明度等，不能以抽样替代。未指定 `--blend` 时仅采集基线，`NO_TARGET` 不是通过。
 5. **分类与修正**：会话标识、派生属性及插件界面状态只报告。仅明确获准时追加 `--apply --output-blend <新副本.blend>`。不得原地写回。仅已成功赋值的 `view_settings.white_balance_temperature` 可按不超过 0.25 K 的有限数值差认定量化。拒写、硬差异、重开不符或命令失败均不得放行。核对退出码、报告及 `verified_output`，不以技术匹配代替视觉检查。
 
-退出码、输出解析、超时、多版本及审计细则见[无头调用说明](../references/basics/headless-and-cli.md)。
-
 ## 2. 专项参考
 
 | 问题 | 参考文件 |
 |---|---|
-| 启动失败、参数、路径及退出码 | [无头调用](../references/basics/headless-and-cli.md) |
+| 启动、参数、路径、退出码、输出解析、超时、多版本及审计 | [无头调用](../references/basics/headless-and-cli.md) |
 | 渲染通道、EXR 图层与 File Output | [渲染与通道](../references/basics/render-and-passes.md) |
 | 视变换、ACES 与贴图色彩空间 | [色彩管理](../references/basics/color-management.md) |
 | 光照、World、环境贴图、Alpha 与合成边缘 | [场景与合成](../references/basics/scene-light-compositing.md) |

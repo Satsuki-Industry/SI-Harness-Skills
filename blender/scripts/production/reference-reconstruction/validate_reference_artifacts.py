@@ -5,8 +5,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 from typing import Any
+
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+import scene_baseline as baseline
+from scene_review import bound_review, _unique
 
 
 SCHEMA_VERSION = "1.0"
@@ -83,15 +89,7 @@ SPATIAL_LAYERS = {
 }
 
 
-def _bbox_valid(value: Any) -> bool:
-    return (
-        isinstance(value, list)
-        and len(value) == 4
-        and all(isinstance(item, (int, float)) for item in value)
-        and all(0.0 <= float(item) <= 1.0 for item in value)
-        and float(value[2]) > 0.0
-        and float(value[3]) > 0.0
-    )
+_bbox_valid = baseline.bbox_valid
 
 
 def _confidence_valid(value: Any) -> bool:
@@ -356,6 +354,7 @@ def _validate_blockout_state(gate: dict[str, Any], stage: str) -> list[str]:
 def _validate_spatial_hypothesis(
     payload: dict[str, Any],
     stage: str,
+    scene_profile: bool = False,
 ) -> tuple[list[str], list[str]]:
     errors: list[str] = []
     warnings: list[str] = []
@@ -537,6 +536,14 @@ def _validate_spatial_hypothesis(
             if item.get("status") == "passed" and Path(str(item.get("path", ""))).is_file()
         }
         required_types = {"camera", "top", "front", "side"} if environment_like else {"camera"}
+        if scene_profile and environment_like:
+            required_types.add('axonometric')
+            views_by_type = [item for item in views if item.get('status') == 'passed'
+                             and item.get('type') in required_types and Path(str(item.get('path',''))).is_file()]
+            if len({row['type'] for row in views_by_type}) != len(views_by_type):
+                errors.append('duplicate_blockout_view_type')
+            if len({baseline.file_digest(row['path']) for row in views_by_type}) != len(views_by_type):
+                errors.append('blockout_view_reused')
         missing_types = sorted(required_types - passed_types)
         for view_type in missing_types:
             errors.append(f"blockout_view_missing:{view_type}")
@@ -547,6 +554,14 @@ def _validate_spatial_hypothesis(
 
 
 def validate(directory: Path, stage: str, construction_graph: dict[str, Any] | None = None) -> dict[str, Any]:
+    try:
+        return _validate(directory, stage, construction_graph)
+    except (ValueError, KeyError, TypeError, AttributeError, IndexError, OSError, ArithmeticError) as exc:
+        return {'schema_version': SCHEMA_VERSION, 'status': 'FAIL', 'stage': stage,
+                'errors': ['invalid_evidence:' + str(exc)], 'warnings': []}
+
+
+def _validate(directory: Path, stage: str, construction_graph: dict[str, Any] | None) -> dict[str, Any]:
     errors: list[str] = []
     warnings: list[str] = []
     payloads: dict[str, dict[str, Any]] = {}
@@ -556,7 +571,9 @@ def validate(directory: Path, stage: str, construction_graph: dict[str, Any] | N
             errors.append(f"missing:{name}")
             continue
         try:
-            payload = json.loads(path.read_text(encoding="utf-8"))
+            payload = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_unique)
+            if not isinstance(payload, dict):
+                raise ValueError('expected JSON object')
         except Exception as exc:
             errors.append(f"invalid_json:{name}:{exc}")
             continue
@@ -575,17 +592,41 @@ def validate(directory: Path, stage: str, construction_graph: dict[str, Any] | N
 
     observation = payloads["reference_observation.json"]
     sources = observation.get("reference_files", [])
-    if not sources:
+    if not isinstance(sources, list) or not sources or not all(isinstance(row, dict) for row in sources):
         errors.append("reference_files_empty")
+        sources = []
     for source in sources:
         path = Path(str(source.get("path", "")))
         if not path.is_file():
             errors.append(f"reference_missing:{path}")
-        if int(source.get("width", 0)) <= 0 or int(source.get("height", 0)) <= 0:
+        if any(type(source.get(k)) is not int or source[k] <= 0 for k in ('width','height')):
             errors.append(f"reference_dimensions:{path}")
 
+    gate = payloads['reference_gate.json']
+    spatial = payloads['spatial_hypothesis.json']
+    if gate.get('unresolved_blockers'):
+        errors.append('reference_gate_has_blockers')
+    for rows, code in ((observation.get('uncertainty_register', []), 'unresolved_blocking_uncertainty'),
+                       (spatial.get('alternative_hypotheses', []), 'unresolved_blocking_spatial_hypothesis')):
+        if not isinstance(rows, list) or any(not isinstance(row, dict) or
+                (row.get('impact') == 'blocking' and row.get('status') not in {'resolved', 'accepted_variant'}) for row in rows):
+            errors.append(code)
+    scene_profile = baseline.active(observation) or 'scene_review' in gate
+    if scene_profile:
+        camera = payloads['camera_match.json']
+        audit = (baseline.review(observation) if stage in ('blockout_entry', 'preflight') else
+                 bound_review(observation, camera, gate))
+        errors.extend(audit['errors'] + audit['warnings'])
+        if not errors:
+            primary = baseline.primary_source(observation)
+            if camera.get('reference_size') != [primary['width'], primary['height']]:
+                errors.append('camera_reference_size_mismatch')
     if stage == "blockout_entry":
-        gate = payloads["reference_gate.json"]
+        if spatial.get('deliverable_scope') not in {'asset','animated_asset','environment','shot'}:
+            errors.append('spatial_deliverable_scope_unresolved')
+        for item in observation.get('observations', []):
+            if item.get('priority') == 'P0' and 'bbox_normalized' in item and not _bbox_valid(item['bbox_normalized']):
+                errors.append(f"p0_bbox:{item.get('id', 'unknown')}")
         if gate.get("current_gate") != "R0":
             errors.append("blockout_entry_requires_r0")
         if gate.get("gate_status") not in {"open", "provisional", "passed"}:
@@ -619,15 +660,7 @@ def validate(directory: Path, stage: str, construction_graph: dict[str, Any] | N
         if item.get("production_domain") not in PRODUCTION_DOMAINS:
             errors.append(f"p0_production_domain:{item_id}")
 
-    blockers = [
-        item for item in observation.get("uncertainty_register", [])
-        if item.get("impact") == "blocking" and item.get("status") not in {"resolved", "accepted_variant"}
-    ]
-    if blockers:
-        errors.append("unresolved_blocking_uncertainty")
-
-    spatial = payloads["spatial_hypothesis.json"]
-    spatial_errors, spatial_warnings = _validate_spatial_hypothesis(spatial, stage)
+    spatial_errors, spatial_warnings = _validate_spatial_hypothesis(spatial, stage, scene_profile)
     errors.extend(spatial_errors)
     warnings.extend(spatial_warnings)
 
@@ -746,8 +779,6 @@ def validate(directory: Path, stage: str, construction_graph: dict[str, Any] | N
         errors.append(f"gate_below_stage:{gate.get('current_gate')}<{required_gate}")
     if stage != "preflight" and gate.get("gate_status") != "passed":
         errors.append("gate_not_passed")
-    if gate.get("unresolved_blockers"):
-        errors.append("reference_gate_has_blockers")
     if stage in {"blockout", "primary_surface", "lookdev", "final"} and not gate.get("evidence_paths"):
         errors.append("gate_evidence_empty")
     if stage in {"blockout", "primary_surface", "lookdev", "final"}:
@@ -760,6 +791,8 @@ def validate(directory: Path, stage: str, construction_graph: dict[str, Any] | N
         item.get("id"): item for item in gate.get("checks", [])
         if isinstance(item, dict) and item.get("id")
     }
+    if len(gate_checks) != len(gate.get('checks', [])):
+        errors.append('duplicate_gate_check_ids')
     for check_id in sorted(required_check_ids):
         check = gate_checks.get(check_id)
         if check is None:

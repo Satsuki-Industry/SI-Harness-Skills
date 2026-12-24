@@ -2,6 +2,8 @@
 
 Use procedural systems for repetition, distribution, fields, and reusable relationships, not as a substitute for every native Blender tool.
 
+植被先辨认根床、枝梢、叶柄及叶形；按生长方向、光照和遮蔽分布，靠近焦点先消除轮廓重复。按[场景检查](../../references/production/reference-reconstruction/scene-review.md)保留原型、构造族和实例关系；纠正物种时检查同源区域，不批量改写相似物体。
+
 ## Suite Authority
 
 Follow [production controls](../../references/production/router/production-protocol.md) and [native component requirements](../../references/production/router/native-component-contract.md). Return evidence to the [Router](../10-production.md#状态权威).

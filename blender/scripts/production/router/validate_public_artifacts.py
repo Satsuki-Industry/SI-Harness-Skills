@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
@@ -1038,6 +1039,22 @@ def main() -> int:
                 if key not in payload:
                     errors.append(f"{name}: missing {key}")
         gate = reference_payloads.get("reference_gate.json", {})
+        if task_route.get('scene_evidence_profile') == 'scene-review-v1':
+            obs = reference_payloads.get('reference_observation.json', {})
+            if 'primary_id' not in obs or 'reference_revision' not in obs or 'scene_review' not in gate:
+                errors.append('scene_profile_missing')
+            elif gate.get('gate_status') == 'passed' and gate.get('current_gate') != 'R0':
+                # A score or a self-declared check cannot stand in for measured evidence.
+                sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'reference-reconstruction'))
+                from validate_reference_artifacts import validate
+                required = {'R1':'blockout','R2':'primary_surface','R3':'lookdev','R4':'final'}
+                if gate.get('current_gate') not in required:
+                    errors.append('invalid_scene_gate')
+                else:
+                    measured = validate(root, required[gate['current_gate']], payloads.get('construction_graph.json'))
+                    errors.extend(measured['errors'] + measured['warnings'])
+            elif stage_index >= MODELING_STAGES.index('topology_construction') and gate.get('current_gate') in {'R0','R1'}:
+                errors.append('scene_R1_not_cleared')
         expected_stage_mapping = {
             "R0": "analysis",
             "R1": "blockout",

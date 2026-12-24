@@ -43,6 +43,7 @@ def main() -> int:
             Image.new("RGB", (120, 80), (42, 42, 42)).save(view_path)
             view_paths[view_type] = view_path
         artifacts = init.build([reference], deliverable="environment")
+        artifacts['reference_gate.json']['unresolved_blockers'] = []  # explicit synthetic minimum clearance
         derivatives = artifacts["reference_derivatives.json"]
         derivatives["generation_capability"] = "unavailable"
         for key in ("depth_map", "white_model_guide"):
