@@ -18,7 +18,7 @@ END = '<!-- capabilities:end -->'
 H3_BASE = 'media-generation/references/prompting/h3/base-en.txt'
 H3_REF = 'media-generation/references/prompting/h3/ref-en.txt'
 H3_GUIDES = {H3_BASE, H3_REF}
-SOFTWARE_RULES = {'rules.software', 'rules.change', 'rules.testing', 'rules.host', 'rules.release',
+SOFTWARE_RULES = {'rules.software', 'rules.continuity', 'rules.change', 'rules.testing', 'rules.host', 'rules.release',
                   'rules.protocol', 'rules.contract', 'rules.github', 'rules.profile'}
 FILM_TEMPLATES = frozenset(
     f'film-design/assets/directing/{name}.md' for name in (

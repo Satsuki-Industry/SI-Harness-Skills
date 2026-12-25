@@ -1,6 +1,6 @@
 # SI-Harness Skills · 公开开发版
 
-**main · 2026-12-24** · 本次更新包含三维制作、可编辑工程交接、单图场景还原和只读回放。无需账号、API 密钥或素材即可完成下面的自检。分支代码不是正式安装器；旧版 [P3 预发布](https://github.com/Satsuki-Industry/SI-Harness-Skills/releases/tag/v0.3.0-preview.20261216) 不包含本次更新。
+**main · 2026-12-25** · 六个技能入口覆盖影视设计、图像与视频、Blender、生成式三维和软件开发。本次新增长期项目接手与 Spec 维护。无需账号、API 密钥或素材即可完成下面的自检。分支代码不是正式安装器；旧版 [P3 预发布](https://github.com/Satsuki-Industry/SI-Harness-Skills/releases/tag/v0.3.0-preview.20261216) 不包含本次更新。
 
 ## 快速开始
 
@@ -14,7 +14,21 @@ python -B -X utf8 media-generation/scripts/load_capability.py --plan "flow.drama
 python -B -X utf8 media-generation/scripts/load_capability.py --plan "flow.asset:stage=3,branch=blender" scene-reconstruction
 ```
 
-第一条应返回 `complete_suite=true`、77 个能力、37 个别名。后两条应返回空的 `over_budget` 数组；去掉 `--plan` 可读取完整资料。加载器只提供方法，不会检查真实项目或自动执行操作。
+第一条应返回 `complete_suite=true`、78 个能力、37 个别名。后两条应返回空的 `over_budget` 数组；去掉 `--plan` 可读取完整资料。加载器只提供方法，不会检查真实项目或自动执行操作。
+
+## 接手长期维护的软件项目
+
+换到一个没有旧聊天记录的新会话时，可以先对 Agent 说：
+
+> 只读接手这个项目。根据已有设计文档、架构决定和测试，找出修改存储模块时必须保留的行为、曾经放弃的方案和需要确认的冲突。先不要改文件。
+
+`conventions` 提供[项目接手与 Spec 维护规约](conventions/references/development/project-continuity.md)，`pipelines` 将它接入开发、变更复核和收尾。先从本包根目录查看所需资料：
+
+```powershell
+python -B -X utf8 media-generation/scripts/load_capability.py "flow.dev:step=continuity"
+```
+
+这条命令只返回规约、流程正文和工具路径。要盘点已授权的本地项目，用[只读工具](conventions/scripts/development/project_context.py)的 `audit --root <项目根>`。首次接入没有索引时，`NEEDS_SETUP` 表示可沿用现有文档手工接手，不需要迁移目录。需要长期按任务和路径检索时，再参考[可选索引示例](conventions/assets/development/continuity.example.json)映射项目自己的资料。
 
 ## Blender 制作与检查
 
@@ -30,7 +44,7 @@ python -B blender/scripts/production/reference-reconstruction/scene_review.py --
 
 | 入口 | 建议试用 |
 |---|---|
-| [conventions](conventions/SKILL.md) | 核对授权范围、证据和恢复点 |
+| [conventions](conventions/SKILL.md) | 核对授权范围、证据和恢复点，持续维护项目设计约束 |
 | [pipelines](pipelines/SKILL.md) | 根据项目阶段选择单项操作与返回节点 |
 | [blender](blender/SKILL.md) | 只读诊断、场景制作、跟踪与合成 |
 | [film-design](film-design/SKILL.md) | 导演、分镜、表演、空间与风格设计 |

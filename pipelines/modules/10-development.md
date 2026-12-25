@@ -10,6 +10,7 @@
 
 ## 按需调用
 
+- 跨会话接手或核实长期方向：调用[项目连续性规约](../../conventions/references/development/project-continuity.md) `rules.continuity` → 只读委托返回结论，实施任务返回主流程的检视节点。
 - 定位与修改：[变更与实现](development/10-change.md)；记录范围和验证计划时使用[变更单模板](../assets/development/change-brief.md.template)或等效项目记录。
 - 测试与诊断：[分层测试](development/20-testing.md)；技能套件或插件另核[领域检查表](../references/development/skill-and-plugin-profiles.md)。
 - 执行清单：按[清单契约](../references/development/execution-contract.md)填写[未确认模板](../assets/development/development-contract.template.json)，调用[只读校验器](../scripts/development/check_development_contract.py)。需要核查流程字段时参阅[校验实现](../scripts/development/workflow_contract.py)。校验结果不授予执行权限。

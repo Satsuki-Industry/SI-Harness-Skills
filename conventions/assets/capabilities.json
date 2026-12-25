@@ -48,6 +48,11 @@
       "name": "软件项目规约", "entry": "modules/30-software-projects.md",
       "required": ["modules/30-software-projects.md"]
     },
+    "rules.continuity": {
+      "name": "长期开发方向与 Spec 维护", "entry": "references/development/project-continuity.md",
+      "requires": ["rules.software"], "required": ["references/development/project-continuity.md"],
+      "tools": ["scripts/development/project_context.py"]
+    },
     "rules.change": {
       "name": "开发基线与局部实现", "entry": "references/development/10-change.md",
       "required": ["references/development/10-change.md"]

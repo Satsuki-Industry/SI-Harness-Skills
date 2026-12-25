@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "always": ["principles"],
+  "startup": ["docs/status.md"],
+  "topics": {
+    "principles": {"source": "README.md", "heading": "项目原则"},
+    "storage": {
+      "source": "docs/architecture.md", "heading": "数据兼容",
+      "terms": ["数据库", "存储", "storage"],
+      "paths": ["src/storage/**", "migrations/**"],
+      "refs": ["src/storage/api.ts"],
+      "tests": ["tests/storage.test.ts"],
+      "decisions": ["ADR-7"]
+    },
+    "服务接口": {
+      "source": "docs/architecture.md", "heading": "服务边界",
+      "requires": ["storage"], "paths": ["src/api/**"], "terms": ["接口"]
+    }
+  },
+  "decisions": {
+    "ADR-7": {
+      "status": "active", "source": "docs/adr/007.md",
+      "avoid": ["替换主键"], "reconsider": "先证明已有接口兼容，并提供经确认的数据迁移与恢复方案。"
+    }
+  }
+}

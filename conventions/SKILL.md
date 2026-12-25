@@ -1,6 +1,6 @@
 ---
 name: conventions
-description: 用于任务分流、授权、工程目录、项目状态、证据、质量判定和恢复。适用于软件开发、影视和 3D 制作。跨阶段编排由 pipelines 负责。
+description: 用于任务分流、授权、工程目录、项目状态、证据、质量判定和恢复。支持软件项目跨会话接手、Spec 维护与设计偏移复核，也适用于影视和 3D 制作。跨阶段编排由 pipelines 负责。
 ---
 
 # 工程规约
@@ -13,7 +13,7 @@ description: 用于任务分流、授权、工程目录、项目状态、证据�
 
 1. [共用只读加载器](../media-generation/scripts/load_capability.py)在每批资料前附一次[公共保护](modules/01-guard.md)。已知任务可直接组合请求，无需先查询目录。工具不可用时先读公共保护，再按下表链接读取适用全文。
 2. 影视与 3D 制作项目新建、恢复或写入前须先读[制作工程规约](modules/20-production-projects.md)，再核对专项条件。只需单项方法且不涉及项目写入时，不加载完整制作工程规约。
-3. 开发项目的目录、记录和保护范围适用[软件项目规约](modules/30-software-projects.md)。按开发节点选读专项规约，不套用制作工程布局。
+3. 开发项目的目录、记录和保护范围适用[软件项目规约](modules/30-software-projects.md)。跨会话接手、定位设计约束或复核变更范围时用 `rules.continuity`。沿用原有权威，不自动创建索引或改写工作区。
 4. 超出预算时按任务依赖分批读取。仅当完整正文仍在当前上下文可见且摘要一致时，才可复用。缺少必需条款时暂停，不得以摘要或加载成功替代验收。
 
 以下为在本 Skill 根目录运行的独立示例。加载器只返回资料，不建立或修改项目。
@@ -39,6 +39,7 @@ python -B ../media-generation/scripts/load_capability.py rules.software rules.te
 | `rules.review` | [结项只读复盘](references/production/review-conditions.md) | — |
 | `rules.retention` | [过程工程保留与存储复核](references/production/engineering-retention.md) | — |
 | `rules.software` | [软件项目规约](modules/30-software-projects.md) | — |
+| `rules.continuity` | [长期开发方向与 Spec 维护](references/development/project-continuity.md) | — |
 | `rules.change` | [开发基线与局部实现](references/development/10-change.md) | — |
 | `rules.testing` | [测试、诊断与证据](references/development/20-testing.md) | — |
 | `rules.host` | [宿主隔离与外部恢复](references/development/30-host-integration.md) | — |

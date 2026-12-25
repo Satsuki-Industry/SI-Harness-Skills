@@ -138,6 +138,7 @@
       "required": ["modules/10-development.md", "modules/development/00-development-workflow.md"],
       "requires": ["rules.common", "rules.software"],
       "options": {"step": {
+        "continuity": [],
         "change": ["modules/development/10-change.md"],
         "test": ["modules/development/20-testing.md"],
         "review": [],
@@ -149,9 +150,10 @@
         "profile": ["modules/development/20-testing.md", "@profile"]
       }},
       "rules": [
-        {"when": {"step": "change"}, "requires": ["rules.change", "rules.protocol"]},
+        {"when": {"step": "continuity"}, "requires": ["rules.continuity"]},
+        {"when": {"step": "change"}, "requires": ["rules.change", "rules.protocol", "rules.continuity"]},
         {"when": {"step": "test"}, "requires": ["rules.testing"]},
-        {"when": {"step": "review"}, "requires": ["rules.protocol"]},
+        {"when": {"step": "review"}, "requires": ["rules.protocol", "rules.continuity"]},
         {"when": {"step": "host"}, "requires": ["rules.host", "rules.contract"]},
         {"when": {"step": "release"}, "requires": ["rules.release"]},
         {"when": {"step": "deploy"}, "requires": ["rules.release", "rules.host", "rules.contract"]},

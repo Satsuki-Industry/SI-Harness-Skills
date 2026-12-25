@@ -22,7 +22,7 @@ description: 用于软件开发、视频制作、3D 资产与场景制作的流�
 | `flow.plan` | [资产路线分析](references/shared/asset-method-selection.md) | — |
 | `flow.asset` | [3D 资产与场景](modules/30-3d-assets.md) | `stage=admit/1/2/3/4`；`branch=validate/extract/dual-view/split/blender/plan/recover/status/reconcile/download/convert/review` |
 | `flow.review` | [已结束项目只读复盘](modules/shared/80-completed-review.md) | `retention=true` |
-| `flow.dev` | [软件开发与交付](modules/10-development.md) | `step=change/test/review/host/release/deploy/github/contract/profile` |
+| `flow.dev` | [软件开发与交付](modules/10-development.md) | `step=continuity/change/test/review/host/release/deploy/github/contract/profile` |
 <!-- capabilities:end -->
 
 按[流程声明](assets/capabilities.json)选择当前节点。下列示例从本 Skill 根目录调用[只读加载器](../media-generation/scripts/load_capability.py)，相互独立。表中 `/` 表示任选其一。
@@ -42,7 +42,7 @@ python -B ../media-generation/scripts/load_capability.py flow.dev:step=test
 - 视频⑤：`branch=image` 仅关键帧编译，`video` 仅视频稿，`handoff` 同时核对两种稿件。省略时产品视频默认关键帧，短剧与 MV 默认两种稿件。涉及短剧或 MV 视频时保留声音约束；单项交稿不代表整阶段通过。
 - 3D ②：默认图像制作。仅检查输入用 `validate`，元素提取用 `extract`，双视图用 `dual-view`，已有拼图切分用 `split`。
 - 3D ③：默认仅定位路线，原生制作选 `blender`，生成规划选 `plan`。原任务单查用 `status`，缺 ID 只读核对用 `reconcile`，恢复等待用 `recover`。另获授权后分别选 `download` 或 `convert`；技术检查用 `review`。新建模型另按[模型入口](../model-generation/SKILL.md)核实输入和费用。
-- 软件开发：省略 `step` 时加载开发入口、[开发主流程](modules/development/00-development-workflow.md)及公共和软件规约。正式部署前用 `step=deploy` 核对发布、隔离和清单；读取资料不授予部署权限。
+- 软件开发：省略 `step` 时加载开发入口、[开发主流程](modules/development/00-development-workflow.md)及公共和软件规约。长期项目接手用 `step=continuity`，变更和审查按需复核方向。正式部署前用 `step=deploy`；读取资料不授予部署权限。
 - 结项复盘：使用 `flow.review`。需要复核存储时加 `retention=true`。复盘仅返回检查结论，不触发续作。
 
 ## 节点调用
