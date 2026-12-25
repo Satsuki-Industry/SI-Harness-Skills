@@ -29,11 +29,11 @@ description: 用于图像与视频提示词编译、生成、图像加工、元�
 
 ## 按需加载
 
-任务明确且允许执行本地命令时，在本 Skill 根目录调用[只读加载器](scripts/load_capability.py)，一次取得当前节点所需的正文。无需先查询目录或逐层读取。无 Python 3.10+ 或命令不可用时，先核对[公共保护](../conventions/modules/01-guard.md)，再读取表中链接及必要依赖。图像输入、制作、提取与双视图均适用[资产输入规约](../conventions/references/production/asset-input-contract.md)。
+任务明确且允许执行本地命令时，在本 Skill 根目录调用[共用只读加载器](../conventions/scripts/runtime/load_capability.py)，一次取得当前节点所需的正文。无需先查询目录或逐层读取。无 Python 3.10+ 或命令不可用时，先核对[公共保护](../conventions/modules/01-guard.md)，再读取表中链接及必要依赖。图像输入、制作、提取与双视图均适用[资产输入规约](../conventions/references/production/asset-input-contract.md)。
 
 ```text
-python -B scripts/load_capability.py "media.video.prompt:platform=seedance,mode=first-last-frame,audio=true"
-python -B scripts/load_capability.py "media.image.prompt:target=keyframe,platform=gpt-image" media.image.generate
+python -B ../conventions/scripts/runtime/load_capability.py "media.video.prompt:platform=seedance,mode=first-last-frame,audio=true"
+python -B ../conventions/scripts/runtime/load_capability.py "media.image.prompt:target=keyframe,platform=gpt-image" media.image.generate
 ```
 
 1. 每个参数为一个能力请求。`/` 表示任选其一，`*` 不写入命令。平台未指定时省略 `platform`。图像目标必填。仅编译修复稿用 `target=repair`，实际修复诊断用 `media.image.repair`。

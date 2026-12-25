@@ -30,12 +30,12 @@ description: 用于生成式 3D 的输入检查、视图准备、文本／单图
 
 ## 按需读取
 
-在本 Skill 根目录使用[共用加载器](../media-generation/scripts/load_capability.py)。仅传能力 ID 和表中选项，不传真实任务 ID、文件、密钥或账户。实际服务操作与资料读取分开。
+在本 Skill 根目录使用[共用加载器](../conventions/scripts/runtime/load_capability.py)。仅传能力 ID 和表中选项，不传真实任务 ID、文件、密钥或账户。实际服务操作与资料读取分开。
 
 ```text
-python -B ../media-generation/scripts/load_capability.py model.status
-python -B ../media-generation/scripts/load_capability.py model.recover
-python -B ../media-generation/scripts/load_capability.py model.validate model.plan
+python -B ../conventions/scripts/runtime/load_capability.py model.status
+python -B ../conventions/scripts/runtime/load_capability.py model.recover
+python -B ../conventions/scripts/runtime/load_capability.py model.validate model.plan
 ```
 
 - 已有任务：单次查询用 `model.status`。无 ID 时用 `model.reconcile` 对账，匹配不唯一则停止。等待中断用 `model.recover`，不得将超时视为未提交。

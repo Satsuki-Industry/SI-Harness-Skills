@@ -25,14 +25,14 @@ description: 用于软件开发、视频制作、3D 资产与场景制作的流�
 | `flow.dev` | [软件开发与交付](modules/10-development.md) | `step=continuity/change/test/review/host/release/deploy/github/contract/profile` |
 <!-- capabilities:end -->
 
-按[流程声明](assets/capabilities.json)选择当前节点。下列示例从本 Skill 根目录调用[只读加载器](../media-generation/scripts/load_capability.py)，相互独立。表中 `/` 表示任选其一。
+按[流程声明](assets/capabilities.json)选择当前节点。下列示例从本 Skill 根目录调用[只读加载器](../conventions/scripts/runtime/load_capability.py)，相互独立。表中 `/` 表示任选其一。
 
 ```text
-python -B ../media-generation/scripts/load_capability.py flow.product:stage=admit
-python -B ../media-generation/scripts/load_capability.py flow.drama:stage=4 film.performance
-python -B ../media-generation/scripts/load_capability.py "flow.drama:stage=5,branch=video" "media.video.prompt:platform=h3,mode=base"
-python -B ../media-generation/scripts/load_capability.py "flow.asset:stage=3,branch=recover"
-python -B ../media-generation/scripts/load_capability.py flow.dev:step=test
+python -B ../conventions/scripts/runtime/load_capability.py flow.product:stage=admit
+python -B ../conventions/scripts/runtime/load_capability.py flow.drama:stage=4 film.performance
+python -B ../conventions/scripts/runtime/load_capability.py "flow.drama:stage=5,branch=video" "media.video.prompt:platform=h3,mode=base"
+python -B ../conventions/scripts/runtime/load_capability.py "flow.asset:stage=3,branch=recover"
+python -B ../conventions/scripts/runtime/load_capability.py flow.dev:step=test
 ```
 
 ## 节点选择

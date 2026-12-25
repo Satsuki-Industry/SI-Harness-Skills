@@ -11,16 +11,16 @@ description: 用于任务分流、授权、工程目录、项目状态、证据�
 
 ## 按需读取
 
-1. [共用只读加载器](../media-generation/scripts/load_capability.py)在每批资料前附一次[公共保护](modules/01-guard.md)。已知任务可直接组合请求，无需先查询目录。工具不可用时先读公共保护，再按下表链接读取适用全文。
+1. [共用只读加载器](scripts/runtime/load_capability.py)按请求组合各入口声明，每批先附[公共保护](modules/01-guard.md)。无需先查询目录。工具不可用时先读公共保护，再按下表链接读取适用全文。
 2. 影视与 3D 制作项目新建、恢复或写入前须先读[制作工程规约](modules/20-production-projects.md)，再核对专项条件。只需单项方法且不涉及项目写入时，不加载完整制作工程规约。
 3. 开发项目的目录、记录和保护范围适用[软件项目规约](modules/30-software-projects.md)。跨会话接手、定位设计约束或复核变更范围时用 `rules.continuity`。沿用原有权威，不自动创建索引或改写工作区。
 4. 超出预算时按任务依赖分批读取。仅当完整正文仍在当前上下文可见且摘要一致时，才可复用。缺少必需条款时暂停，不得以摘要或加载成功替代验收。
 
-以下为在本 Skill 根目录运行的独立示例。加载器只返回资料，不建立或修改项目。
+以下为在本 Skill 根目录运行的独立示例。加载器只返回资料，不建立或修改项目。部分安装可用 `--check` 查看缺少的入口；实际请求须具备所选依赖，完整分发须通过 `--check-suite`。
 
 ```text
-python -B ../media-generation/scripts/load_capability.py rules.project rules.asset
-python -B ../media-generation/scripts/load_capability.py rules.software rules.testing
+python -B scripts/runtime/load_capability.py rules.project rules.asset
+python -B scripts/runtime/load_capability.py rules.software rules.testing
 ```
 
 ## 规约索引

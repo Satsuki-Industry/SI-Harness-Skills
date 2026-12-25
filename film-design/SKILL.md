@@ -25,11 +25,11 @@ description: 用于影视文案、导演与分镜、美术、场景布局、表�
 
 ## 组合读取
 
-已确认任务时可在本 Skill 根目录使用[共用只读加载器](../media-generation/scripts/load_capability.py)，无需先查询索引。每个能力为一个参数，`/` 表示可选值。下例分别用于单镜综合设计和正式镜头表交接：
+已确认任务时可在本 Skill 根目录使用[共用只读加载器](../conventions/scripts/runtime/load_capability.py)，无需先查询索引。每个能力为一个参数，`/` 表示可选值。下例分别用于单镜综合设计和正式镜头表交接：
 
 ```text
-python -B ../media-generation/scripts/load_capability.py film.directing film.spatial-layout film.performance film.cinematic-style
-python -B ../media-generation/scripts/load_capability.py "film.directing:mode=shots" film.coordination
+python -B ../conventions/scripts/runtime/load_capability.py film.directing film.spatial-layout film.performance film.cinematic-style
+python -B ../conventions/scripts/runtime/load_capability.py "film.directing:mode=shots" film.coordination
 ```
 
 1. 仅加载尚需判断的专业。已确认的剧本、空间、表演、风格与母版应直接作为输入。单镜简案无需镜头表；正式分镜表用 `mode=shots`，仅复核交接时用 `film.coordination`，不创建项目状态。

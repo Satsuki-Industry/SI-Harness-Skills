@@ -25,12 +25,12 @@ SI-Harness 把这类判断整理成 **6 个 Skill（技能入口）和 78 项可
 ### 方式一：在 AI 助手中使用
 
 1. [下载并解压 main 分支](https://github.com/Satsuki-Industry/SI-Harness-Skills/archive/refs/heads/main.zip)，或克隆本仓库。找到与本页同级的六个技能目录。
-2. 确认运行助手的应用（宿主）支持从本地目录发现 `SKILL.md`。按宿主说明，将下面六个目录**并列**放入独立测试配置的技能目录，保留各自的子目录。不要把整个仓库当成一个 Skill，也不要覆盖已有工作库。
+2. 确认运行助手的应用（宿主）支持从本地目录发现 `SKILL.md`。首次体验建议将下面六个目录**并列**放入独立测试配置的技能目录，保留各自的子目录。不要把整个仓库当成一个 Skill，也不要覆盖已有工作库。
 3. 按宿主要求刷新技能列表或重启测试实例，确认能看到全部六项。各宿主的技能目录和授权方式不同，以实际使用的版本为准。
 
 ```text
 宿主的技能目录/
-├── conventions/       # 工程规约与项目记录
+├── conventions/       # 工程规约、共用加载器与项目记录
 ├── pipelines/         # 开发、制作与复盘流程
 ├── film-design/       # 影视创意与镜头设计
 ├── media-generation/  # 图像、视频提示词与图像加工
@@ -38,7 +38,7 @@ SI-Harness 把这类判断整理成 **6 个 Skill（技能入口）和 78 项可
 └── model-generation/  # 生成式三维与原任务恢复
 ```
 
-每个目录内都有自己的 `SKILL.md`。**六个入口需要一起放置，但每次任务只读取相关内容。**
+每个目录内都有自己的 `SKILL.md`。完整安装时，助手也只需读取当前任务涉及的内容。若只想用部分专业，可以保留 `conventions` 和所需的入口，见[部分安装](#部分安装)。
 
 第一次使用，可以直接把下面这段话发给助手：
 
@@ -51,7 +51,7 @@ SI-Harness 把这类判断整理成 **6 个 Skill（技能入口）和 78 项可
 准备 **Python 3.10 或更高版本**。在解压后包含六个目录的仓库根目录打开终端，运行：
 
 ```shell
-python -B -X utf8 media-generation/scripts/load_capability.py --check-suite
+python -B -X utf8 conventions/scripts/runtime/load_capability.py --check-suite
 ```
 
 当前版本的正常输出如下，字段顺序可能不同：
@@ -69,18 +69,38 @@ python -B -X utf8 media-generation/scripts/load_capability.py --check-suite
 接着，预览刚才的材质诊断需要哪些资料：
 
 ```shell
-python -B -X utf8 media-generation/scripts/load_capability.py --plan "blender.local:mode=diagnose,kind=material"
+python -B -X utf8 conventions/scripts/runtime/load_capability.py --plan "blender.local:mode=diagnose,kind=material"
 ```
 
 如果 `over_budget` 为 `[]`，去掉 `--plan` 即可取得正文：
 
 ```shell
-python -B -X utf8 media-generation/scripts/load_capability.py "blender.local:mode=diagnose,kind=material"
+python -B -X utf8 conventions/scripts/runtime/load_capability.py "blender.local:mode=diagnose,kind=material"
 ```
 
 这次会返回公共保护、公共约定、既有工程局部任务约定、Blender 基础和材质方法五份资料。`resources` 是资料清单，`resources[].text` 是正文，`tools` 是可用脚本的路径。**这三条命令不会打开工程，也不会代替助手给出诊断。**
 
 如果机器上使用 `python3` 或 `py -3` 启动 Python，请相应替换命令开头。没有 Python 时，也可以从[公共保护](conventions/modules/01-guard.md)和下方各入口手动阅读。
+
+### 部分安装
+
+`conventions` 包含共用加载器和公共保护。只查询某类任务的方法时，将同一版本的相关目录并列放置即可，不必为了加载器单独安装媒体专业。
+
+| 需要的资料 | 最少保留的目录 | 示例请求 |
+|---|---|---|
+| 软件项目接手规约 | `conventions` | `rules.continuity` |
+| 软件项目接手流程 | `conventions` + `pipelines` | `flow.dev:step=continuity` |
+| Blender 材质诊断 | `conventions` + `blender` | `blender.local:mode=diagnose,kind=material` |
+| 影视分镜表 | `conventions` + `film-design` | `film.directing:mode=shots` |
+| 生成式模型原任务查询方法 | `conventions` + `model-generation` | `model.status` |
+
+在这些目录的共同父目录运行：
+
+```shell
+python -B -X utf8 conventions/scripts/runtime/load_capability.py --check
+```
+
+`complete_suite: false` 表示不是完整套件，`missing_owners` 列出缺少的入口。用 `--plan` 检查具体任务；选中的方法或资源缺失时，请补齐依赖。部分检查不能代替 `--check-suite`，实际制作还需核对专业方法列出的工具和资料。
 
 ## 功能地图
 
@@ -175,7 +195,7 @@ flowchart TD
 
 - **发现入口**：每个 `SKILL.md` 说明适用范围、能力编号、可选参数和限制。助手根据自然语言判断要做的事，命令行加载器只接受明确的编号与参数。
 - **选择方法**：各入口的 `assets/capabilities.json` 声明依赖和选项。例如[流程声明](pipelines/assets/capabilities.json)决定短剧第五阶段需要哪些资料，[媒体声明](media-generation/assets/capabilities.json)决定指定尾帧时补充哪些方法。
-- **组合资料**：[共用只读加载器](media-generation/scripts/load_capability.py)先加入公共保护，再展开依赖、检查冲突、按路径去重并核算体量。它位于媒体目录，但服务全部六个入口。
+- **组合资料**：六个入口共用[规约层只读加载器](conventions/scripts/runtime/load_capability.py)。它先加入公共保护，再展开依赖、检查冲突、按路径去重并核算体量。未选择的可选扩展不构成安装前提。
 - **实际执行**：`modules/` 放任务方法，`references/` 放专项说明，`assets/` 放模板与声明，`scripts/` 放工具。助手阅读返回的资料后，才根据输入、环境和授权决定是否调用具体工具。
 
 例如“只写短剧第五阶段的视频稿，参考图是尾帧，有对白”会取到短剧检查要求、视频编译、声音和尾帧方法。助手应把参考图中的姿势安排在镜头结束时，保留对白，不重新设计角色，也不启动关键帧生成。
@@ -217,12 +237,12 @@ lamp-ad/
 下面各行相互独立，依次查询能力目录、分镜交接、短剧尾帧稿、Blender 混合重建、模型任务对账以及软件项目接手方法：
 
 ```shell
-python -B -X utf8 media-generation/scripts/load_capability.py --catalog
-python -B -X utf8 media-generation/scripts/load_capability.py --plan "film.directing:mode=shots" film.coordination
-python -B -X utf8 media-generation/scripts/load_capability.py --plan "flow.drama:stage=5,branch=video" "media.video.prompt:platform=h3,mode=last-frame"
-python -B -X utf8 media-generation/scripts/load_capability.py --plan "flow.asset:stage=3,branch=blender" scene-reconstruction
-python -B -X utf8 media-generation/scripts/load_capability.py model.reconcile
-python -B -X utf8 media-generation/scripts/load_capability.py "flow.dev:step=continuity"
+python -B -X utf8 conventions/scripts/runtime/load_capability.py --catalog
+python -B -X utf8 conventions/scripts/runtime/load_capability.py --plan "film.directing:mode=shots" film.coordination
+python -B -X utf8 conventions/scripts/runtime/load_capability.py --plan "flow.drama:stage=5,branch=video" "media.video.prompt:platform=h3,mode=last-frame"
+python -B -X utf8 conventions/scripts/runtime/load_capability.py --plan "flow.asset:stage=3,branch=blender" scene-reconstruction
+python -B -X utf8 conventions/scripts/runtime/load_capability.py model.reconcile
+python -B -X utf8 conventions/scripts/runtime/load_capability.py "flow.dev:step=continuity"
 ```
 
 | 输出或参数 | 怎么读 |
@@ -265,9 +285,9 @@ python -B -X utf8 model-generation/scripts/generation/prepare_tripo_views.py --m
 
 ## 常见问题
 
-### 为什么只想用 Blender，也要保留其他目录？
+### 旧的加载命令还能用吗？
 
-入口共享工程规约和加载器，部分任务还会引用其他专业的资料。目录缺失时先检查六个目录是否同级、是否混用了不同版本，再运行 `--check-suite`。它检查技能包结构，不检查宿主是否已经加载。
+完整套件中的[旧媒体路径](media-generation/scripts/load_capability.py)会转发到同一套件的规约层实现。旧命令可以继续用，新脚本请直接使用 `conventions/scripts/runtime/load_capability.py`。更新时不要混装不同版本的目录。`--check-suite` 检查技能包结构，不检查宿主是否已经加载。
 
 ### 要装哪些依赖？
 

@@ -11,12 +11,12 @@ description: 用于 Blender 环境配置、建模、概念图场景还原、混�
 
 ## 任务直达
 
-已加载本入口且具备 Python 3.10+ 时，可从本 Skill 根目录直接调用[共用只读加载器](../media-generation/scripts/load_capability.py)。不需要先加载媒体入口或单独查询目录。宿主要求加载的 Skill 不得省略。工具不可用时先核对[公共保护](../conventions/modules/01-guard.md)，再按下表链接手动读取相同的必要约束与方法。
+已加载本入口且具备 Python 3.10+ 时，可从本 Skill 根目录直接调用[共用只读加载器](../conventions/scripts/runtime/load_capability.py)，无需先查询目录。宿主要求加载的 Skill 不得省略。工具不可用时先核对[公共保护](../conventions/modules/01-guard.md)，再按下表链接手动读取相同的必要约束与方法。
 
 ```text
-python -B ../media-generation/scripts/load_capability.py "blender.local:mode=diagnose,kind=compositing"
-python -B ../media-generation/scripts/load_capability.py "blender.local:mode=local-edit,kind=material" blender.surface:topic=metal
-python -B ../media-generation/scripts/load_capability.py blender.tracking:step=solve
+python -B ../conventions/scripts/runtime/load_capability.py "blender.local:mode=diagnose,kind=compositing"
+python -B ../conventions/scripts/runtime/load_capability.py "blender.local:mode=local-edit,kind=material" blender.surface:topic=metal
+python -B ../conventions/scripts/runtime/load_capability.py blender.tracking:step=solve
 ```
 
 1. **已有工程**：只读检查用 `diagnose`，局部修改用 `local-edit`。先读取局部契约、[公共约定](../conventions/modules/00-common.md)、基础及所选专业方法。诊断只检查并报告；改为实施时须重新核对授权、基线及适用契约。仅改辉光或 Alpha 选 `kind=compositing`，不调用相机跟踪。曝光和灯光无对应机器类别，应按局部契约另定范围，不得套用视图变换或转为重建。
