@@ -76,6 +76,18 @@ def plan_retention(project_root: Path, *, declared_complete=False, keep=(), refe
                       'Later user changes and exact file hashes must be checked under separate cleanup authorization']}
 
 
+def _report_path(container: Path, requested: Path) -> Path:
+    path = requested.expanduser().absolute()
+    if any(part.is_symlink() or part.is_junction() for part in (path, *path.parents)):
+        raise ValueError('Report path must not traverse a link')
+    output = path.resolve()
+    if output.is_relative_to(container) or container.is_relative_to(output):
+        raise ValueError('Report must be outside the project and not its ancestor')
+    if output.exists():
+        raise ValueError('Refuse to overwrite an existing report')
+    return output
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('project_root',type=Path)
@@ -88,13 +100,16 @@ def main():
     try:
         scope=_scope(); layout=scope.layout_roots(args.project_root)
         if args.out is not None:
-            output=args.out.resolve(); container=layout['container'].resolve()
-            if output.is_relative_to(container) or container.is_relative_to(output): raise ValueError('Report must be outside the project and not its ancestor')
-            if output.exists(): raise ValueError('Refuse to overwrite an existing report')
+            output = _report_path(layout['container'], args.out)
         result=plan_retention(args.project_root,declared_complete=args.declared_complete,keep=args.keep,references=args.reference,max_files=args.max_files)
         content=json.dumps(result,ensure_ascii=False,indent=2)+'\n'
         if args.out is not None:
-            args.out.parent.mkdir(parents=True,exist_ok=True); args.out.write_text(content,encoding='utf-8')
+            if scope.layout_roots(args.project_root) != layout or _report_path(layout['container'], args.out) != output:
+                raise ValueError('Workspace or report destination changed during the scan')
+            output.parent.mkdir(parents=True, exist_ok=True)
+            output = _report_path(layout['container'], output)
+            with output.open('x', encoding='utf-8') as stream:
+                stream.write(content)
         else: print(content,end='')
         return 0
     except (OSError,ValueError,RuntimeError) as error:

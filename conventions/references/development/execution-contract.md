@@ -24,7 +24,7 @@ python <pipelines-root>/scripts/development/check_development_contract.py <contr
 | `schema_version` / `task_id` / `objective` | 当前版本1.0、一轮任务ID与预期行为 |
 | `operation` | `source-change` / `isolated-install` / `live-deploy`；不因通过自动执行 |
 | `baseline` | `revision`、明确布尔 `dirty` 和至少一份 `snapshots`；脏工作树不能只写提交SHA |
-| `scope` | `allowed`、`protected`、`forbidden` 字符串列表；允许项与禁止捷径非空。语义边界仍需人工审查，脚本不证明实际 diff 未越权 |
+| `scope` | `allowed`、`protected`、`forbidden` 字符串列表；允许项与禁止捷径非空。相同条目不得既允许又受保护或被禁止。语义边界仍需人工审查，脚本不证明实际 diff 未越权 |
 | `risk` | `shared_state` / `startup` / `self_hosted` / `data_migration` 均须明确布尔，未知不能填false；任一为true视为高风险 |
 | `candidate` | 最终包或源清单的文件身份；release或安装操作必需。源码候选清单应列出文件内容哈希，不能只列文件名 |
 | `verification` | 非空 `required` 检查ID列表与唯一ID的 `checks`；缺失检查拒绝 |
@@ -34,7 +34,7 @@ python <pipelines-root>/scripts/development/check_development_contract.py <contr
 
 文件身份统一为 `{ "path": "literal-path", "sha256": "64-lowercase-hex" }`，从磁盘重新计算；不接受仅存在目录。备份目录应提供可核对的备份清单及文件校验，不用目录名冒充恢复证据。
 
-检查记录包含 `id`、`status`、`evidence`。非 `PASS` 结果须附 `reason`。`PASS` 须有非空文件证据及匹配的 `candidate_sha256`；`WARN`、`NOT_TESTED`、`FAIL` 均不满足必要放行条件。普通源码交付的必要测试由任务定义，不得为通过检查而删减。
+检查记录包含 `id`、`status`、`evidence`。非 `PASS` 结果须附 `reason`。`PASS` 须有至少一份文件证据，所列证据均须非空，且 `candidate_sha256` 匹配当前候选。基线可如实记录原有空文件。`WARN`、`NOT_TESTED`、`FAIL` 均不满足必要放行条件。普通源码交付的必要测试由任务定义，不得为通过检查而删减。
 
 ## 3. 宿主环境与证据绑定
 
@@ -60,8 +60,8 @@ plan输出 `environment_fingerprints`，对有效环境的ID、规范化根、�
 | `artifacts` | lite至少brief；其余需proposal／spec／design／tasks文件身份。可以引用同一文档不同职责，不强制四文件 |
 | `scope_approval` | approved、实际basis（user-request／explicit-confirmation／existing-approved-spec）、reference和当前spec_sha256；lite绑定brief |
 | `requirements` | 非空唯一ID和checks映射；每项至少一个非审查类验证，检查必须存在 |
-| `tasks` | 非空唯一ID，引用已定义requirements及相关checks；需求均有任务覆盖，不新增完成布尔值 |
-| `test_first` | 每任务red-green、exception或实现前pending；release不能pending。red-green含red文件身份、正整数red_exit_code、expected_failure与本任务green_check；exception写reason |
+| `tasks` | 非空唯一 ID，引用已定义的需求和相应检查。每项需求均有任务覆盖；任务与它引用的每项需求须共享至少一项非审查类验证。一次验证可覆盖多项需求 |
+| `test_first` | 每任务 red-green、exception 或实现前 pending；release 不能 pending。red-green 含 red 文件身份、正整数 red_exit_code、expected_failure 与本任务的行为验证 green_check，审查不能代替绿测；exception 写 reason |
 | `spec_sync` | release时done并有文件证据／理由，或not-needed并解释；plan可pending |
 
 requirements/tasks只存ID映射，业务正文与执行清单在项目原文档；不把JSON再变成一套任务状态权威。校验器不解析需求正文／Markdown勾选状态，也不证明任务真正实现。

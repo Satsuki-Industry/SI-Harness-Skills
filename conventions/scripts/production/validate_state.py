@@ -317,7 +317,7 @@ class Report:
 
 
 def read_text(path: Path) -> str:
-    for enc in ("utf-8", "utf-8-sig", "gbk", "cp936"):
+    for enc in ("utf-8-sig", "gbk", "cp936"):
         try:
             return path.read_text(encoding=enc)
         except (UnicodeDecodeError, LookupError):
@@ -546,7 +546,11 @@ def parse_gates(text: str, schema: Schema) -> dict[int, str]:
         mark, circled = m.groups()
         num = rev.get(circled)
         if num is not None:
-            out[num] = MARK_TO_STATUS.get(mark, STATUS_TODO)
+            status = MARK_TO_STATUS[mark]
+            if num in out:
+                issue = '重复且状态冲突' if out[num] != status else '重复'
+                raise ValueError(f'关卡清单中 {circled} {issue}，不能据此选择当前进度')
+            out[num] = status
     return out
 
 
@@ -615,10 +619,20 @@ def _asset_stage_projection(root: Path, text: str, schema: Schema, gates: dict[i
 
 
 def check_gate_order(root: Path, text: str, schema: Schema, rep: Report, *, delivery: str | None = None) -> None:
-    gates = parse_gates(text, schema)
-    if not gates:
+    previous_blocks = len(rep.blocks)
+    try:
+        gates = parse_gates(text, schema)
+    except ValueError as exc:
+        rep.block(str(exc))
+        return
+    # Old brief records may have no checklist at all. A partially filled or
+    # explicitly empty checklist, on the other hand, cannot establish order.
+    if not gates and not re.search(r'(?m)^[ \t]*(?:#+[ \t]+)?(?:已完成关卡|阶段)[ \t]*[:：]?[ \t]*$', text):
         rep.warn(f"状态文档里没找到形如 `{schema.stage_example}` 的关卡清单,跳过关卡顺序检查")
         return
+    missing = [stage.circled for stage in schema.stages if stage.num not in gates]
+    if missing:
+        rep.block('关卡清单缺少有效记录：' + '、'.join(missing))
 
     counts, not_applicable = {}, set()
     if schema.name == '3d-asset':
@@ -649,11 +663,13 @@ def check_gate_order(root: Path, text: str, schema: Schema, rep: Report, *, deli
     if todo_but_has_output:
         for msg in todo_but_has_output:
             rep.block(msg)
-    else:
+    elif len(rep.blocks) == previous_blocks:
         rep.ok("关卡顺序合法:「未开始」的关卡没有产物")
 
     started = [n for n, s in gates.items() if s != STATUS_TODO]
-    skipped = [n for n in range(min(started or [1]), max(started or [1]) + 1)
+    if not started:
+        return
+    skipped = [n for n in range(min(started), max(started) + 1)
                if gates.get(n) == STATUS_TODO and n not in not_applicable]
     if skipped:
         rep.warn("存在「中间关卡未开始、后面关卡却在推进」:" + "、".join(schema.circled.get(n, str(n)) for n in skipped))
@@ -979,42 +995,54 @@ def check_deliverable(root: Path, text: str, schema: Schema, rep: Report) -> str
     if not schema.deliverable_dirs and not getattr(schema, 'shared_product_delivery', False):
         return
     label = schema.deliverable_label
-    matches = list(re.finditer(rf"{re.escape(label)}[ \t]*[:：][ \t]*([^\r\n]*)", text))
-    if getattr(schema, 'shared_project_delivery', False) and len(matches) > 1:
-        rep.block(f'v2 的 {label} 须为唯一一行，不得同时登记多个版本或未发布状态')
+    shared_delivery = getattr(schema, 'shared_project_delivery', False)
+    matches = re.findall(rf"(?m)^[ \t]*(?:[-*][ \t]+)?{re.escape(label)}[ \t]*[:：][ \t]*([^\r\n]*)", text)
+    if len(matches) > 1:
+        rep.block(f'{label} 须为唯一一行，不得同时登记多个版本或未发布状态')
         return
-    m = matches[0] if matches else None
-    if not m:
+    if not matches:
         rep.block(
             f"{schema.state_file} 缺少 `{label}：<相对路径>` 行；未发布时填写 `{label}：未产出`"
         )
         return
-    m2 = re.match(r"`?([^\s`（()【】，,]+)`?", m.group(1).strip())
-    raw = (m2.group(1).strip() if m2 else "").rstrip("。，,;；")
-    if not raw and getattr(schema, 'shared_project_delivery', False):
-        rep.block(f'v2 的 {label} 不得留空；未发布时填写 `{label}：未产出`')
-        return
-    if raw in ("", "未产出", "无", "none", "None", "N/A", "-"):
+    raw = matches[0].strip()
+    if not shared_delivery:
+        raw = raw.rstrip('。，,;；')
+        # Legacy records may append one parenthesized note. Never discard a
+        # second location or a contradictory release status as commentary.
+        note = re.fullmatch(r'([^（）()【】]+?)[ \t]*(（[^（）]+）|\([^()]+\)|【[^【】]+】)', raw)
+        if note:
+            if re.search(r'[/\\`]|未产出|最终交付物', note[2]):
+                rep.block(f'{label} 的说明中有其他路径或交付状态，须核实唯一版本')
+                return
+            raw = note[1]
+    if len(raw) >= 2 and raw.startswith('`') and raw.endswith('`'):
+        raw = raw[1:-1]
+    if raw == '未产出' or (not shared_delivery and raw in ('', '无', 'none', 'None', 'N/A', '-')):
         rep.ok(f"{label}:尚未产出(允许)")
         return
-    if getattr(schema, 'shared_project_delivery', False):
+    if not raw or re.search(r'[\s`]', raw):
+        rep.block(f'{label} 须完整填写一个相对路径或“未产出”，不得混填')
+        return
+    if shared_delivery:
         scope = _workspace_scope()
         layout = scope.layout_roots(root)
         published = layout['shared_roots']['deliverables']
         relative = Path(raw)
         # Allow only the leading parent hop to the shared container; keep other
         # components lexical so ownership sees junctions and subsequent '..'.
-        if relative.parts[:2] != ('..', published.name):
+        if (relative.parts[:2] != ('..', published.name)
+                or not scope.ascii_relative_path(raw.replace('\\', '/')[3:].removesuffix('/'))):
             rep.block(f'{label} 须填写 ../DELIVERABLES/ 下的相对路径；未发布时记录未产出')
             return
         target = layout['container'].joinpath(*relative.parts[1:])
         if (target != published and target.is_relative_to(published)
                 and scope.is_owned(layout['container'], target)
-                and (target.is_file() or (target.is_dir()
-                     and next(scope.walk_files(published, target), None) is not None))):
+                and ((target.is_file() and target.stat().st_size > 0) or (target.is_dir()
+                     and any(f.stat().st_size > 0 for f in scope.walk_files(published, target))))):
             rep.ok(f'{label} = `{raw}`；已选发布路径可用，不代签验收')
             return raw
-        rep.block('新v2最终发布交付须指向DELIVERABLES内的实际文件或非空发布包，不能指向根目录、空包或链接；未发布时记录未产出')
+        rep.block('新v2最终发布交付须指向DELIVERABLES内的非空文件或含非空文件的发布包，不能指向根目录、空包或链接；未发布时记录未产出')
         return
     if not (root / raw).exists():
         rep.block(f"{label} 指向的路径不存在:`{raw}` —— 交付物必须真实落盘")
@@ -1042,14 +1070,19 @@ def check_deliverable(root: Path, text: str, schema: Schema, rep: Report) -> str
 
 # ------------------------------------------------------------- schema 自动识别
 PIPELINE_MARKER_RE = re.compile(
-    r"^\s*(?:<!--\s*)?(?:pipeline|管线|schema)\s*[:：]\s*([A-Za-z0-9][A-Za-z0-9_.\-]*)", re.MULTILINE
+    r"^[ \t]*(?:<!--[ \t]*)?(?:pipeline|管线|schema)[ \t]*[:：][ \t]*([^\r\n]*)", re.MULTILINE
 )
 
 
 def find_state_files(root: Path, schemas: dict[str, Schema]) -> list[Path]:
     """在项目根与其一级子目录里找 schema 声明的状态文档(不写死 00_docs)。"""
     scope = _workspace_scope()
-    root = scope.audit_root(root)
+    layout = scope.layout_roots(root)
+    root = layout['agent']
+    if layout['version'] >= 2:
+        # A work copy cannot replace the authoritative state in a marked layout.
+        candidates = {root / schema.state_rel for schema in schemas.values()}
+        return sorted(f for f in candidates if scope.is_owned(root, f) and f.is_file())
     names = sorted({s.state_file for s in schemas.values()})
     found: list[Path] = []
     for base in [root, *(d for d in sorted(root.iterdir()) if scope.is_owned(root, d) and d.is_dir())]:
@@ -1065,22 +1098,30 @@ def match_pipeline(value: str, schemas: dict[str, Schema]) -> list[str]:
     return [n for n, s in schemas.items() if v == n.lower() or v in (a.lower() for a in s.aliases)]
 
 
-def detect_schema(root: Path, schemas: dict[str, Schema]) -> tuple[str | None, str]:
+def detect_schema(root: Path, schemas: dict[str, Schema], *, requested: str | None = None) -> tuple[str | None, str]:
     """返回 (schema 名, 判定依据)。判不出来时名称为 None。"""
     root = _workspace_scope().audit_root(root)
-    # ① 状态文档顶部的管线标记
-    texts: list[tuple[Path, str]] = []
-    for f in find_state_files(root, schemas):
-        texts.append((f, read_text(f)))
+    # ① An explicit declaration must be understood, even with --schema. Repeated
+    # aliases of the same pipeline agree; incompatible declarations do not.
     hits: set[str] = set()
-    for f, text in texts:
-        m = PIPELINE_MARKER_RE.search(text)
-        if m:
-            hits.update(match_pipeline(m.group(1), schemas))
-    if len(hits) == 1:
-        return next(iter(hits)), "状态文档里的管线标记"
+    for f in find_state_files(root, schemas):
+        for value in PIPELINE_MARKER_RE.findall(read_text(f)):
+            value = value.strip().removesuffix('-->').strip()
+            found = match_pipeline(value, schemas)
+            if len(found) != 1:
+                return None, f'{f.relative_to(root)} 的管线标记未知或有歧义：{value!r}'
+            hits.update(found)
     if len(hits) > 1:
         return None, f"标记互相冲突:{', '.join(sorted(hits))}"
+    if hits:
+        declared = next(iter(hits))
+        if requested and requested != declared:
+            return None, f'管线标记 {declared} 与 --schema {requested} 冲突'
+        return declared, '状态文档里的管线标记'
+    if _workspace_scope().layout_roots(root)['version'] >= 2:
+        return None, 'v2 主状态缺少管线标记，不按目录推断'
+    if requested:
+        return requested, '旧项目无管线标记，按 --schema 指定'
 
     # ② 关卡产物路径命中数。
     #    v1.3 起六块骨架对所有管线一致,`doc_dirs` 再也不能用来区分管线了 ——
@@ -1247,25 +1288,11 @@ def main() -> int:
     check_orphans(skill_dir, rep)
 
     if root is not None:
-        if schema is None:
-            name, why = detect_schema(root, schemas)
-            if name is None:
-                legacy = [d for d in ("00_docs", "01_scripts", "07_qc", "03_validation")
-                          if (root / d).is_dir()]
-                hint = ""
-                if legacy:
-                    hint = (
-                        f";检测到旧骨架目录({'、'.join(f'`{d}`' for d in legacy)})——"
-                        "按 specs/项目文件结构规范_V1.md §3.2 的映射迁移到六块骨架,"
-                        "并在 pipeline_state.md 顶部加 `<!-- pipeline: <管线名> -->`"
-                    )
-                rep.block(
-                    f"自动识别管线 schema 失败({why})—— 请用 --schema 显式指定"
-                    f"(可用:{', '.join(sorted(schemas))});不会静默套用默认 schema{hint}"
-                )
-            else:
-                schema = schemas[name]
-        if schema is not None:
+        name, why = detect_schema(root, schemas, requested=args.schema)
+        if name is None:
+            rep.block(f'管线 schema 识别失败({why})。请核实主状态标记；仅无标记旧项目可用 --schema 指定管线')
+        else:
+            schema = schemas[name]
             tol = args.tolerance if args.tolerance is not None else schema.tolerance
             validate_project(root, schema, tol, rep)
 

@@ -306,7 +306,12 @@ def reference_counts(paths, expanded, prior=()):
     return counts
 
 
-def visible_resources(stream):
+def reference_limit(expanded, caps):
+    return min((caps[req['id']][1]['max_references'] for req in expanded
+                if 'max_references' in caps[req['id']][1]), default=None)
+
+
+def visible_resources(stream, caps, aliases):
     """Accept only an explicitly supplied full response, never a pathname or plan."""
     raw = stream.read(MAX_BYTES + 1)
     require(0 < len(raw) <= MAX_BYTES, 'reuse input must be one full bundle within 60000 bytes')
@@ -330,7 +335,24 @@ def visible_resources(stream):
         visible[doc['path']] = digest
         total += len(data)
     require(next(iter(visible)) == GUARD_PATH and total == result.get('body_bytes'), 'incomplete reuse input')
-    return visible
+    # Re-resolve the prior requests, including indirect prompt dependencies.
+    # An omitted selector in a supplement must not drop the original task limit.
+    requests = result.get('requests')
+    require(isinstance(requests, list) and 1 <= len(requests) <= 16, 'invalid reuse requests')
+    for req in requests:
+        require(isinstance(req, dict) and isinstance(req.get('options'), dict)
+                and req.get('id') in caps, 'invalid reuse request')
+        options = ','.join(f'{k}={v}' for k, v in req['options'].items())
+        spec = req['id'] + (':' + options if options else '')
+        require(resolve(spec, caps, aliases) == req, 'stale or invalid reuse request')
+    expanded = expand_requests(requests, caps, aliases)
+    compatible(expanded, caps, aliases)
+    limit = reference_limit(expanded, caps)
+    require(result.get('dependencies') == [r for r in expanded if r not in requests]
+            and list(visible) == list(dict.fromkeys(p for r in expanded for p in r['paths']))
+            and 'max_references' in result and result['max_references'] == limit,
+            'incomplete or inconsistent reuse bundle')
+    return visible, limit
 
 
 def check(caps, aliases, *, strict=False):
@@ -403,11 +425,11 @@ def bundle(args, caps, aliases):
     for tool in tools:
         check_path(tool)
     paths = list(dict.fromkeys(p for req in expanded for p in req['paths']))
-    limits = [caps[req['id']][1].get('max_references') for req in expanded]
+    visible, prior_limit = visible_resources(sys.stdin.buffer, caps, aliases) if args.reuse_stdin else ({}, None)
+    limits = (reference_limit(expanded, caps), prior_limit)
     limit = min((value for value in limits if value is not None), default=None)
-    visible = visible_resources(sys.stdin.buffer) if args.reuse_stdin else {}
     counts = reference_counts(paths, expanded)
-    charged = reference_counts(paths, expanded, visible) if visible and limit is not None else counts
+    charged = reference_counts(paths, expanded, visible) if visible else counts
     over_refs = limit is not None and charged['professional'] > limit
     if not args.plan:
         require(not over_refs, f"{charged['professional']} professional references exceed budget {limit}; narrow task scope")

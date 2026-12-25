@@ -8,7 +8,25 @@ import stat
 from scene_baseline import file_digest, text
 
 
-ACTIONS = {'orientation', 'impact', 'selection', 'motion_roots', 'dependencies', 'semantics', 'baseline', 'optics', 'status'}
+# A $file supplies exactly a path/digest record. Only count it where the action reads one.
+FILE_INPUTS = {
+    'optics': (('regression','before'), ('regression','after'), ('reuse','source'), ('reuse','report')),
+    'status': (('pipeline_state',), ('adopted_blend',), ('reference',), ('stage_file',)),
+}
+# A frozen JSON selection may supply a measurement or its enclosing record/array,
+# including the entire input. int denotes an array index, str a named target.
+EVIDENCE = {
+    'orientation': (('anchors',int,'reference_px'), ('capture','segments',int,'world'),
+                    ('capture','world_to_clip')),
+    'impact': tuple((field,int) for field in ('objects','relationships','changes','feedback','evidence','before','after')),
+    'selection': (('capture','hits',int), ('region','polygon_px',int)),
+    'motion_roots': (('before',int,'transform'), ('after',int,'transform')),
+    'dependencies': (('references',int), ('legacy_info',), ('legacy_reuse',)),
+    'semantics': (('inventory',int), ('objects',int), ('regions',int,'objects')),
+    'baseline': (('reference_files',int), ('observations',int,'bbox_normalized'), ('previous',)),
+    'optics': (('focus','targets',str), *FILE_INPUTS['optics']),
+    'status': FILE_INPUTS['status'],
+}
 
 
 def require(ok, reason):
@@ -50,15 +68,21 @@ def _assets(root, files):
     return result
 
 
-def _expand(value, assets, cache, load, used):
+def _binds(action, location):
+    return any(len(location) <= len(field) and all(part == step or part is type(step)
+               for part, step in zip(field, location)) for field in EVIDENCE[action])
+
+
+def _expand(value, assets, cache, load, used, action, location=()):
     if isinstance(value, list):
-        return [_expand(x, assets, cache, load, used) for x in value]
+        return [_expand(x, assets, cache, load, used, action, location + (i,)) for i,x in enumerate(value)]
     if not isinstance(value, dict):
         return value
     if '$json' in value:
         require(set(value)<= {'$json','select'}, 'invalid json reference')
         key = value['$json']
-        used.add(key)
+        if _binds(action, location):
+            used.add(key)
         if key not in cache:
             path = Path(assets[key]['path'])
             require(path.suffix.lower()=='.json', 'only json records may be selected')
@@ -67,10 +91,11 @@ def _expand(value, assets, cache, load, used):
         return select(cache[key], value.get('select', []))
     if '$file' in value:
         require(len(value)==1, 'invalid file reference')
-        used.add(value['$file'])
+        if location in FILE_INPUTS.get(action, ()):
+            used.add(value['$file'])
         return dict(assets[value['$file']])
     require(not any(k.startswith('$') for k in value), 'unknown reference')
-    return {k:_expand(v, assets, cache, load, used) for k,v in value.items()}
+    return {k:_expand(v, assets, cache, load, used, action, location + (k,)) for k,v in value.items()}
 
 
 def _confine(action, data, assets, load):
@@ -155,7 +180,7 @@ def review(manifest, root, run, load):
         row = results[name] = {'matched':False, 'runs':0}
         try:
             action = case['action']
-            require(action in ACTIONS and set(case)<={'id','action','input','expect','permutations'}, 'unsupported action or case field')
+            require(action in EVIDENCE and set(case)<={'id','action','input','expect','permutations'}, 'unsupported action or case field')
             expected = case['expect']
             require(set(expected)=={'status','checks'} and expected['status'] in ('PASS','FAIL','REVIEW_REQUIRED')
                     and isinstance(expected['checks'],list) and expected['checks'], 'expect status and checks')
@@ -164,7 +189,7 @@ def review(manifest, root, run, load):
                 require(any(r.get('path')==[key] and (text(r.get('contains')) or r.get('equals'))
                             for r in expected['checks']), 'assert non-pass reason')
             used = set()
-            data = _expand(case['input'], assets, cache, load, used)
+            data = _expand(case['input'], assets, cache, load, used, action)
             require(used, 'unbound replay input')
             row['inputs'] = sorted(used)
             require(isinstance(data,dict), 'expected object')

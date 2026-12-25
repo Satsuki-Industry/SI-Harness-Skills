@@ -1,11 +1,10 @@
 # 流水线状态（恢复点）
 
 <!-- pipeline: product-video -->
-<!-- ↑ 管线标记：校验器靠这一行自动识别管线（可选值见 scripts/schemas/ 下的文件名）。
-     换管线时改成 3d-asset / tracker-test 等。**别删** —— 删了就要每次手动传 --schema。 -->
+<!-- ↑ 保留所属管线的标记。v2 缺失标记时须暂停，不能用 --schema 替代。 -->
 
 > **本文件是唯一的状态真相**（契约见 `project-conventions` §2.1）。
-> 已废止 `pipeline_state.json`；需要机检的结构化门禁字段写 `00_SPEC/gates.json`。
+> 已废止 `pipeline_state.json`；首次过门时在主状态同目录建立 `gates.json`，登记结构化门禁字段。
 >
 > ⚠️ **「已完成关卡」清单由管线 skill 声明**，下面是 `pipelines/modules/video/product-video.md`（①–⑦）的示例。
 > 换管线时按该管线的关卡替换，**编号必须与管线 skill 完全一致，不得出现 `②.5` 这类中间编号**

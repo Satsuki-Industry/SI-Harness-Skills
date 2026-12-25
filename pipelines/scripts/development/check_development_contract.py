@@ -94,7 +94,7 @@ class Validator:
             self.fail(field, "duplicate entries")
         return value
 
-    def file(self, value: Any, field: str) -> dict | None:
+    def file(self, value: Any, field: str, *, require_content=False) -> dict | None:
         entry = self.obj(value, field)
         sha = entry.get("sha256")
         if not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{64}", sha):
@@ -104,6 +104,8 @@ class Validator:
             path = canonical_path(entry.get("path"), self.base)
             if not path.is_file():
                 raise ValueError("not a regular file")
+            if require_content and not path.stat().st_size:
+                raise ValueError("empty evidence file")
             if digest(path) != sha:
                 raise ValueError("SHA-256 mismatch")
         except (OSError, ValueError, RuntimeError) as exc:
@@ -112,7 +114,7 @@ class Validator:
         self.checked.append(field)
         return {"path": os.path.normcase(str(path)), "sha256": sha}
 
-    def files(self, value: Any, field: str, *, nonempty=False) -> list[dict]:
+    def files(self, value: Any, field: str, *, nonempty=False, require_content=False) -> list[dict]:
         if not isinstance(value, list):
             self.fail(field, "must be a list")
             return []
@@ -120,7 +122,7 @@ class Validator:
             self.fail(field, "must not be empty")
         result = []
         for index, item in enumerate(value):
-            record = self.file(item, f"{field}[{index}]")
+            record = self.file(item, f"{field}[{index}]", require_content=require_content)
             if record:
                 result.append(record)
         return result
@@ -177,9 +179,11 @@ class Validator:
         scope = self.obj(data.get("scope"), "scope")
         allowed = self.strings(scope.get("allowed"), "scope.allowed", nonempty=True)
         protected = self.strings(scope.get("protected"), "scope.protected")
-        self.strings(scope.get("forbidden"), "scope.forbidden", nonempty=True)
+        forbidden = self.strings(scope.get("forbidden"), "scope.forbidden", nonempty=True)
         if set(allowed) & set(protected):
             self.fail("scope", "identical items cannot be both allowed and protected")
+        if set(allowed) & set(forbidden):
+            self.fail("scope", "identical items cannot be both allowed and forbidden")
         risk = self.obj(data.get("risk"), "risk")
         for name in RISK_FLAGS:
             if type(risk.get(name)) is not bool:
@@ -209,7 +213,8 @@ class Validator:
             if not isinstance(status, str) or status not in STATUSES:
                 self.fail(key, "invalid status")
                 status = "INVALID"
-            self.files(item.get("evidence"), key + ".evidence", nonempty=status == "PASS")
+            self.files(item.get("evidence"), key + ".evidence", nonempty=status == "PASS",
+                       require_content=status == "PASS")
             if status in {"WARN", "NOT_TESTED", "FAIL"}:
                 self.text(item.get("reason"), key + ".reason")
             if status == "PASS" and (candidate is None or item.get("candidate_sha256") != candidate["sha256"]):

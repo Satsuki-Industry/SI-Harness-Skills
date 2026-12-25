@@ -50,7 +50,7 @@ pack['optics'] = dict(views=views, reuse=reopen)
 
 |阶段|当前候选所需输入（累计）|
 |---|---|
-|R1|[方向](scene-orientation.md) `orientation.reference_id` 对应 `primary_id`，从候选实测。建筑、台阶等不得只查位置。确无稳定直线时不伪造边线，改用 `no_stable_lines` 的 `reason` 和有摘要的替代标注 PNG `evidence`，人工复核轮廓、深度与连接。环境 `blockout_views` 另交 `camera/top/front/side/axonometric` 五份独立文件。填下述 `semantics`。|
+|R1|[方向](scene-orientation.md) `orientation.reference_id` 对应 `primary_id`，从候选实测。建筑、台阶等不得只查位置。确无稳定直线时不伪造边线，改用 `no_stable_lines` 的 `reason` 与替代标注 `evidence:{path,sha256}`。须为可完整解码、与主参考同尺寸的独立静态 PNG；直接复制或等像素重编码原图均不算标注。差异不证明标注有效，仍须人工复核轮廓、深度与连接。环境 `blockout_views` 另交 `camera/top/front/side/axonometric` 五份独立文件。填下述 `semantics`。|
 |R2|[关系](scene-impact.md) `impact` 至少包含与重要区域相关的接触或净空量测。`semantics.technical` 记录 `dof:false`、判断依据 `evidence` 和无景深图 `image:{path,sha256}`。复核可动件完整路径、支撑、实例与代理。|
 |R3|[摄影](scene-optics.md) `optics.views` 的技术图与语义检查同一文件、同帧；按需加 `lights` 分组消融、`focus` 预判、`regression` 保护区差异。按相机→主形→明暗→材质→光源顺序做单变量诊断，不能用景深掩盖结构错误。|
 |R4|保留本版证据，`optics.reuse` 核冻结源、独立副本重开和缺失项。交付独立资产时加 `required`，可改款时加 `edit/protect`，并按[交接要求](../workshop/handoff.md)实测追加、改款和复渲。当前图对当前参考与新旧版回归分开。|

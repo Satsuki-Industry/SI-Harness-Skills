@@ -17,20 +17,40 @@ def _linked(path):
     return path.is_symlink() or path.is_junction()
 
 
+def _shared_v2(container):
+    navigation = container / 'README.md'
+    if _linked(navigation) or not navigation.is_file():
+        return False
+    with navigation.open(encoding='utf-8-sig', errors='replace') as stream:
+        return '<!-- layout: shared-project-v2 -->' in stream.read(4096)
+
+
 def audit_root(given):
     selected = Path(given).absolute()
     if any(_linked(part) for part in (selected, *selected.parents)):
         raise ValueError('Audit root must not traverse a linked directory')
     root = selected.resolve(strict=True)
-    for ancestor in (root, *root.parents):
-        protected_human = any(ancestor.name == human and (ancestor.parent / agent).is_dir() for agent, human in PAIRS)
-        protected_shared = ancestor.name in SHARED_NAMES and (ancestor.parent / AGENT).is_dir() and (ancestor.parent / HUMAN).is_dir()
-        if protected_human or protected_shared:
-            raise ValueError('human/shared workspace or descendant is not an Agent audit root')
-    if any(root.name == human and (root.parent / agent).is_dir() for agent, human in PAIRS):
-        raise ValueError('human workspace is not an Agent audit root')
-    if root.name in SHARED_NAMES and (root.parent / AGENT).is_dir() and (root.parent / HUMAN).is_dir():
-        raise ValueError('shared assets workspace is not an Agent audit root')
+    if not root.is_dir():
+        raise ValueError('Audit root must be a directory')
+    # Check outer boundaries first. A selected subtree must neither become a new
+    # legacy project nor implicitly grant permission to scan its siblings.
+    for ancestor in reversed((root, *root.parents)):
+        parent = ancestor.parent
+        if any(ancestor == parent / name for name in SHARED_NAMES):
+            if ((parent / AGENT).is_dir() and (parent / HUMAN).is_dir()) or _shared_v2(parent):
+                raise ValueError('shared workspace or descendant is not an Agent audit root')
+        for agent_name, human_name in PAIRS:
+            agent, human = parent / agent_name, parent / human_name
+            if ancestor == human and (agent.is_dir() or (agent_name == AGENT and _shared_v2(parent))):
+                raise ValueError('human workspace or descendant is not an Agent audit root')
+            if ancestor == agent and (human.exists() or _linked(human) or (agent_name == AGENT and _shared_v2(parent))):
+                if _linked(human) or not human.is_dir():
+                    raise ValueError('incomplete or linked human workspace')
+                if root != agent:
+                    raise ValueError('Select the project container or Agent root, not a workspace subtree')
+                return root
+    if _shared_v2(root) and not ((root / AGENT).is_dir() and (root / HUMAN).is_dir()):
+        raise ValueError('incomplete shared-project-v2 workspace pair')
     complete = [(root / agent, root / human) for agent, human in PAIRS if (root / agent).exists() and (root / human).exists()]
     present = any((root / name).exists() for pair in PAIRS for name in pair)
     legacy_state = (root / '00_SPEC/pipeline_state.md').is_file()
@@ -72,12 +92,7 @@ def layout_roots(given):
             continue
         human = agent.parent / human_name
         ascii_layout = agent_name == AGENT
-        navigation = agent.parent / 'README.md'
-        marker = ''
-        if ascii_layout and navigation.is_file() and not _linked(navigation):
-            with navigation.open(encoding='utf-8-sig') as stream:
-                marker = stream.read(4096)
-        version = 2 if '<!-- layout: shared-project-v2 -->' in marker else 1
+        version = 2 if ascii_layout and _shared_v2(agent.parent) else 1
         if _linked(human) or ((human.exists() or version == 2) and not human.is_dir()):
             raise ValueError('Incomplete or linked human workspace cannot be reinterpreted as a legacy project')
         if not human.is_dir():

@@ -154,11 +154,17 @@ def labels(values, name, required=False):
 
 
 def section(text, heading):
-    """Exact ATX heading and descendants; no interpretation of links or executable content."""
+    """Return only the selected text for callers that do not need source locations."""
+    return _section_with_span(text, heading)[0]
+
+
+def _section_with_span(text, heading):
+    """Return the selected body and its half-open source line range, ignoring fenced headings."""
+    lines=text.splitlines()
     if heading is None:
-        return text.strip()
+        return text.strip(), 0, len(lines)
     require(isinstance(heading,str) and heading.strip(), 'invalid heading')
-    lines=text.splitlines(); headings=[];fence=None
+    headings=[];fence=None
     for i,line in enumerate(lines):
         marker=re.match(r'^ {0,3}(`{3,}|~{3,})',line)
         if fence:
@@ -175,7 +181,7 @@ def section(text, heading):
     start,level=found[0]
     end=next((i for i,l,_ in headings if i>start and l<=level),len(lines))
     require(any(line.strip() for line in lines[start+1:end]), 'heading has no body:'+heading)
-    return '\n'.join(lines[start:end]).strip()
+    return '\n'.join(lines[start:end]).strip(), start, end
 
 
 class ProjectIndex(DirectionIndex):
@@ -193,6 +199,7 @@ class ProjectIndex(DirectionIndex):
         self.topics=data['topics'];self.decisions=data.get('decisions',{})
         require(isinstance(self.topics,dict) and 1<=len(self.topics)<=512 and isinstance(self.decisions,dict),'invalid topics/decisions')
         self.cards,self.direct,self.patterns,self.documents={},{},{},{}
+        self.selections={}
         self.total=0
         self.startup_paths=labels(data.get('startup',[]),'startup')
         self.startup_docs=[self.document({'source':p}) for p in self.startup_paths]
@@ -211,13 +218,6 @@ class ProjectIndex(DirectionIndex):
                 require(state=='active' and isinstance(row['reconsider'],str) and row['reconsider'].strip(),'missing reassessment basis')
             doc=self.document(row)
             row.update(text=doc['text'],sha256=doc['sha256'])
-        # A decision archive can contain several headings. Reject an active selection
-        # that embeds a declared non-current section, including via a startup file.
-        archived=[(normalized(r['source']).casefold(),r['text']) for r in self.decisions.values() if r['status']!='active']
-        for row in [*self.startup_docs,*(r for r in self.decisions.values() if r['status']=='active')]:
-            source=normalized(row.get('source',row.get('path'))).casefold()
-            require(not any(source==p and body in row['text'].replace('\r\n','\n') for p,body in archived),
-                    'non-current decision in current material')
         linked=set()
         for key,row in self.topics.items():
             labels([key],'topic')
@@ -229,8 +229,6 @@ class ProjectIndex(DirectionIndex):
                 require(self.decisions[decision]['status']=='active','non-current decision:'+decision)
                 linked.add(decision)
             self.cards[key]=self.document(row)['text']
-            require(not any(normalized(row['source']).casefold()==p and body in self.cards[key].replace('\r\n','\n')
-                            for p,body in archived), 'non-current decision in topic:'+key)
             self.patterns[key]=[normalized(v,True).split('/') for v in row['paths']]
             for name in row['tests']+row['refs']:
                 require(regular(root,name).stat().st_size,'empty reference:'+name)
@@ -238,6 +236,13 @@ class ProjectIndex(DirectionIndex):
                                *(self.decisions[d]['source'] for d in row['decisions'])]}
             if key in self.always:
                 self.direct[key].update(normalized(p) for p in [self.index,*self.startup_paths])
+        # A topic, startup document or active decision must neither contain nor
+        # be inside a retired section. Quoting the same words elsewhere is fine.
+        for spans in self.selections.values():
+            ends = {True: 0, False: 0}
+            for start, end, current in sorted(spans):
+                require(start >= ends[not current], 'non-current decision overlaps current material')
+                ends[current] = max(ends[current], end)
         self.expand([*self.always,*self.topics])
         require(linked=={k for k,v in self.decisions.items() if v['status']=='active'},'unlinked active decision')
         self.fingerprint=digest(encode([self.index,digest(raw),{p:digest(b) for p,b in self.documents.items()}]))
@@ -252,8 +257,10 @@ class ProjectIndex(DirectionIndex):
             require(0<size<=MAX_DOCUMENT and self.total<=MAX_TOTAL,'document budget exceeded')
             self.documents[name]=path.read_bytes()
         raw=self.documents[name]
-        body=section(raw.decode('utf-8-sig').replace('\r\n','\n'),row.get('heading'))
+        body,start,end=_section_with_span(raw.decode('utf-8-sig').replace('\r\n','\n'),row.get('heading'))
         require(body and '\x00' not in body,'empty or binary source:'+name)
+        source = (self.root / name).resolve(strict=True)
+        self.selections.setdefault(source, []).append((start, end, row.get('status', 'active') == 'active'))
         return dict(path=name,sha256=digest(body.encode()),text=body)
 
     def startup(self):

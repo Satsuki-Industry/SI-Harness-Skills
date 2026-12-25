@@ -76,8 +76,10 @@ def validate_workflow(v, raw, data, gate, checks, candidate, high_risk):
             if req_id not in requirements:
                 v.fail(field + ".requirements", "unknown requirement: " + req_id)
             else:
+                if not (ids & requirements[req_id]) - REVIEW_CHECKS:
+                    v.fail(field + ".checks", "task/check mapping lacks behavior for " + req_id)
                 permitted_checks.update(requirements[req_id])
-        if not ids.issubset(permitted_checks) or not ids - REVIEW_CHECKS:
+        if not ids.issubset(permitted_checks):
             v.fail(field + ".checks", "task/check mapping must implement its own requirement behavior")
         for check_id in ids:
             if check_id not in checks:
@@ -92,8 +94,8 @@ def validate_workflow(v, raw, data, gate, checks, candidate, high_risk):
                 v.fail(field + ".test_first.red_exit_code", "must be a positive native failure exit, not boolean/zero")
             v.text(test_first.get("expected_failure"), field + ".test_first.expected_failure")
             green_check = v.text(test_first.get("green_check"), field + ".test_first.green_check")
-            if green_check not in ids:
-                v.fail(field + ".test_first.green_check", "must name this task's verification check")
+            if green_check not in ids - REVIEW_CHECKS:
+                v.fail(field + ".test_first.green_check", "must name this task's behavior check, not a review")
         elif mode == "exception":
             v.text(test_first.get("reason"), field + ".test_first.reason")
         elif mode != "pending" or gate == "release":

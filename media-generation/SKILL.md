@@ -41,7 +41,7 @@ python -B scripts/load_capability.py "media.image.prompt:target=keyframe,platfor
    - 声音和续接仅补充内容约束，不选择平台。读取 `resources[].text`；`--plan` 与已复用资源不返回正文。
 2. 顺序读取 `resources`，共享正文每批只返回一次。仅当完整正文在当前上下文仍可见时，才可用 `--seen <sha256>` 逐份复用，或用 `--reuse-stdin` 从标准输入传入同任务上一份完整的 UTF-8 JSON 响应。不可传计划、摘要或已省略正文的增量。换会话、压缩或不确定时重新加载。
 3. 一次最多请求 16 项，完整返回包上限为 60,000 字节，可用 `--max-bytes` 调低。超限时先用 `--plan` 核对 `over_budget`。按[预算规则](modules/prompting/00-entry.md#4-复核与资料预算)分别统计规约、H3 平台契约及专业参考；提示词任务累计最多两份专业参考。复用与手动读取也须计数，不得通过拆批绕过限制。缺少必需正文时暂停。
-4. 路径相对各入口的共同父目录。能力索引使用 `--catalog` 查询，声明见[能力清单](assets/capabilities.json)。图像检查结果使用[记录模板](assets/image/review-log.template.json)。
+4. 路径相对各入口的共同父目录。能力索引使用 `--catalog` 查询，声明见[能力清单](assets/capabilities.json)。图像检查从[空白记录](assets/image/review-log.blank.json)开始，按[字段说明](references/image/output-schemas.md)填写。[历史示例](assets/image/review-log.template.json)仅供查阅，不作新记录。
 
 ## 执行限制
 

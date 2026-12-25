@@ -7,6 +7,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -30,6 +31,8 @@ EDGES = {
 }
 STATE = 'stage_state.json'
 ERRORS = (OSError, ValueError, TypeError, KeyError, IndexError, AttributeError, subprocess.SubprocessError)
+ADOPTION_FIELDS = {'task', 'adopted', 'adopted_blend', 'current', 'current_blend', '任务', '采用',
+                   '采用版', '采用工程', '当前采用', '当前采用版', '当前采用工程', '当前工程', '主工程'}
 
 
 def _require(ok, reason):
@@ -62,6 +65,35 @@ def _failure(error):
     return dict(status='FAIL', errors=[str(error)], warnings=[])
 
 
+def _adoption_matches(text, anchor, blend, stage):
+    """Locate the original field, not a filename substring supplied as the excerpt."""
+    if text.count(anchor) != 1 or blend.name not in anchor:
+        return False
+    line = next((line for line in text.splitlines() if anchor in line), '')
+    if len(re.findall(r'\.blend(?![a-z_])', line, flags=re.IGNORECASE)) != 1:
+        return False
+    # Don't discard arbitrary labels or neighbouring cells: these may mark an old version.
+    field = line.strip()
+    if '|' in field:
+        cells = [s.strip() for s in field.removeprefix('|').removesuffix('|').split('|')]
+        if len(cells) == 3 and cells[-1] == stage:
+            cells.pop()
+        if len(cells) != 2 or cells[0].casefold() not in ADOPTION_FIELDS:
+            return False
+        field = cells[1]
+    else:
+        named = re.match(r'^(?:[-*+]\s+)?([^:：=/\\]+)[:：=]\s*(.+)$', field)
+        if named and named[1].strip().casefold() in ADOPTION_FIELDS:
+            field = named[2]
+    field = field.removesuffix(f'({stage})').removesuffix(f'（{stage}）').rstrip()
+    if len(field) >= 2 and field[0] in ('`', '"', "'") and field[-1] == field[0]:
+        field = field[1:-1]
+    if field == blend.name:
+        return True
+    # Only compare the in-text path lexically; don't open or follow it.
+    return field.endswith(blend.name) and Path(os.path.normpath(Path.cwd() / field)) == blend
+
+
 def review(data: dict) -> dict:
     """Compare the caller's explicit, adopted baseline with disk. Never advance."""
     try:
@@ -84,7 +116,7 @@ def review(data: dict) -> dict:
         _require(isinstance(anchor, str) and anchor.strip(), 'empty_pipeline_anchor')
         warnings = []
         errors = public.validate_artifact(STATE, state)
-        if text.count(anchor) != 1 or blend.name not in anchor:
+        if not _adoption_matches(text, anchor, blend, expected):
             warnings.append('pipeline_adoption_unverified')
         if _hash(blend) != data['blend_sha256']:
             warnings.append('adopted_blend_changed')

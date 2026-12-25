@@ -93,6 +93,8 @@
 
 ## 4. review_log（审核日志，统一包裹）
 
+新记录从[空白模板](../../assets/image/review-log.blank.json)开始。`null` 仅表示草稿中尚未填写，不是正式结果。按本次实际检查填写阶段、项目、时间、尝试次数、对象和结论，`checked` 只列已检查项。未检查不得登记为通过。[历史示例](../../assets/image/review-log.template.json)只用于理解旧字段，不能复制其日期、次数或结论作为新证据。
+
 ```json
 {
   "stage": "concept | split | dual_view",

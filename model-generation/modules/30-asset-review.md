@@ -1,6 +1,6 @@
 # 资产技术检查与结果记录
 
-用于模型或跨工具资产的技术自检、来源和metadata整理。图像的具体检查用 `media-generation/references/image/audit-standards.md` 与 `media-generation/references/image/consistency-checklist.md`，日志按 `media-generation/references/image/output-schemas.md` 和 `media-generation/assets/image/review-log.template.json`。
+用于模型或跨工具资产的技术自检、来源和metadata整理。图像的具体检查用 `media-generation/references/image/audit-standards.md` 与 `media-generation/references/image/consistency-checklist.md`，新日志按[图像字段说明](../../media-generation/references/image/output-schemas.md)填写[空白记录](../../media-generation/assets/image/review-log.blank.json)。
 
 ## 按用途检查
 

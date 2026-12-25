@@ -39,6 +39,7 @@ def plan(data, issues):
         if ink is not None:
             controls['swap'].add(ink)
             controls['disable'].add(ink)
+        finishes = []
         for layer in ('metal', 'coat'):
             key = row.get(layer)
             if key is not None:
@@ -46,7 +47,8 @@ def plan(data, issues):
                     issues.append(f'{name}: invalid {layer} control')
                     continue
                 controls.setdefault('disable_' + layer, set()).add(key)
-        groups.setdefault((family, base, ink), []).append(name)
+                finishes.append((layer, key))
+        groups.setdefault((family, base, ink, tuple(finishes)), []).append(name)
     occupied = set()
     for op, keys in controls.items():
         if op == 'disable':  # same print layer as swap

@@ -64,6 +64,33 @@ def _file(record, suffix=None):
             and path.stat().st_size > 0 and baseline.file_digest(path) == record['sha256'])
 
 
+def _frame_png(record, size, *, distinct_from=None):
+    """Check PNG integrity and decoding. Pixel differences do not prove annotation quality."""
+    from PIL import Image, ImageChops
+    try:
+        with Path(record['path']).open('rb') as stream:
+            # Pillow's verify() stops at IEND without checking its trailing CRC.
+            stream.seek(-12, 2)
+            if stream.read(12) != bytes.fromhex('00000000 49454e44 ae426082'):
+                return False
+            stream.seek(0)
+            with Image.open(stream, formats=['PNG']) as image:
+                if list(image.size) != size or image.is_animated:
+                    return False
+                image.verify()
+            # verify() checks chunk integrity, not whether the pixel data decompresses.
+            stream.seek(0)
+            with Image.open(stream, formats=['PNG']) as image:
+                image.load()
+                if distinct_from is None:
+                    return True
+                with Image.open(distinct_from['path']) as original:
+                    diff = ImageChops.difference(image.convert('RGBA'), original.convert('RGBA'))
+                    return any(high for _, high in diff.getextrema())
+    except (OSError, ValueError, SyntaxError, EOFError, Image.DecompressionBombError):
+        return False
+
+
 def bound_review(observation, camera, gate):
     """Recompute current evidence; never trust the status of an earlier run."""
     errors, warnings, details = [], [], {}
@@ -94,8 +121,11 @@ def bound_review(observation, camera, gate):
         if orientation is None:
             # Unstructured scenery need not invent lines. Require alternate measured evidence.
             alt = pack.get('no_stable_lines', {})
-            if not baseline.text(alt.get('reason')) or not _file(alt.get('evidence', {'path': ''}), '.png'):
+            evidence = alt.get('evidence', {'path': ''})
+            if not baseline.text(alt.get('reason')) or not _file(evidence, '.png'):
                 errors.append('missing:orientation')
+            elif not _frame_png(evidence, size, distinct_from=primary):
+                errors.append('invalid_orientation_annotation')
         elif orientation.get('reference_id') != primary['id'] or orientation.get('size') != size:
             errors.append('orientation_reference_mismatch')
         sem = pack.get('semantics', {})
@@ -121,12 +151,8 @@ def bound_review(observation, camera, gate):
                 image = sem.get('technical', {}).get('image', {'path': ''})
                 if not _file(image, '.png'):
                     errors.append('missing:technical_image')
-                else:
-                    from PIL import Image
-                    with Image.open(image['path']) as im:
-                        if im.format != 'PNG' or list(im.size) != size:
-                            errors.append('technical_image_mismatch')
-                        im.verify()
+                elif not _frame_png(image, size):
+                    errors.append('technical_image_mismatch')
         if stage in ('R3', 'R4'):
             if 'views' not in optics:
                 errors.append('missing:views')

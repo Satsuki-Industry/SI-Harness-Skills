@@ -36,7 +36,7 @@ python -B scripts/production/workshop/handoff.py plan plan.json
 python -B scripts/production/workshop/handoff.py review review.json --root ApprovedBundle
 ```
 
-`plan` 只读 JSON，不打开引用文件。`regions` 为独立确认的互斥**基底**区域，不把透明图层登记为第二个覆盖区域。`materials` 按实际材质标识分组；`base`、`print` 指向能找到的编辑入口，素色须显式写 `print: null`。同族、同控制位置的多个实例，除一个外每个须有非空 `reason` 说明不能共享的原因。工具只提出疑点，不自动合并。
+`plan` 只读 JSON，不打开引用文件。`regions` 为独立确认的互斥**基底**区域，不把透明图层登记为第二个覆盖区域。`materials` 按实际材质标识分组；`base`、`print` 指向能找到的编辑入口，素色须显式写 `print: null`。仅当 `family` 及 `base`、`print`、`metal`、`coat` 各控制位置均相同时，多个实例中除一个外每个须有非空 `reason` 说明不能共享的原因。未用的可选工艺不要求补字段；独立控制仍须逐项试改。工具只提出疑点，不自动合并。
 
 ```json
 {"regions":["cover/front","cover/edge"],"materials":{"Shell":{"family":"ABS","base":"Shell / Base Color","print":"Shell / Artwork","regions":["cover/front","cover/edge"]}}}

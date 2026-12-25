@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+from io import BytesIO
 import json
 from pathlib import Path
 import re
@@ -17,6 +18,27 @@ from PIL import Image, ImageOps
 
 def sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def read_sheet(source):
+    data = source.read_bytes()
+    with Image.open(BytesIO(data)) as original:
+        # Pillow exposes 16-bit color PNGs as 8-bit RGB(A) even before a
+        # conversion is requested. Check IHDR's bit depth and color type.
+        if original.format == "PNG" and data[24] == 16 and data[25] != 0:
+            raise ValueError("lossless 16-bit color PNG cropping is unavailable")
+        if (original.format == "TIFF" and original.mode in {"RGB", "RGBA", "LA"}
+                and max(original.tag_v2.get(258, (8,))) > 8):  # BitsPerSample
+            raise ValueError("lossless high-depth color TIFF cropping is unavailable")
+        image = ImageOps.exif_transpose(original)
+        if image.mode in {"I;16B", "I;16L"}:
+            # A direct endian-mode conversion can clamp samples to 255.
+            image = image.convert("I").convert("I;16")
+        elif image.mode == "I" and original.format == "PNG":
+            image = image.convert("I;16")  # Older Pillow decodes 16-bit PNG as I.
+        elif image.mode not in {"1", "P", "L", "LA", "I;16", "RGB", "RGBA"}:
+            raise ValueError(f"no lossless PNG crop for image mode {image.mode}")
+    return image, hashlib.sha256(data).hexdigest()
 
 
 def split_sheet(source, output, *, layout, object_ids, side=None, gutter=0):
@@ -34,11 +56,7 @@ def split_sheet(source, output, *, layout, object_ids, side=None, gutter=0):
         raise ValueError("gutter must be a nonnegative integer")
     if output.exists():
         raise ValueError("output must be a new directory")
-    before = sha256(source)
-    with Image.open(source) as original:
-        image = ImageOps.exif_transpose(original).copy()
-    if image.mode not in {"RGB", "RGBA", "L", "LA"}:
-        image = image.convert("RGBA" if "transparency" in image.info else "RGB")
+    image, before = read_sheet(source)
     width, height = image.size
     rows = 2 if layout == "quad" else 1
     if width % 2 or height % rows:
