@@ -7,7 +7,7 @@ description: 用于任务分流、授权、工程目录、项目状态、证据�
 
 ## 适用范围
 
-首步只读获准导航，后续按授权定点查阅。列名也是读取，不得先列项目或父目录。局部授权不调用整库索引或整树检查。
+按当前委托或可信宿主确定项目、导航和读界，缺失或冲突只问该项。首步只读获准导航，再按授权定点查阅。列名也是读取，不得先列项目或父目录。局部授权不调用整库索引或整树检查。
 
 按[公共约定](modules/00-common.md#1-先分任务不自动扩大范围)核对目标和权限。单项直达专业能力；跨阶段核对接入条件后转 [pipelines](../pipelines/SKILL.md)。
 
@@ -16,7 +16,7 @@ description: 用于任务分流、授权、工程目录、项目状态、证据�
 1. [共用只读加载器](scripts/runtime/load_capability.py)按声明直接取包，每批先附[公共保护](modules/01-guard.md)。不可用时先读公共保护，再按表读适用全文。
 2. 影视与 3D 工程新建、恢复或写入前须先读[制作工程规约](modules/20-production-projects.md)，再核专项条件；不写项目的单项方法不加载整篇。
 3. 开发项目的目录、记录与保护范围按[软件项目规约](modules/30-software-projects.md)。接手、查设计约束或复核变更范围用 `rules.continuity`，沿用原有权威，不自动建索引或改工作区。
-4. [只读接手](references/project-handoff.md)加 `rules.common:handoff=true`；换根或环境改用 `rules.common:handoff=relocate`（含[复工核对](references/project-relocation.md)）。单项诊断无需加载，不按旧待办执行。
+4. 续作自动核对[只读接手](references/project-handoff.md)加 `rules.common:handoff=true`；换根或环境改用 `rules.common:handoff=relocate`（含[复工核对](references/project-relocation.md)）。单项诊断只核本项，不按旧待办执行。
 5. 超出预算时按任务依赖分批读取。仅当完整正文仍在当前上下文可见且摘要一致时，才可复用。缺少必需条款时暂停，不得以摘要或加载成功替代验收。
 
 以下为在本 Skill 根目录运行的独立示例。加载器只返回资料，不建立或修改项目。部分安装可用 `--check` 查看缺少的入口；实际请求须具备所选依赖，完整分发须通过 `--check-suite`。
@@ -32,7 +32,7 @@ python -B scripts/runtime/load_capability.py rules.software rules.testing
 | 能力 ID | 任务与手动入口 | 选项（* 必填） |
 |---|---|---|
 | `rules.guard` | [公共保护](modules/01-guard.md) | — |
-| `rules.common` | [任务分流、授权与证据](modules/00-common.md) | `handoff=true/relocate` |
+| `rules.common` | [任务分流、授权与证据](modules/00-common.md) | `handoff=true/relocate`；`coordination=true` |
 | `rules.project` | [制作工程规约](modules/20-production-projects.md) | — |
 | `rules.product` | [产品视频接入与质检](references/production/product-video-conditions.md) | — |
 | `rules.video` | [短剧与 MV 接入、交接及专项判据](references/production/video-conditions.md) | — |

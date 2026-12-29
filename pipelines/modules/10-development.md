@@ -6,7 +6,7 @@
 
 按[公共约定](../../conventions/modules/00-common.md)区分诊断、源码变更与部署。
 
-- 接手或核实方向 → [项目连续性规约](../../conventions/references/development/project-continuity.md) `rules.continuity`；局部授权走定点手读。只读返回结论，实施返回检视。
+- 续作、接手或查方向 → [项目连续性规约](../../conventions/references/development/project-continuity.md) `rules.continuity`；局部授权走定点手读。只读返回结论，实施返回检视。
 - 仅诊断 → [变更定位](development/10-change.md) → 返回证据和未知项，不实施。
 - 实施 → [软件项目规约](../../conventions/modules/30-software-projects.md)沿用原目录、指令和状态 → 主流程选档。不得自动迁移或套用影视布局。
 - 涉及宿主 → [宿主集成与隔离](development/30-host-integration.md)。不得在当前工作实例进行首次插件试装。隔离或外部恢复未确认时停止安装。

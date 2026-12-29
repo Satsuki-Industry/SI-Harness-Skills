@@ -158,13 +158,8 @@ def section(text, heading):
     return _section_with_span(text, heading)[0]
 
 
-def _section_with_span(text, heading):
-    """Return the selected body and its half-open source line range, ignoring fenced headings."""
-    lines=text.splitlines()
-    if heading is None:
-        return text.strip(), 0, len(lines)
-    require(isinstance(heading,str) and heading.strip(), 'invalid heading')
-    headings=[];fence=None
+def prose_lines(lines):
+    fence=None
     for i,line in enumerate(lines):
         marker=re.match(r'^ {0,3}(`{3,}|~{3,})',line)
         if fence:
@@ -173,9 +168,20 @@ def _section_with_span(text, heading):
         elif marker:
             fence=marker[1]
         else:
-            title=re.match(r'^ {0,3}(#{1,6})\s+(.+)$',line)
-            if title:
-                headings.append((i,len(title[1]),title[2].strip()))
+            yield i, line
+
+
+def _section_with_span(text, heading):
+    """Return the selected body and its half-open source line range, ignoring fenced headings."""
+    lines=text.splitlines()
+    if heading is None:
+        return text.strip(), 0, len(lines)
+    require(isinstance(heading,str) and heading.strip(), 'invalid heading')
+    headings=[]
+    for i,line in prose_lines(lines):
+        title=re.match(r'^ {0,3}(#{1,6})\s+(.+)$',line)
+        if title:
+            headings.append((i,len(title[1]),title[2].strip()))
     found=[(i,l) for i,l,t in headings if t==heading]
     require(len(found)==1,'missing or ambiguous heading:'+heading)
     start,level=found[0]
@@ -372,9 +378,73 @@ def review(cat,against,base,full,additional=()):
     return result
 
 
+def resume(root, sources, task, bindings):
+    """Locate evidence, never authorize execution or search for task lists."""
+    sources = labels([normalized(p) for p in sources], 'task sources', True)
+    require(len(sources) <= 32, 'too many sources')
+    docs, active, seen = {}, [], set()
+    incomplete = False
+    total = 0
+    for name in sources:
+        require(name.casefold().endswith(('.md', '.txt')), 'expected an approved task document')
+        path = regular(root, name)
+        size = path.stat().st_size
+        total += size
+        require(size <= MAX_DOCUMENT and total <= MAX_TOTAL, 'task document budget exceeded')
+        raw = path.read_bytes()
+        docs[name] = digest(raw)
+        for number, line in prose_lines(raw.decode('utf-8-sig').splitlines()):
+            # Do not infer current work from arbitrary Markdown, history or examples.
+            if '<!--' in line or '-->' in line:
+                incomplete = True
+            # Notice alternate checkbox styles too, without silently narrowing the list.
+            if not re.match(r'^\s*(?:[-*+]|\d+[.)])\s+\[', line):
+                continue
+            row = re.fullmatch(r'[-*] \[([ xX-])\] ([\w][\w.-]{0,63}) +· +(.+?)\s*', line)
+            if not row or not row[3].strip() or row[2].casefold() in seen:
+                incomplete = True
+                continue
+            state, key, title = row.groups()
+            seen.add(key.casefold())
+            if state == ' ':
+                active.append(dict(id=key, title=title, source=name, line=number+1))
+    result = dict(status='REVIEW_REQUIRED', selected=None, candidates=active,
+                  sources=docs, production_ready=False)
+    request = task.strip().rstrip('。！？!?.').strip()
+    if incomplete or not active:
+        return dict(result, reason='inspect_original')
+    if not request:
+        return dict(result, reason='no_request')
+    # Only a bare continuation can fall back to a binding or a single open item.
+    subject = re.sub(r'^(?:请)?继续\s*(?:处理)?(?:昨天的|之前的|上次的)?', '', request).strip()
+    if request in ('继续', '请继续'):
+        bound = set(bindings)
+        if len(bound) > 1:
+            return dict(result, reason='conflicting_bindings')
+        matches = [r for r in active if not bound or r['id'] in bound]
+        reason = 'binding' if bound else 'single_open'
+    else:
+        matches = [r for r in active if r['id'].casefold() == subject.casefold()]
+        reason = 'id'
+        # Never recover a closed or unknown ID from a mention in another title.
+        if (not matches and request.startswith(('继续', '请继续')) and subject
+                and subject.casefold() not in seen
+                and not re.fullmatch(r'[a-zA-Z]*[-_.]?\d+[\w.-]*', subject)):
+            term = re.sub(r'^(?:开发|修改|优化)(?=.{2})|(?<=..)开发$', '', subject)
+            matches = [r for r in active if len(term) >= 2 and term.casefold() in r['title'].casefold()]
+            reason = 'title'
+    if len(matches) == 1:
+        result.update(status='LOCATED', selected=matches[0]['id'], reason=reason)
+    else:
+        result.update(reason='ambiguous' if matches else 'no_match')
+    return result
+
+
 def dispatch(args):
     root=Path(args.root).resolve(strict=True)
     require(root.is_dir(),'project root required')
+    if args.action == 'resume':
+        return resume(root, args.source, args.task, args.bound)
     index=normalized(args.index)
     require(index.lower().endswith('.json'),'expected index JSON')
     if args.action=='audit':
@@ -423,6 +493,12 @@ def main():
             which=p.add_mutually_exclusive_group()
             which.add_argument('--against',type=Path)
             which.add_argument('--base')
+    locate = sub.add_parser('resume', allow_abbrev=False, help='locate a task in approved active lists only')
+    locate.add_argument('--root', required=True, help='explicit trusted project root')
+    locate.add_argument('--source', required=True, action='append', help='approved project-relative task list')
+    locate.add_argument('--task', default='', help='current request or explicit task ID')
+    locate.add_argument('--bound', action='append', default=[], help='verified session or workspace task ID')
+    locate.add_argument('--max-bytes', type=int, default=LIMIT)
     args=parser.parse_args()
     try:
         result=dispatch(args)
