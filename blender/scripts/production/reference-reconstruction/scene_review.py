@@ -204,7 +204,8 @@ def summary(result):
     for key in ('measurements','unmeasured','removed','reparented','compensated','other_changes'):
         if key in result:
             output[key+'_count'] = len(result[key])
-    for label in ('affected_objects', 'similar_objects', 'unclassified', 'stale_evidence', 'added', 'not_observed', 'changed'):
+    for label in ('affected_objects', 'similar_objects', 'unclassified', 'stale_evidence', 'added', 'not_observed', 'changed',
+                  'pending_relations', 'pending_objects', 'pending_evidence'):
         if label in result:
             output[label + '_count'] = len(result[label])
     if 'details' in result:

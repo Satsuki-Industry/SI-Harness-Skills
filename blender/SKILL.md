@@ -22,7 +22,7 @@ python -B ../conventions/scripts/runtime/load_capability.py blender.tracking:ste
 1. **已有工程**：只读检查用 `diagnose`，局部修改用 `local-edit`。先读取局部契约、[公共约定](../conventions/modules/00-common.md)、基础及所选专业方法。诊断只检查并报告；改为实施时须重新核对授权、基线及适用契约。仅改辉光或 Alpha 选 `kind=compositing`，不调用相机跟踪。曝光和灯光无对应机器类别，应按局部契约另定范围，不得套用视图变换或转为重建。
 2. **制作任务**：按实际路由选择领域，未定时先用 `blender.production-router`。手动读取时先确认基础及制作约束。建模前须读拓扑契约；节点编辑、资产检索及专业检查按对应方法补齐。`blender.surface` 和 `blender.protocol` 仅补充资料，不替代任务入口。
 3. **跟踪与合成**：按步骤加载基础、合成模块、输入契约及专项方法。交付工程与检查指标分别用 `step=delivery`、`step=gates`；不得以解算成功代替验收。
-4. **批量读取**：`/` 表示选择其一，`*` 不写入命令。可并列兼容请求；诊断、局部修改、制作与跟踪合成不得混合。超限时用 `--plan` 核对依赖，分步读取。仅确认完整正文仍可见时可传 `--seen <sha256>`。缺少必读资料时暂停。仅返回路径的工具不得自动执行。
+4. **批量读取**：`/` 表示选择其一，`*` 不写入命令。可并列兼容请求；诊断、局部修改、制作与跟踪合成不得混合。诊断或局部修改不得与其他专业合批。超限时用 `--plan` 核对依赖，分步读取。仅确认完整正文仍可见时可传 `--seen <sha256>`。缺少必读资料时暂停。仅返回路径的工具不得自动执行。
 
 三维预演、UV 烘焙、用途 QA、材质灯光对照、表情口型、动作、环境毛发、缓存、风格和交换回读按[专项索引](references/production/workshop/index.md)选读。例如 `blender.scene-design blender.workshop:topic=previs`。专项只补充方法，不替代任务入口或授权。
 

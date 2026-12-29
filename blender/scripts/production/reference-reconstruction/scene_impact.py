@@ -94,7 +94,7 @@ def _review(data):
     for key, edge in edges.items():
         a, b, kind = edge['subject'], edge['target'], edge['type']
         _require(a in objects and b in objects and a != b, 'invalid_endpoints:' + key)
-        _require(kind in VISUAL | PHYSICAL | {'DEPENDS_ON'}, 'invalid_relation:' + key)
+        _require(kind in VISUAL | PHYSICAL | {'DEPENDS_ON', 'MAY_DEPEND_ON'}, 'invalid_relation:' + key)
         origin, dependent = (a, b) if kind in VISUAL else (b, a)
         graph[origin].add((dependent, kind))
         if kind == 'CLEARANCE_FROM':
@@ -112,7 +112,7 @@ def _review(data):
         elif kind == 'shared':
             targets = shared[_key(event['shared_id'])]
             _require(name in targets, 'shared_owner_mismatch')
-        queue.extend((obj, kind not in {'material','lighting','camera'}) for obj in targets)
+        queue.extend((obj, kind not in {'material','lighting','camera'}, False) for obj in targets)
     feedback = _rows(data.get('feedback', []))
     selected = scene_families.selection(feedback, objects)
     for event in feedback:
@@ -126,7 +126,7 @@ def _review(data):
                 similar.update(mapping[value])
         similar.difference_update(selected)
         direct = selected | similar
-        queue.extend((obj, True) for obj in direct)
+        queue.extend((obj, True, False) for obj in direct)
         # Never enqueue inferred candidates. Their evidence and protected scope stay intact.
         extra['family_review'] = scene_families.discover(objects, selected, direct)
     visited = set()
@@ -135,23 +135,36 @@ def _review(data):
         if item in visited:
             continue
         visited.add(item)
-        node, physical = item
+        node, physical, uncertain = item
         for child, kind in graph[node]:
             if physical or kind not in PHYSICAL:
-                queue.append((child, physical and kind not in VISUAL))
-    affected = {node for node, _ in visited}
-    spatial = {node for node, physical in visited if physical}
-    affected_edges = {key for key, row in edges.items() if {row['subject'], row['target']} &
-                      (spatial if row['type'] in PHYSICAL else affected)}
+                queue.append((child, physical and kind not in VISUAL, uncertain or kind == 'MAY_DEPEND_ON'))
+    # A confirmed path wins even if an uncertain path reached the same node first.
+    affected = {node for node, _, uncertain in visited if not uncertain}
+    spatial = {node for node, physical, uncertain in visited if physical and not uncertain}
+    pending = {node for node, _, uncertain in visited if uncertain} - affected
+    affected_edges, pending_edges, pending_evidence = set(), set(), set()
+    for key, row in edges.items():
+        if row['type'] == 'MAY_DEPEND_ON':
+            if not affected or row['target'] in affected or row['target'] in pending:
+                pending_edges.add(key)
+        elif {row['subject'], row['target']} & (spatial if row['type'] in PHYSICAL else affected):
+            affected_edges.add(key)
     for key, row in evidence.items():
         members = set(_rows(row['objects']))
         _require(members and members <= objects.keys(), 'invalid_evidence_scope:' + key)
         if members & affected:
             stale.add(key)
+        elif key not in stale and members & pending:
+            pending_evidence.add(key)
 
     checks, errors, warnings = [], [], []
     if affected:
         warnings.append('impact_review_required')
+    if pending_edges:
+        warnings.append('unconfirmed_dependency')
+        extra.update(pending_relations=sorted(pending_edges), pending_objects=sorted(pending),
+                     pending_evidence=sorted(pending_evidence))
     if selected:
         candidates = extra['family_review']
         if candidates['candidate_count']:
@@ -173,7 +186,7 @@ def _review(data):
         warnings.append('no_measurements')
     return dict(status='FAIL' if errors else 'REVIEW_REQUIRED' if warnings else 'PASS',
                 errors=errors, warnings=warnings, affected_objects=sorted(affected),
-                protected_objects=sorted((objects.keys() - affected) | preserved),
+                protected_objects=sorted((objects.keys() - affected - pending) | preserved),
                 similar_objects=sorted(similar), stale_evidence=sorted(stale), relation_checks=checks,
                 affected_relations=sorted(affected_edges), **extra)
 

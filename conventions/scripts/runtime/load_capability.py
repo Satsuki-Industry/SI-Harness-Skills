@@ -18,6 +18,9 @@ RUNTIME_FILES = ('conventions/scripts/runtime/load_capability.py', 'media-genera
 MAX_BYTES = 60_000
 GUARD = 'rules.guard'
 GUARD_PATH = 'conventions/modules/01-guard.md'
+# Preserve CLI diagnostics and their precedence when multiple owners object.
+BATCH_ERRORS = {'model-generation': 'incompatible model task; separate other owners',
+                'blender': 'incompatible local Blender task'}
 START = '<!-- capabilities:start -->'
 END = '<!-- capabilities:end -->'
 H3_BASE = 'media-generation/references/prompting/h3/base-en.txt'
@@ -132,8 +135,10 @@ def registry():
             require(re.fullmatch(r'[a-z][a-z0-9.-]*', key) and key not in caps and key not in aliases,
                     f'invalid or duplicate capability: {key}')
             require(not set(cap) - {'name', 'entry', 'required', 'options', 'required_options', 'rules', 'tools',
-                                    'max_references', 'batch_scope', 'requires'},
+                                    'max_references', 'batch_scope', 'batch_peers', 'requires'},
                     f'unknown fields: {key}')
+            scoped = 'batch_scope' in cap and owner not in ('conventions', 'pipelines')
+            require(('batch_peers' in cap) == scoped, f'missing or misplaced batch_peers: {key}')
             items(cap.get('requires', []))
             if 'max_references' in cap:
                 require(type(cap['max_references']) is int and cap['max_references'] >= 0, f'invalid budget: {key}')
@@ -169,6 +174,19 @@ def registry():
                     and target.partition(':')[0] in data['capabilities'],
                     f'invalid or duplicate alias: {alias}')
             aliases[alias] = target
+    missing = set(OWNERS) - {row[0] for row in caps.values()}
+    for key, (owner, cap, _) in caps.items():
+        peers = cap.get('batch_peers')
+        if peers is None:
+            continue
+        require(isinstance(peers, list) and all(isinstance(p, str) for p in peers)
+                and len(set(peers)) == len(peers), f'invalid batch_peers: {key}')
+        for peer in peers:
+            provider = NAMESPACES.get(peer.partition('.')[0])
+            registered = caps[peer][0] == provider if peer in caps else provider in missing
+            require(registered and provider not in (None, owner, 'conventions', 'pipelines')
+                    and peer not in aliases and re.fullmatch(r'[a-z][a-z0-9-]*(\.[a-z0-9-]+)+', peer),
+                    f'invalid batch peer for {key}: {peer}')
     require(GUARD in caps and caps[GUARD][0] == 'conventions', 'missing rules.guard')
     guard = resolve(GUARD, caps, aliases)
     require(guard['paths'] == [GUARD_PATH] and not guard['requires'] and not guard['tools'],
@@ -252,6 +270,10 @@ def table(caps, owner):
     return '\n'.join([*lines, END])
 
 
+def handoff_requested(expanded):
+    return any(r['id'] == 'rules.common' and r['options'].get('handoff') in ('true', 'relocate') for r in expanded)
+
+
 def compatible(expanded, caps, aliases):
     """Restrict the resolved graph, including descendants and canonicalized aliases."""
     flows = [r for r in expanded if caps[r['id']][0] == 'pipelines']
@@ -259,6 +281,13 @@ def compatible(expanded, caps, aliases):
     specialists = [r for r in expanded if caps[r['id']][0] not in ('conventions', 'pipelines')]
     ids = {r['id'] for r in expanded}
     policy = {key for key in ids if caps[key][0] == 'conventions'}
+    handoff = handoff_requested(expanded)
+    if handoff:
+        for req in specialists:
+            key = req['id']
+            require(key in {'model.plan', 'model.validate', 'media.image.validate'} or
+                    (key == 'blender.local' and req['options'].get('mode') == 'diagnose'),
+                    f'incompatible with read-only handoff: {key}; obtain authorization for a separate task')
     if 'flow.dev' in ids:
         require(policy <= SOFTWARE_RULES | {GUARD, 'rules.common'} and not specialists,
                 'incompatible with software development')
@@ -271,8 +300,13 @@ def compatible(expanded, caps, aliases):
     if flows:
         flow = flows[0]
         key, opts = flow['id'], flow['options']
-        if opts.get('stage') == 'admit' or (key in ('flow.asset', 'flow.product', 'flow.drama', 'flow.mv')
-                                           and not opts.get('stage')):
+        routing = key in ('flow.asset', 'flow.product', 'flow.drama', 'flow.mv') and not opts.get('stage')
+        admission = opts.get('stage') == 'admit'
+        if handoff:
+            require(key in ('flow.review', 'flow.video') or (key == 'flow.dev' and opts == {'step': 'continuity'})
+                    or (routing and not opts) or (admission and opts == {'stage': 'admit'}),
+                    f'incompatible with read-only handoff: {key} {opts}; obtain authorization for a separate task')
+        if admission or routing:
             require(not specialists, 'incompatible specialist during routing or admission')
         allowed = list(flow['requires'])
         missing = set(OWNERS) - {row[0] for row in caps.values()}
@@ -301,13 +335,15 @@ def compatible(expanded, caps, aliases):
         if req['id'] == 'media.video.prompt':
             for k, v in req['options'].items():
                 require(video.setdefault(k, v) == v, f'incompatible video option: {k}')
-    if 'model-generation' in scopes:
-        # Only input validation is shared across owners during model planning.
-        allowed = {'media.image.validate'} if scopes['model-generation'] == 'plan' else set()
-        require(all(caps[r['id']][0] == 'model-generation' or r['id'] in allowed for r in specialists),
-                'incompatible model task; separate other owners')
-    if scopes.get('blender') in ('local-edit', 'diagnose'):
-        require(all(caps[r['id']][0] == 'blender' for r in specialists), 'incompatible local Blender task')
+    conflicts = set()
+    for req in specialists:
+        owner, cap, _ = caps[req['id']]
+        peers = cap.get('batch_peers')
+        if peers is not None and any(caps[r['id']][0] != owner and r['id'] not in peers for r in specialists):
+            conflicts.add(owner)
+    if conflicts:
+        raise ValueError(next((msg for name, msg in BATCH_ERRORS.items() if name in conflicts),
+                              'incompatible cross-owner batch'))
 
 
 def reference_counts(paths, expanded, prior=()):
@@ -330,7 +366,7 @@ def reference_limit(expanded, caps):
                 if 'max_references' in caps[req['id']][1]), default=None)
 
 
-def visible_resources(stream, caps, aliases):
+def visible_resources(stream, caps, aliases, current):
     """Accept only an explicitly supplied full response, never a pathname or plan."""
     raw = stream.read(MAX_BYTES + 1)
     require(0 < len(raw) <= MAX_BYTES, 'reuse input must be one full bundle within 60000 bytes')
@@ -366,6 +402,8 @@ def visible_resources(stream, caps, aliases):
         require(resolve(spec, caps, aliases) == req, 'stale or invalid reuse request')
     expanded = expand_requests(requests, caps, aliases)
     compatible(expanded, caps, aliases)
+    if handoff_requested(expanded) or handoff_requested(current):
+        compatible(expand_requests([*expanded, *current], caps, aliases), caps, aliases)
     limit = reference_limit(expanded, caps)
     require(result.get('dependencies') == [r for r in expanded if r not in requests]
             and list(visible) == list(dict.fromkeys(p for r in expanded for p in r['paths']))
@@ -452,7 +490,7 @@ def bundle(args, caps, aliases):
     for tool in tools:
         check_path(tool)
     paths = list(dict.fromkeys(p for req in expanded for p in req['paths']))
-    visible, prior_limit = visible_resources(sys.stdin.buffer, caps, aliases) if args.reuse_stdin else ({}, None)
+    visible, prior_limit = visible_resources(sys.stdin.buffer, caps, aliases, expanded) if args.reuse_stdin else ({}, None)
     limits = (reference_limit(expanded, caps), prior_limit)
     limit = min((value for value in limits if value is not None), default=None)
     counts = reference_counts(paths, expanded)

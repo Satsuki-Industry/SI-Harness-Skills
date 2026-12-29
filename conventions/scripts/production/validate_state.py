@@ -52,6 +52,7 @@ from __future__ import annotations
 
 import argparse
 import fnmatch
+from hashlib import sha256
 import json
 import re
 import sys
@@ -437,10 +438,12 @@ def iter_artifacts(root: Path, schema: Schema):
             yield p, rel
 
 
-def newest_artifact(root: Path, schema: Schema) -> tuple[Path, float] | None:
+def newest_artifact(root: Path, schema: Schema, *, collect=None) -> tuple[Path, float] | None:
     best: tuple[Path, float] | None = None
-    for p, _ in iter_artifacts(root, schema):
+    for p, rel in iter_artifacts(root, schema):
         m = p.stat().st_mtime
+        if collect is not None:
+            collect[rel.as_posix()] = m
         if best is None or m > best[1]:
             best = (p, m)
     return best
@@ -450,39 +453,111 @@ def fmt(ts: float) -> str:
     return datetime.fromtimestamp(ts).strftime("%Y-%m-%d %H:%M")
 
 
-def check_state_freshness(root: Path, state: Path, text: str, tol: int, schema: Schema, rep: Report) -> datetime | None:
+def unique_evidence(pairs):
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError('迁移证据重复键')
+    return result
+
+
+def check_relocation(root, schema, refs, gate_refs, artifacts, tol, relocation, rep):
+    pin, adopted = relocation
+    state_mtime = (root / schema.state_rel).stat().st_mtime
+
+    scope = _workspace_scope()
+    container = scope.layout_roots(root)['container']
+    prefix = root.relative_to(container)
+
+    def relative(name):
+        return name[3:] if name.startswith('../') else (prefix / name).as_posix()
+
+    required = {relative(name) for name in [*schema.required_files, *refs]}
+    if schema.gates_json:
+        required.add(relative(schema.gates_json.get('file') or f'{schema.state_dir}/gates.json'))
+    for name, ts in artifacts.items():
+        if ts - state_mtime > tol:
+            required.add(relative(name))
+            rep.warn(f'迁移时间异常: `{name}` 比状态文档新 {timedelta(seconds=int(ts-state_mtime))}')
+    outputs = {relative(name) for name in artifacts}
+    rep.warn('迁移复核只对账交出范围，不授予复工、发布或覆盖权限')
+    if adopted not in outputs or adopted not in {relative(name) for name in refs}:
+        rep.block('迁移采用版未确认或未绑定状态引用，须核对原决定')
+        return
+    try:
+        if sys.stdin.isatty():
+            raise ValueError('须从标准输入提供交出快照')
+        raw = sys.stdin.buffer.read(144_001)
+        if not raw or len(raw) > 144_000 or sha256(adopted.encode('utf-8') + b'\0' + raw).hexdigest() != pin:
+            raise ValueError('缺少交出依据、过大或采用路径与快照的独立摘要不符')
+        proof = json.loads(raw, object_pairs_hook=unique_evidence)
+        if not isinstance(proof, dict) or set(proof) != {'root', 'files'} or not isinstance(proof['files'], dict):
+            raise ValueError('需要交出时的文件快照，不能用开工回执')
+        origin, files = proof['root'], proof['files']
+        if not isinstance(origin, str) or not re.fullmatch('[0-9a-f]{64}', origin) or origin in {
+                sha256(str(p).encode()).hexdigest() for p in (root, container)}:
+            raise ValueError('缺少独立交出根或使用了目标自身')
+        if missing := required - files.keys():
+            raise ValueError('缺交出依据: ' + '; '.join(sorted(missing)))
+        if files.keys() - (required | outputs):
+            raise ValueError('交出依据含检查范围外路径，须分开核实')
+        for name in sorted(gate_refs):
+            if name not in refs and name not in artifacts:
+                raise ValueError('门证据不在可核范围，未核实: ' + name)
+            if relative(name) not in files:
+                raise ValueError('门证据未核实: ' + name)
+        for name, expected in files.items():
+            path = container / name
+            if (not isinstance(expected, str) or not re.fullmatch('[0-9a-f]{64}', expected)
+                    or not name or ':' in name or '\\' in name or path.as_posix() != container.as_posix().rstrip('/') + '/' + name
+                    or not scope.is_owned(container, path) or not path.is_file() or path.stat().st_nlink != 1):
+                raise ValueError('无法核实迁移文件: ' + name)
+            digest = sha256()
+            with path.open('rb') as stream:
+                for chunk in iter(lambda: stream.read(1024 * 1024), b''):
+                    digest.update(chunk)
+            if digest.hexdigest() != expected:
+                raise ValueError(f'版本冲突: {name} 交出 {expected}，目标 {digest.hexdigest()}')
+    except (OSError, ValueError, RecursionError) as exc:
+        rep.block(f'迁移对账未通过: {exc}')
+        return
+    rep.ok(f'迁移对账一致: 交出根 {origin}，交出摘要 {pin}，采用 {adopted}，已核 {len(files)} 项')
+
+
+def check_state_freshness(root: Path, state: Path, text: str, tol: int, schema: Schema, rep: Report,
+                          artifacts: dict[str, float] | None = None) -> datetime | None:
     stated = parse_last_update(text)
     if stated is None:
         rep.block(f"{schema.state_file} 没有「最后更新」时间戳 —— 按规则这等于没落盘(补上 YYYY-MM-DD HH:MM)")
     else:
         rep.ok(f"「最后更新」= {stated:%Y-%m-%d %H:%M}")
 
-    newest = newest_artifact(root, schema)
-    state_mtime = state.stat().st_mtime
+    newest = newest_artifact(root, schema, collect=artifacts)
     if newest is not None:
         npath, nmtime = newest
         rel = npath.relative_to(root)
-        gap = nmtime - state_mtime
-        if gap > tol:
-            rep.block(
-                f"产物比状态文档新 {timedelta(seconds=int(gap))}:最新产物 `{rel}`({fmt(nmtime)}),"
-                f"而 {schema.state_file} 最后修改是 {fmt(state_mtime)} —— 这段时间的落盘漏了"
-            )
-        else:
-            rep.ok(f"状态与最新产物同步(最新产物 `{rel}` {fmt(nmtime)})")
+        if artifacts is None:
+            state_mtime = state.stat().st_mtime
+            gap = nmtime - state_mtime
+            if gap > tol:
+                rep.block(
+                    f"产物比状态文档新 {timedelta(seconds=int(gap))}:最新产物 `{rel}`({fmt(nmtime)}),"
+                    f"而 {schema.state_file} 最后修改是 {fmt(state_mtime)} —— 这段时间的落盘漏了"
+                )
+            else:
+                rep.ok(f"状态与最新产物同步(最新产物 `{rel}` {fmt(nmtime)})")
 
         if stated is not None:
             sg = nmtime - stated.timestamp()
             if sg > tol:
                 rep.warn(
                     f"「最后更新」({stated:%Y-%m-%d %H:%M})比最新产物(`{rel}` {fmt(nmtime)})旧 "
-                    f"{timedelta(seconds=int(sg))} —— 时间戳本身也过期了"
+                    f"{timedelta(seconds=int(sg))} —— " + ('迁移时间差须单独核对' if artifacts is not None else '时间戳本身也过期了')
                 )
     return stated
 
 
 # ------------------------------------------------------------ C4 引用的产物存在
-def check_referenced_paths(root: Path, text: str, schema: Schema, rep: Report) -> None:
+def check_referenced_paths(root: Path, text: str, schema: Schema, rep: Report) -> set[str]:
     ref_re = schema.path_brace_re if schema.expand_braces else schema.path_re
     refs: set[str] = set()
     for raw in ref_re.findall(text):
@@ -531,6 +606,7 @@ def check_referenced_paths(root: Path, text: str, schema: Schema, rep: Report) -
             rep.block(msg)
         else:
             rep.warn(msg)
+    return refs
 
 
 # ------------------------------------------------------- C5 关卡顺序 / 未确认越关
@@ -793,7 +869,7 @@ def check_gate_records(root: Path, schema: Schema, rep: Report) -> None:
 GATE_STATUSES = ("pending", "passed", "failed")
 
 
-def check_gates_json(root: Path, schema: Schema, rep: Report) -> None:
+def check_gates_json(root: Path, schema: Schema, rep: Report, *, relocating=False) -> set[str] | None:
     """gates.json(project-conventions §3.3)结构合法。文件缺失时的行为由 schema 决定。"""
     cfg = schema.gates_json
     if not cfg:
@@ -812,8 +888,8 @@ def check_gates_json(root: Path, schema: Schema, rep: Report) -> None:
         rep.block('Agent门禁记录位于受管范围之外，未读取其内容')
         return
     try:
-        data = json.loads(read_text(path))
-    except (ValueError, OSError) as exc:
+        data = json.loads(read_text(path), object_pairs_hook=unique_evidence if relocating else None)
+    except (ValueError, OSError, RecursionError) as exc:
         rep.block(f"{rel} 不是合法 JSON:{exc}")
         return
     if not isinstance(data, dict):
@@ -824,6 +900,7 @@ def check_gates_json(root: Path, schema: Schema, rep: Report) -> None:
         return
 
     bad: list[str] = []
+    refs: set[str] = set()
     for gate_name, entry in data.items():
         if not isinstance(entry, dict):
             bad.append(f"{gate_name} 不是对象")
@@ -831,12 +908,21 @@ def check_gates_json(root: Path, schema: Schema, rep: Report) -> None:
         status = entry.get("status")
         if status not in GATE_STATUSES:
             bad.append(f"{gate_name}.status={status!r} 不在 {'/'.join(GATE_STATUSES)} 内")
-        if "evidence" in entry and not isinstance(entry["evidence"], list):
+        if relocating and status == 'failed':
+            rep.block(f'迁移不能解除未通过的门: {gate_name}.status=failed')
+        evidence = entry.get('evidence', [])
+        if not isinstance(evidence, list):
             bad.append(f"{gate_name}.evidence 必须是数组")
+        elif relocating:
+            if (status == 'passed' and not evidence) or not all(isinstance(p, str) and p for p in evidence):
+                rep.block(f'迁移门证据未核实: {gate_name}')
+            else:
+                refs.update(evidence)
         if "reviewed_at" in entry and not isinstance(entry["reviewed_at"], str):
             bad.append(f"{gate_name}.reviewed_at 必须是字符串")
     if bad:
         rep.block(f"{rel} 结构非法:" + "; ".join(bad[:6]))
+    return refs
 
 
 # ------------------------------------------------------- C10 目录拓扑 / C11 落位
@@ -1211,7 +1297,7 @@ def check_ascii_paths(root: Path, rep: Report) -> None:
         rep.warn('项目容器绝对路径含非ASCII祖先；插件调用须另核ASCII工作根，不自动改名')
 
 
-def validate_project(root: Path, schema: Schema, tol: int, rep: Report) -> None:
+def validate_project(root: Path, schema: Schema, tol: int, rep: Report, *, relocation=None) -> None:
     root = _workspace_scope().audit_root(root)
     schema = schema_for_scope(root, schema)
     check_ascii_paths(root, rep)
@@ -1232,15 +1318,18 @@ def validate_project(root: Path, schema: Schema, tol: int, rep: Report) -> None:
             rep.warn(msg)
 
     text = read_text(state)
-    stated = check_state_freshness(root, state, text, tol, schema, rep)
+    times = {} if relocation is not None else None
+    stated = check_state_freshness(root, state, text, tol, schema, rep, times)
     check_dir_topology(root, schema, rep)
-    check_referenced_paths(root, text, schema, rep)
+    refs = check_referenced_paths(root, text, schema, rep)
     check_artifact_placement(root, schema, rep)
     delivery = check_deliverable(root, text, schema, rep)
     check_gate_order(root, text, schema, rep, delivery=delivery or '')
     check_decisions(root, stated, schema, rep)
     check_gate_records(root, schema, rep)
-    check_gates_json(root, schema, rep)
+    gate_refs = check_gates_json(root, schema, rep, relocating=relocation is not None)
+    if relocation is not None:
+        check_relocation(root, schema, refs, gate_refs or set(), times, tol, relocation, rep)
 
 
 def main() -> int:
@@ -1250,7 +1339,16 @@ def main() -> int:
     ap.add_argument("--schema", help="管线 schema 名(scripts/production/schemas/<名>.json);省略则自动识别")
     ap.add_argument("--tolerance", type=int, default=None, help="产物比状态“新”多少秒算漂移(默认取 schema 的 tolerance_seconds)")
     ap.add_argument("--json", action="store_true", help="输出 JSON")
+    ap.add_argument('--relocate', metavar='SHA256', help='交出时独立保留的 SHA-256：采用路径 UTF-8、零字节、标准输入的原快照字节')
+    ap.add_argument('--adopted', metavar='PATH', help='交出时已确认的采用版（容器相对路径）')
     args = ap.parse_args()
+    relocation = None
+    if args.relocate is not None:
+        if not args.project_root or args.tolerance is not None:
+            ap.error('迁移复核须指定项目根且不得改动时间容差')
+        relocation = (args.relocate, args.adopted)
+    elif args.adopted is not None:
+        ap.error('--adopted 仅用于 --relocate')
 
     try:
         schemas = load_schemas()
@@ -1294,7 +1392,7 @@ def main() -> int:
         else:
             schema = schemas[name]
             tol = args.tolerance if args.tolerance is not None else schema.tolerance
-            validate_project(root, schema, tol, rep)
+            validate_project(root, schema, tol, rep, relocation=relocation)
 
     if args.json:
         print(json.dumps(

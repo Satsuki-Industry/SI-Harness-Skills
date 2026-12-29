@@ -9,7 +9,7 @@
 以下接入条款适用于短剧和 MV。两条管线均为试行，尚待真实项目验证。目录初始化、路由检查和状态校验不能证明成片质量或音画同步。
 
 - **新建**：确认制作授权及交付范围后，依[制作工程规约](../../modules/20-production-projects.md)使用[项目定义](../../assets/production/templates/project_spec.md.template)与[决策模板](../../assets/production/templates/decisions.md.template)。主状态只使用所选管线的模板：[短剧](../../../pipelines/assets/video/short-drama/pipeline_state.md.template)保留 `<!-- pipeline: short-drama -->`；[MV](../../../pipelines/assets/video/music-video/pipeline_state.md.template)保留 `<!-- pipeline: music-video -->`。项目说明、架构及质检记录遵循制作工程规约。
-- **续作**：在实际项目根调用[状态校验器](../../scripts/production/validate_state.py)，短剧指定 `--schema short-drama`，MV 指定 `--schema music-video`。核对共同规格、主状态、决策、引用版本及人工或外部工具已完成的产物；MV 还须核对实际音乐文件与使用区间。不得以校验成功替代必需输入或以登记缺口判定制作失败。缺少必要依据时暂停；仅在未知项影响下一步时请求澄清。已确认且仍适用的剧本、方案与授权继续有效，变更仅复核受影响部分。
+- **续作**：先按制作工程规约 §2.3 核权。局部授权只定点手读，注明未查项，不查整树、不续作。获准完整检查才在项目根用[状态校验器](../../scripts/production/validate_state.py)：短剧 `--schema short-drama`，MV `--schema music-video`。核对共同规格、主状态、决策、引用版本及人工或外部工具已完成的产物；MV 还须核对实际音乐文件与使用区间。校验通过不能替代必需输入，漏登不代表制作失败。缺必要依据即暂停，仅就影响下一步的未知项澄清。沿用已确认且适用的剧本、方案与授权，变更只复核受影响部分。
 
 ## 成果与版本
 

@@ -26,14 +26,14 @@
 ```text
 project-name/
 ├─ README.md          navigation and explicit layout marker
-├─ DOCS/              shared adopted requirements, design and reviews
-├─ DELIVERABLES/      published versions and handover packages
+├─ DOCS/
+├─ DELIVERABLES/
 ├─ ASSETS/
-│  ├─ PRODUCT/       shared approved product masters and print sources
-│  ├─ REF/           shared reference inputs
-│  └─ RES/           shared reusable models, textures and resources
-├─ HUMAN/            human projects and exports, freely organized
-└─ AGENT/            Agent-owned audit and task-state root
+│  ├─ PRODUCT/
+│  ├─ REF/
+│  └─ RES/
+├─ HUMAN/
+└─ AGENT/
    ├─ 00_SPEC/
    ├─ 01_DOC/
    ├─ 02_PROJ/
@@ -45,7 +45,7 @@ project-name/
 | 范围 | 归属及限制 |
 |---|---|
 | `DOCS/` | `DOCS/project_spec.md` 是共同要求的唯一权威，须可直接读取。本目录也存放已采用设计和评审结论。草稿留在工作区，不另建可独立修改的共同规格副本。 |
-| `ASSETS/` | `PRODUCT/` 保存产品母版与印刷源，`REF/` 保存参考，`RES/` 保存可复用素材。不得将整库复制至 `HUMAN/` 或 `AGENT/`。 |
+| `ASSETS/` | `PRODUCT/` 保存已批准的产品母版与印刷源，`REF/` 保存参考，`RES/` 保存可复用素材。不得将整库复制至 `HUMAN/` 或 `AGENT/`。 |
 | `DELIVERABLES/` | 只存放已发布版本及交接包，注明用途、来源和可编辑制作源；不得镜像全部工作输出。发布指针见 §2.1。 |
 | `HUMAN/` | 人工自行组织。仅按授权读取或引用，不审查其命名、版本、阶段、时间戳或目录结构。 |
 | `AGENT/` | 仅检查受托工作。先在本区生成候选；获准后另存新版本到共享区，只登记实际变更，不覆盖唯一母版。 |
@@ -198,6 +198,15 @@ project-name/
 ### 2.3 状态与产物必须一致
 
 状态须与实际采用的产物、版本和证据一致。发生变更时，按 §3.1 同步记录。
+
+**调用前核范围**：资产接入检查布局、旧目录、状态及可能的阶段产物；完整校验遍历 Agent 受管树（旧单根为项目树），查布局、必需共享文档和引用；复盘脚本也启动校验。指定管线或输出 JSON 不缩小读取范围。局部授权只读指定导航，再定点手读获准文件，不运行越界检查；列明已查、未查及受阻动作，不得据此续作或验收。
+
+单项检查不接管工程。完整[只读接手](../references/project-handoff.md)须核对：
+
+- 按 §1 确定工作区和所属管线。独立资产与视频内资产按[资产接入](../references/production/3d-asset-conditions.md)区分，后者只用视频主状态。归属冲突先核实，不猜测、不迁移。
+- 按本节核对共同规格、决定和主状态；将采用记录与实际版本、发布指针、门证据及获准读取的人工说明逐一对照。人工已做但旧状态仍待办时，分列声明和可核版本，不重做、不补签。未授权读取的成果标为未核，不推断缺失。
+- 更换目录或环境时按[复工核对](../references/project-relocation.md)查实际依赖。只移交部分资料时注明覆盖范围，不为通过检查补建工作区。
+- 续作分析按 §3.1、§6.1 保留原始检查结果。必要规格缺失即使仅有 `WARN` 也暂停依赖动作。按原任务回执核对在途标识和预算，不实际查询或重提。用户已声明结项时走[结项复盘](../references/production/review-conditions.md)，不得因遗留问题转入续作。
 
 ### 2.4 旧协作架构的兼容边界
 

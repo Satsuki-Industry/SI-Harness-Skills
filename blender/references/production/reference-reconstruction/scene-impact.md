@@ -19,6 +19,29 @@
 - `subject` 依赖 `target`：`SUPPORTED_BY`、`RESTING_ON`、`ATTACHED_TO`、`HINGED_TO`、`CONTAINED_IN`、`DEPENDS_ON`；`CLEARANCE_FROM` 双向复核；`ILLUMINATES`、`OCCLUDES` 由主体影响目标。传递检查含环去重。只有接触和净空做量测，其余边只传播影响，不验证装配、反射或照明质量。
 - `affected_objects`、`affected_relations`、`similar_objects` 是复查范围，不是修改许可。`protected_objects` 含未涉及对象及明确保留项，后者即使受影响也须保护。`stale_evidence` 为引用受影响对象的旧证据及显式失效项，保留历史，不用于本版放行。存在事件即至少 `REVIEW_REQUIRED`；实测失败为 `FAIL`。重新采样后另以无事件的受影响关系集调用，只证明新量测，不恢复旧结论或推进门。未测或空检查不通过。
 
+## 跨镜头依赖
+
+按实际版本列出资源、材质、镜号、合成和解算的独立 ID，旧证据按真实覆盖范围绑定。下例只改标识图案，未改变原片；跟踪是否引用该图案待查。按[只读入口](scene-review.md#调用和时机)用 `impact changes.json --full` 查看明细。
+
+```json
+{
+  "objects":[{"id":"logo"},{"id":"ink"},{"id":"S01"},{"id":"comp"},{"id":"solve"},{"id":"S02"}],
+  "changes":[{"target":"logo","kind":"material"}],
+  "relationships":[
+    {"id":"print","subject":"ink","target":"logo","type":"DEPENDS_ON"},
+    {"id":"visible","subject":"S01","target":"ink","type":"DEPENDS_ON"},
+    {"id":"layer","subject":"comp","target":"S01","type":"DEPENDS_ON"},
+    {"id":"camera","subject":"comp","target":"solve","type":"DEPENDS_ON"},
+    {"id":"tracking","subject":"solve","target":"logo","type":"MAY_DEPEND_ON"}
+  ],
+  "evidence":[{"id":"plate","objects":["S01","comp"]},{"id":"camera-fit","objects":["solve"]},{"id":"cut","objects":["S02"]}]
+}
+```
+
+- `DEPENDS_ON` 表示已核实引用；两端已知而引用未确认时才用 `MAY_DEPEND_ON`。例中须复核 `logo → ink → S01 → comp`，`plate` 失效，`S02` 与 `cut` 不受本次变更影响。合成用到相机不表示相机依赖合成。
+- `pending_relations` 列出变更可达的待核边（无变更时列全部待核边）。跨过待核边后只建议查证：`pending_objects` 与 `pending_evidence` 列可能受影响的下游与凭据。另有确定路径或显式失效时，以确定结论为准。未核实前不得据此沿用、作废或修改。仅有已知关系的旧输入不增加这些字段。
+- 先核对 `tracking` 的实际观测和输入版本。若使用变更的标识，按确定边复算，重验 `solve` 和 `camera-fit`；若证实独立，则不列此边，保留未变解算。未采集或无法定位端点时人工标待核，不捏造节点、不以漏列证明无关。镜头与合成关系回填[原问题单](../../../../film-design/references/directing/video-shot-coordination.md#连续性问题单与返工范围)须另有写入授权。
+
 ## 圈选与跨网格源复查
 
 `feedback` 每项保留原 `target`，或改用非空 `targets` 数组，两者只选一个。须先将圈选核实为本次清单中的对象 ID，不输入屏幕框、名称前缀或臆测的原型。未知目标使整次检查失败。多次命中同一对象及其共享源只展开一次；各项 `preserve/invalidate` 仍取并集。同源及已登记族按原规则复查；明确圈选项与 `similar_objects` 分列。举例：

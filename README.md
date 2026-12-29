@@ -40,6 +40,8 @@ SI-Harness 把这类判断整理成 **6 个 Skill（技能入口）和 78 项可
 
 每个目录内都有自己的 `SKILL.md`。完整安装时，助手也只需读取当前任务涉及的内容。若只想用部分专业，可以保留 `conventions` 和所需的入口，见[部分安装](#部分安装)。
 
+**从旧版升级时，请一起更新所用的入口。** 本版由各专业清单声明哪些任务能一起加载。只换加载器或一个专业目录，可能让其他任务也无法加载。先保留旧目录和本机配置，在独立目录用同一提交的文件组装新版本，按下文运行检查并试用常用请求。遇到 `batch_peers` 报错，先核对各目录的版本；不要删字段或跳过检查。验证失败可继续使用原来的整套目录。
+
 第一次使用，可以直接把下面这段话发给助手：
 
 > 两个金属零件的粗糙度总是一起变化。我还没提供 Blender 工程。请按最少改动的原则，列出排查顺序、每一步要看什么，以及怎样区分材质共享和驱动联动。只给方案，不启动软件、不改文件。
@@ -88,6 +90,8 @@ python -B -X utf8 conventions/scripts/runtime/load_capability.py "blender.local:
 
 | 需要的资料 | 最少保留的目录 | 示例请求 |
 |---|---|---|
+| 已有项目的只读接手 | `conventions` | `rules.common:handoff=true` |
+| 换目录或机器后的复工核对 | `conventions` | `rules.common:handoff=relocate` |
 | 软件项目接手规约 | `conventions` | `rules.continuity` |
 | 软件项目接手流程 | `conventions` + `pipelines` | `flow.dev:step=continuity` |
 | Blender 材质诊断 | `conventions` + `blender` | `blender.local:mode=diagnose,kind=material` |
@@ -143,6 +147,10 @@ python -B -X utf8 conventions/scripts/runtime/load_capability.py --check
 
 这就是[产品视频流程](pipelines/modules/video/product-video.md)与[镜头统筹](pipelines/modules/video/70-shot-coordination.md)配合的方式。完整项目会经过**需求 → 设计 → 产品母版 → 分镜 → 提示词 → 关键帧 → 视频与交付**。只委托分镜时，到分镜就可以停。
 
+如果客户又换了商标，先查哪些材质和镜头用到了它。假如相机跟踪也可能用到商标图案，先核对观测模板，再决定解算证据能否沿用。[跨镜头依赖](blender/references/production/reference-reconstruction/scene-impact.md#跨镜头依赖)可以将这种关系标成待核。已确认无关的镜头可保留，复核建议本身不授予修改权。
+
+若广告要展示灯罩拆下再装回，交回[模型候选](model-generation/modules/30-asset-review.md#拆装动画模型)时要核对本版试动、相对行程、灯座固定和贴图来源。闭合静帧看起来一样，仍可能是整灯一起移动。原生建模和生成后加工都按同一用途验收，候选通过后仍由项目决定是否换版。
+
 ### 从一张参考图还原场景
 
 > 我想把这张街角咖啡店照片还原成可换机位的 Blender 场景。先区分能从照片确认的结构和需要推断的部分，给出白模验收方案。招牌、门窗朝向和台阶高度关系是重点。暂时不要建模。
@@ -159,9 +167,11 @@ python -B -X utf8 conventions/scripts/runtime/load_capability.py --check
 
 ### 在新会话里接手软件项目
 
-> 只读接手这个仓库。下一步准备改存储接口，请先列出必须兼容的旧行为、已否决的方案及原因、相关测试和当前未提交的改动。每项标明依据，文档与代码冲突的地方单列。先不要改文件。
+> 只读接手 `<项目根>`。先只打开 `<导航文件>`，再按引用逐份读 `<获准文档清单>`。不要列目录、跟随链接、运行 Git 或项目脚本。准备改存储接口，请列出必须兼容的旧行为、已否决的方案、相关测试和依据。哪些还不能确认？只回答，不改文件。
 
-助手先查项目已有的说明、规格、架构决定和测试，再核对工作树。小修可以只写简要记录；跨模块变更应明确需求与测试的对应关系；安装或迁移等高影响操作还需隔离和恢复方案。参考[开发流程](pipelines/modules/development/00-development-workflow.md)和[变更单模板](pipelines/assets/development/change-brief.md.template)。
+把占位符换成实际允许的路径。列文件名也属于读取，有私区时应通过宿主隔离。只给上述权限时，助手应说明没有核对工作树，不能声称知道全部未提交改动。换了机器或目录时，再按[复工核对](conventions/references/project-relocation.md)区分能沿用的资料、要重新验证的依赖和受阻的动作。旧的写入或付费授权不会自动延续。
+
+获准实施后，先固定需保持的行为和反例，再做局部修改。例如重构文件导入器时，核对同一份输入的输出、错误提示和受保护原件；检查脚本变化后要重跑相关用例。小修可以只写简要记录，跨模块变更应明确需求与测试的对应关系。参考[开发流程](pipelines/modules/development/00-development-workflow.md)和[变更单模板](pipelines/assets/development/change-brief.md.template)。
 
 长期维护不靠助手记住旧聊天。项目可以沿用原有文档；需要重复检索时，再用[可选索引](conventions/assets/development/continuity.example.json)把主题、有效决定、代码路径和测试关联起来。工具不会自动初始化项目或把一项提案视作正式决定。
 
@@ -257,9 +267,20 @@ python -B -X utf8 conventions/scripts/runtime/load_capability.py "flow.dev:step=
 
 一次最多请求 16 项，完整资料包上限为 60,000 字节。同一提示词编译或诊断任务累计最多两份专业参考；规约和指定的 H3 平台契约单列。重复读取、手动补读或拆批不重置上限。详见[资料预算与复用](media-generation/SKILL.md#按需加载)。
 
+### 只读接手与换环境
+
+下列命令均在技能包根目录运行。第一条只取[接手规约](conventions/references/project-handoff.md)，第二条预览换环境时与软件项目连续性流程配套的资料。两条命令都不会访问你的业务项目。
+
+```shell
+python -B -X utf8 conventions/scripts/runtime/load_capability.py "rules.common:handoff=true"
+python -B -X utf8 conventions/scripts/runtime/load_capability.py --plan "rules.common:handoff=relocate" "flow.dev:step=continuity"
+```
+
+接手请求不能与生成、下载或修改工程等动作合批。若返回 `incompatible with read-only handoff`，请先完成只读核对，获准后再单独发起执行请求。不要把接手包当作执行授权或复用到执行请求。
+
 ### 只读盘点一个软件项目
 
-假设技能包和你有权读取的 `my-app` 仓库位于同一父目录。先把示例路径换成你的可信项目根，再运行：
+仅在确认工具要检查的整个范围均获准读取时运行。若只获准查看几份文件，请按上面的例子逐份阅读。假设技能包和可信的 `my-app` 仓库位于同一父目录，先把示例路径换成实际项目根。
 
 ```shell
 python -B -X utf8 conventions/scripts/development/project_context.py audit --root "../my-app"

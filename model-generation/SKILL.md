@@ -53,4 +53,4 @@ python -B ../conventions/scripts/runtime/load_capability.py model.validate model
 1. 付费提交须经明确授权。结果未知时，应查询原 `task_id`，不得重复提交。
 2. 应保留既有 `metadata`、`generator` 和 `owner` 标识，不得重写旧项目记录。
 3. 模型打开、材质绑定、打印与拓扑检查、原生加工转交 [blender](../blender/SKILL.md)。技术证据按[工程规约](../conventions/SKILL.md)记录，跨阶段任务返回[所属管线](../pipelines/SKILL.md)。
-4. 加载器只提供资料，不读取服务状态或授予权限。查询与恢复可合并；下载、转换、新建、视图准备和技术验收按不同范围分开。资料缺失、命令参数未核实或授权不足时暂停，不切换到其他付费通道。
+4. 加载器只提供资料，不读取服务状态或授予权限。查询与恢复可合并；下载、转换、新建、视图准备和技术验收按不同范围分开。跨专业仅规划及输入检查可附加 `media.image.validate`，不附带图像生成。资料缺失、命令参数未核实或授权不足时暂停，不切换到其他付费通道。

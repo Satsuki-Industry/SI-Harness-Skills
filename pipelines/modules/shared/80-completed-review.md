@@ -2,7 +2,10 @@
 
 ## 流程摘要
 
-确认[只读边界](../../../conventions/references/production/review-conditions.md#只读边界) → 核查历史记录与成果 → 按需复核工程 → 提交外部报告并结束。复盘不进入生产流程。
+确认[只读边界](../../../conventions/references/production/review-conditions.md#只读边界)后分流，复盘不进入生产流程。
+
+- 仅获准回答或读取范围不足以完整检查 → 按[报告规约](../../../conventions/references/production/review-conditions.md#报告与后续)核对已有记录，返回结论并结束。
+- 完整检查与项目外报告均获准 → 已指定位置时进入下列复盘流程，否则先核对输出位置。
 
 ## 复盘流程
 

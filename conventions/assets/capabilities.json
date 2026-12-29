@@ -9,7 +9,11 @@
     },
     "rules.common": {
       "name": "任务分流、授权与证据", "entry": "modules/00-common.md",
-      "required": ["modules/00-common.md"]
+      "required": ["modules/00-common.md"],
+      "options": {"handoff": {
+        "true": ["references/project-handoff.md"],
+        "relocate": ["references/project-handoff.md", "references/project-relocation.md"]
+      }}
     },
     "rules.project": {
       "name": "制作工程规约", "entry": "modules/20-production-projects.md",

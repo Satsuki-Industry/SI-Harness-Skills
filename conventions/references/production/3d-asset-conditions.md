@@ -2,17 +2,17 @@
 
 ## 接入条件
 
-按[任务分流](../../modules/00-common.md#1-先分任务不自动扩大范围)确定范围。单项加工直接调用[对应能力](../../../pipelines/references/shared/asset-routing-contract.md)；已结束项目进入[只读复盘](../../../pipelines/modules/shared/80-completed-review.md)。
+按[任务分流](../../modules/00-common.md#1-先分任务不自动扩大范围)确定范围。单项加工直达[对应能力](../../../pipelines/references/shared/asset-routing-contract.md)；已结项转[只读复盘](../../../pipelines/modules/shared/80-completed-review.md)。
 
 1. **独立新建**：确认无可沿用项目并取得授权后，按[制作工程规约](../../modules/20-production-projects.md)建立共同规格、决定记录、项目说明及证据目录。采用 `<!-- pipeline: 3d-asset -->`、[状态模板](../../../pipelines/assets/video/3d-asset/pipeline_state.md.template)、[需求模板](../../../pipelines/assets/video/3d-asset/asset_brief.md.template)及[门状态模板](../../../pipelines/assets/video/3d-asset/gates.json.template)。阶段与 [3D 资产 schema](../../scripts/production/schemas/3d-asset.json) 一致。旧状态按编号读取，保留原文。
-2. **视频内嵌**：沿用视频项目根、管线标记和唯一主状态。将需求、实际路径与技术结果登记至所属阶段的资产条目，不初始化独立 3D 项目。
-3. **恢复**：先执行[上下文检查](../../../pipelines/scripts/video/inspect_asset_context.py)：`python -B <pipelines Skill>/scripts/video/inspect_asset_context.py <项目根>`。脚本只读识别上下文，不证明阶段通过。按下表处理，核实实际成果与人工完成范围后才确定恢复节点。
+2. **视频内嵌**：沿用视频项目根、管线标记和唯一主状态，不另建 3D 项目。需求、实际路径与技术结果记入所属阶段的资产条目。
+3. **恢复**：先按制作工程规约 §2.3 核对权限。局部授权只定点手读，列明未核项，不运行检查、不定恢复节点。授权覆盖全部访问时先做[上下文检查](../../../pipelines/scripts/video/inspect_asset_context.py)：`python -B <pipelines Skill>/scripts/video/inspect_asset_context.py <项目根>`。只读识别不证明阶段通过。按表核实成果与人工完成范围后再定恢复节点。
 
 | 检查结果 | 处理 |
 |---|---|
-| `standalone` 或 `component` | 按实际主管线执行[状态校验](../../scripts/production/validate_state.py)：`python -B <conventions Skill>/scripts/production/validate_state.py <项目根> --schema <实际主schema>`。核对共同规格、状态、决定与引用证据；缺少必要输入或仍有阻塞时暂停。 |
-| `legacy_read_only` | 对旧 `concepts/split/views/review_logs/output` 布局，只读核对原日志、metadata、现存成果及用户说明。未经明确要求，不搬迁、不补登记、不改 owner，不重复人工已完成的工作。 |
-| `uninitialized` 或识别失败 | 不自动指定 schema。确认是否确需新建；已有状态无法识别时先查明原因。 |
+| `standalone` 或 `component` | 按主管线执行[状态校验](../../scripts/production/validate_state.py)：`python -B <conventions Skill>/scripts/production/validate_state.py <项目根> --schema <实际主schema>`。核对共同规格、状态、决定与引用证据；缺必要输入或有阻塞即暂停。 |
+| `legacy_read_only` | 旧 `concepts/split/views/review_logs/output` 布局只读核对原日志、metadata、成果及用户说明。未经明确要求，不搬迁、不补登记、不改 owner、不重做人工成果。 |
+| `uninitialized` 或识别失败 | 不自动指定 schema。先查明已有状态无法识别的原因，再核实是否须新建。 |
 
 ## 阶段依据
 
@@ -29,14 +29,14 @@
 
 ## 业务验收
 
-技术报告应列出输入、实际文件、检查项、失败项、成本及未验证范围。由所属管线对照已确认的 brief 复核；技术与业务可由同一人或 Agent 检查，依据分别记录。技术阈值沿用项目要求和对应专业方法。
+技术报告应列出输入、实际文件、检查项、失败项、成本及未验证范围。所属管线按确认的 brief 复核；技术与业务可由同一人或 Agent 检查，依据分记。技术阈值按项目要求和专业方法。原生与生成后加工候选按同一用途验收；换方法不授权替换采用版。
 
 | 项目 | 通过条件 |
 |---|---|
 | 需求覆盖 | 对象清单、修改要求、用途、格式及版本均符合约定。 |
 | 身份与外观 | 结构、比例、颜色、标志及风格符合已批准参考，不以美化替代保真。 |
 | 完整性 | `object_id` 对应正确文件；截断推断有据，`truncated_unknown` 已有用户处理决定。 |
-| 下游可用性 | 尺度、朝向、坐标、材质贴图、命名、依赖及约定的拓扑、UV、动画、导出要求均有技术证据。 |
+| 下游可用性 | 尺度、朝向、坐标、材质贴图、命名、依赖及约定的拓扑、UV、动画、导出均有技术证据。拆装须验证指定部件独立运动且保护区未变。 |
 | Blender 制作源 | 只交图也须保留工程与依赖；[复用验收](../../../blender/references/production/workshop/handoff.md)未过不得称制作完成。留源不授权发布。 |
 | 交付范围 | 技术自审、实际视觉检查和用户验收分别记录。API 成功、文件存在、模板初始化或 schema 通过均不能代替业务验收。 |
 

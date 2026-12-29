@@ -10,7 +10,7 @@
 
 - **① 需求梳理**：[需求模板](../../../conventions/assets/production/templates/brief.md.template)；需广告策略时调用 [TVC](../../../film-design/modules/60-commercial.md) `film.commercial:brief=true` → 共同规格明确目标与保真要求 → ②。
 - **② 视频设计**：调用[电影风格](../../../film-design/modules/50-cinematic-style.md)，核对路线、资产与成本 → [方向门](../../../conventions/references/production/product-video-conditions.md#方向门)通过 → 以[设计契约](../../assets/video/product-video/templates/design_spec.md.template)确定画幅、风格、保真要求和路线 → ③。
-- **③ 产品资产锁定**：调用[影视美术](../../../film-design/modules/20-art-direction.md)；需要模型时调用[资产路由](../../references/shared/asset-routing-contract.md) → 母版可用且路线复核通过 → ④；未通过 → 返回②。
+- **③ 产品资产锁定**：调用[影视美术](../../../film-design/modules/20-art-direction.md)；需要模型时调用[资产路由](../../references/shared/asset-routing-contract.md)，按[资产验收](../30-3d-assets.md#主流程) `flow.asset:stage=4` 接收结果 → 母版可用且路线复核通过 → ④；资产缺陷返回对应制作步骤，路线不成立返回②。
 - **④ 镜头设计**：调用[导演与分镜](../../../film-design/modules/10-directing.md) `film.directing:mode=shots`，按需调用[镜头统筹](70-shot-coordination.md) → 提交注明镜号、轴线、时长与首尾态的分镜脚本；B 镜另注明产品插入位置和可跟踪的运镜 → ⑤。
 - **⑤ 分镜提示词**：调用[提示词编译](../../../media-generation/modules/prompting/00-entry.md) `media.image.prompt:target=keyframe`。需提前编写视频稿时调用 `media.video.prompt`；单项交稿返回原节点 → [提示词门](../../../conventions/references/production/product-video-conditions.md#提示词门)与 [PRE 门](../../../conventions/references/production/product-video-conditions.md#pre-门)通过 → ⑥。
 - **⑥ 分镜图生成**：调用[图像制作](../../../media-generation/modules/images/10-image-production.md) `media.image.generate`，A 镜包含产品，B 镜场景板不含产品且光照连续 → 逐张通过[关键帧门](../../../conventions/references/production/product-video-conditions.md#关键帧门) → ⑦；未通过 → 修正相关镜头或返回⑤。

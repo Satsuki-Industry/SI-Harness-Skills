@@ -25,7 +25,7 @@
     "blender.local": {
       "name": "已有工程局部修改或诊断", "entry": "references/production/router/existing-task-contract.md",
       "requires": ["rules.common"], "required": ["references/production/router/existing-task-contract.md", "@base"],
-      "required_options": ["mode", "kind"], "batch_scope": "$mode",
+      "required_options": ["mode", "kind"], "batch_scope": "$mode", "batch_peers": [],
       "options": {
         "mode": {"local-edit": [], "diagnose": []},
         "kind": {
@@ -51,61 +51,61 @@
       "required": ["references/production/reference-reconstruction/asset-analysis.md"]
     },
     "blender.production-router": {
-      "name": "制作分流与状态职责", "entry": "modules/10-production.md", "required": ["@build"], "batch_scope": "build",
+      "name": "制作分流与状态职责", "entry": "modules/10-production.md", "required": ["@build"], "batch_scope": "build", "batch_peers": null,
       "tools": ["scripts/production/router/route_blender_task.py"]
     },
     "blender.scene-design": {
-      "name": "场景设计", "entry": "modules/production/01-scene-design.md", "batch_scope": "build",
+      "name": "场景设计", "entry": "modules/production/01-scene-design.md", "batch_scope": "build", "batch_peers": null,
       "required": ["@build", "modules/production/01-scene-design.md"]
     },
     "blender.reference-reconstruction": {
-      "name": "参考重建与场景归位", "entry": "modules/production/02-reference-reconstruction.md", "batch_scope": "build",
+      "name": "参考重建与场景归位", "entry": "modules/production/02-reference-reconstruction.md", "batch_scope": "build", "batch_peers": null,
       "required": ["@build", "modules/production/02-reference-reconstruction.md"],
       "options": {"mixed": {"true": ["references/production/reference-reconstruction/scene-reconstruction-workflow.md"]}}
     },
     "blender.direct-surface-modeling": {
-      "name": "直接建模与拓扑", "entry": "modules/production/03-direct-surface-modeling.md", "batch_scope": "build",
+      "name": "直接建模与拓扑", "entry": "modules/production/03-direct-surface-modeling.md", "batch_scope": "build", "batch_peers": null,
       "required": ["@build", "modules/production/03-direct-surface-modeling.md", "@topology"]
     },
     "blender.assembly-structure": {
-      "name": "装配与结构", "entry": "modules/production/04-assembly-structure.md", "batch_scope": "build",
+      "name": "装配与结构", "entry": "modules/production/04-assembly-structure.md", "batch_scope": "build", "batch_peers": null,
       "required": ["@build", "modules/production/04-assembly-structure.md", "@native"]
     },
     "blender.deformation-rigging": {
-      "name": "形变与绑定", "entry": "modules/production/05-deformation-rigging.md", "batch_scope": "build",
+      "name": "形变与绑定", "entry": "modules/production/05-deformation-rigging.md", "batch_scope": "build", "batch_peers": null,
       "required": ["@build", "modules/production/05-deformation-rigging.md", "@native", "@choice"]
     },
     "blender.simulation-effects": {
-      "name": "模拟与效果", "entry": "modules/production/06-simulation-effects.md", "batch_scope": "build",
+      "name": "模拟与效果", "entry": "modules/production/06-simulation-effects.md", "batch_scope": "build", "batch_peers": null,
       "required": ["@build", "modules/production/06-simulation-effects.md", "@native", "@choice"]
     },
     "blender.procedural-systems": {
-      "name": "程序化系统", "entry": "modules/production/07-procedural-systems.md", "batch_scope": "build",
+      "name": "程序化系统", "entry": "modules/production/07-procedural-systems.md", "batch_scope": "build", "batch_peers": null,
       "required": ["@build", "modules/production/07-procedural-systems.md", "@native", "@choice"]
     },
     "blender.geometry-nodes-studio": {
-      "name": "几何节点", "entry": "modules/production/08-geometry-nodes-studio.md", "batch_scope": "build",
+      "name": "几何节点", "entry": "modules/production/08-geometry-nodes-studio.md", "batch_scope": "build", "batch_peers": null,
       "required": ["@build", "modules/production/08-geometry-nodes-studio.md", "@native", "@choice", "references/production/geometry-nodes-studio/graph-layout-contract.md"]
     },
     "blender.material-surfacing": {
-      "name": "材质与表面", "entry": "modules/production/09-material-surfacing.md", "batch_scope": "build",
+      "name": "材质与表面", "entry": "modules/production/09-material-surfacing.md", "batch_scope": "build", "batch_peers": null,
       "required": ["@build", "@material", "@choice", "@native"]
     },
     "blender.lighting-analysis": {
-      "name": "参考光照与布光", "entry": "modules/production/10-lighting-analysis.md", "batch_scope": "build",
+      "name": "参考光照与布光", "entry": "modules/production/10-lighting-analysis.md", "batch_scope": "build", "batch_peers": null,
       "required": ["@build", "modules/production/10-lighting-analysis.md", "@native", "references/production/lighting-analysis/lighting-analysis.md"],
       "tools": ["scripts/production/lighting-analysis/validate_lighting_plan.py"]
     },
     "blender.npr-eevee": {
-      "name": "Eevee 风格化渲染", "entry": "modules/production/11-npr-eevee.md", "batch_scope": "build",
+      "name": "Eevee 风格化渲染", "entry": "modules/production/11-npr-eevee.md", "batch_scope": "build", "batch_peers": null,
       "required": ["@build", "modules/production/11-npr-eevee.md", "@native", "@choice"]
     },
     "blender.npr-cycles": {
-      "name": "Cycles 风格化渲染", "entry": "modules/production/12-npr-cycles.md", "batch_scope": "build",
+      "name": "Cycles 风格化渲染", "entry": "modules/production/12-npr-cycles.md", "batch_scope": "build", "batch_peers": null,
       "required": ["@build", "modules/production/12-npr-cycles.md", "@native", "@choice"]
     },
     "blender.geometry-validation": {
-      "name": "几何验证", "entry": "modules/production/13-geometry-validation.md", "batch_scope": "build",
+      "name": "几何验证", "entry": "modules/production/13-geometry-validation.md", "batch_scope": "build", "batch_peers": null,
       "required": ["@build", "modules/production/13-geometry-validation.md", "@native"]
     },
     "blender.local-asset-library": {
@@ -155,7 +155,7 @@
       "options": {"topic": {"artifacts": ["references/production/router/artifact-contract.md"], "topology": ["@topology"], "native": ["@native"], "choice": ["@choice"]}}
     },
     "blender.tracking": {
-      "name": "相机跟踪与诊断", "entry": "modules/20-composite.md", "batch_scope": "tracking",
+      "name": "相机跟踪与诊断", "entry": "modules/20-composite.md", "batch_scope": "tracking", "batch_peers": null,
       "required": ["@composite"], "required_options": ["step"],
       "options": {"step": {
         "routing": ["references/composite/tracking-model-routing.md"],
@@ -170,7 +170,7 @@
       }}
     },
     "blender.composite": {
-      "name": "定面、产品合成与交付", "entry": "modules/20-composite.md", "batch_scope": "tracking",
+      "name": "定面、产品合成与交付", "entry": "modules/20-composite.md", "batch_scope": "tracking", "batch_peers": null,
       "required": ["@composite"], "required_options": ["step"],
       "options": {"step": {
         "surface": ["references/composite/surface-workflow.md"],
