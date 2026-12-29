@@ -51,7 +51,7 @@ def unique(pairs):
 
 
 def check_path(relative, *, optional=False):
-    """Only ordinary files below the six published roots; reject junctions too."""
+    """Only ordinary files below the registered roots; reject junctions too."""
     path = ROOT
     for part in relative.split('/'):
         require(re.fullmatch(r'[A-Za-z0-9_-][A-Za-z0-9_.-]*', part) and not part.endswith('.')
@@ -538,7 +538,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--check', action='store_true')
-    mode.add_argument('--check-suite', action='store_true', help='Require all six owners and their catalogs; not a release fingerprint')
+    mode.add_argument('--check-suite', action='store_true', help='Check all owners and catalogs registered for this version. Does not verify a release fingerprint.')
     mode.add_argument('--table', choices=OWNERS)
     mode.add_argument('--catalog', action='store_true')
     mode.add_argument('--plan', action='store_true')

@@ -46,7 +46,7 @@
 
 ## 可移植只读工具
 
-从六个入口的共同父目录运行[项目上下文工具](../../scripts/development/project_context.py)。Python 3.10+ 标准库。显式提供已确认的本地项目根；非默认索引时每次加 `--index docs/continuity.json`。下列命令独立使用，路径和任务词须按项目替换，避免传入秘密。加载本页本身不会运行脚本。
+从包含 `conventions/` 的目录运行[项目上下文工具](../../scripts/development/project_context.py)。Python 3.10+ 标准库。显式提供已确认的本地项目根；非默认索引时每次加 `--index docs/continuity.json`。下列命令独立使用，路径和任务词须按项目替换，避免传入秘密。加载本页本身不会运行脚本。
 
 ```powershell
 $ctx = 'conventions/scripts/development/project_context.py'

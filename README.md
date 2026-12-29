@@ -48,7 +48,7 @@ flowchart TD
 
 ### 怎样按需取用能力
 
-Skill 是这些能力当前的封装和分发方式。运行助手的应用称为宿主。宿主通过 `SKILL.md` 发现技能，助手根据你的要求选择具体动作。不同动作可以共用一套规约或专业方法。
+Skill 是这些能力当前的封装和分发方式。运行助手的应用称为宿主。宿主通过 `SKILL.md` 发现技能，助手根据你的要求选择具体动作。**入口按职责划分，数量可以随版本调整。** 例如，新增一种分镜方法，可以直接放进影视设计。需要独立发现的专业能力可以新增入口，职责重叠的入口也可以合并。
 
 各技能在 `assets/capabilities.json` 中声明选项、依赖和组合限制。[共用加载器](conventions/scripts/runtime/load_capability.py)补入必要的保护要求，检查冲突、合并重复资料，并返回正文和工具路径。**加载器只读取技能包。** 访问业务项目、运行工具和调用外部服务都需要相应的环境和权限。
 
@@ -155,7 +155,7 @@ python -B -X utf8 conventions/scripts/runtime/load_capability.py "blender.local:
 
 | 这一步做了什么 | 看哪个结果 |
 |---|---|
-| 检查完整技能包 | `complete_suite` 应为 `true`，`missing_owners` 应为空。仍需在宿主里单独确认发现情况。 |
+| 检查完整技能包 | `--check-suite` 按本版加载器登记的名单核对全部入口和声明。 `complete_suite` 应为 `true`，`missing_owners` 应为空。仍需在宿主里单独确认发现情况。 |
 | 预览材质诊断会取哪些资料 | 查看 `resources` 和 `over_budget`。后者为空数组时，可继续取正文。 |
 | 读取诊断方法 | `resources[].text` 是正文，`tools` 是脚本路径。加载器不会打开工程或给出诊断结论。 |
 
@@ -163,7 +163,7 @@ python -B -X utf8 conventions/scripts/runtime/load_capability.py "blender.local:
 
 ### 功能地图
 
-下表列出当前版本的技能目录及其用途。按交付目标找方法，实际可用的内容以所装版本的声明为准。
+下表列出当前版本的技能目录及其用途。一般按交付目标查找方法，安装时按所用版本核对依赖。
 
 | 要交付什么 | 技能目录 | 直接查看 |
 |---|---|---|
@@ -190,7 +190,7 @@ python -B -X utf8 conventions/scripts/runtime/load_capability.py "blender.local:
 | 准备分镜表 | `film-design` | `film.directing:mode=shots` |
 | 查模型原任务的操作方法 | `model-generation` | `model.status` |
 
-在所选目录的共同父目录运行下面的检查。部分安装时 `complete_suite` 会为 `false`。看 `missing_owners` 了解缺少哪些入口，再用实际请求做 `--plan` 核对依赖。
+在包含 `conventions/` 的目录运行下面的检查。部分安装时 `complete_suite` 会为 `false`。看 `missing_owners` 了解缺少哪些入口，再用实际请求做 `--plan` 核对依赖。
 
 ```shell
 python -B -X utf8 conventions/scripts/runtime/load_capability.py --check
