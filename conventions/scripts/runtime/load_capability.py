@@ -174,6 +174,12 @@ def registry():
                     and target.partition(':')[0] in data['capabilities'],
                     f'invalid or duplicate alias: {alias}')
             aliases[alias] = target
+        # A partial installation must not let another owner answer a missing
+        # provider's qualified requests. Preserve unqualified and extension IDs.
+        for name in (*data['capabilities'], *data['aliases']):
+            prefix, dot, _ = name.partition('.')
+            require(not dot or NAMESPACES.get(prefix, owner) == owner,
+                    f'reserved namespace: {name} cannot be declared by {owner}')
     missing = set(OWNERS) - {row[0] for row in caps.values()}
     for key, (owner, cap, _) in caps.items():
         peers = cap.get('batch_peers')

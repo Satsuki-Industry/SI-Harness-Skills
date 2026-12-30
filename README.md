@@ -53,6 +53,8 @@ Skill 是这些能力当前的封装和分发方式。运行助手的应用称�
 
 各技能在 `assets/capabilities.json` 中声明选项、依赖和组合限制。[共用加载器](conventions/scripts/runtime/load_capability.py)补入必要的保护要求，检查冲突、合并重复资料，并返回正文和工具路径。**加载器只读取技能包。** 访问业务项目、运行工具和调用外部服务都需要相应的环境和权限。
 
+**一份任务可以用多种方法。** 例如广告交付按镜头组织，实拍、生成背景和三维产品都能为同一镜头提供素材。项目只维护一份采用记录。查某个方法时可以单独读它，只有需要安排前后工序时才进入管线。
+
 ### 项目如何保存进度
 
 **临时步骤可以留在会话里，交给别人继续用的结果要能从项目里查到。** 任务需要且已获授权时，助手可使用宿主提供的看板、子代理或独立工作副本。临时待办无须再抄一遍。宿主没有这些功能时，也可以沿用项目原有的任务单。
@@ -102,6 +104,8 @@ Skill 是这些能力当前的封装和分发方式。运行助手的应用称�
 
 在 [Codex 与 DSH 的接力实测](docs/cross-host-collaboration.md#做到一半用户改变了要求)中，两份清单都是 7 条。逐条核对顺序后，整合者只退回了纸质版。DSH 补交新版，查看版原件保持不变。
 
+如果你平时偏爱某个图像模型，只有在本项目确认采用后，助手才应把这项选择写进项目决定。换机器时不需要携带私人偏好文件。具体输入、服务授权或指定模型有变化，就重新核对[提取条件](media-generation/modules/images/11-element-extraction.md)。
+
 ### 改一句文案，需要走完整开发流程吗
 
 > 把帮助页的“导人文件”改成“导入文件”，示例里的文件名保持不变。
@@ -131,6 +135,8 @@ Skill 是这些能力当前的封装和分发方式。运行助手的应用称�
 
 **客户还要拍灯罩拆装。** 验收时让灯罩相对灯座移动并复位。只看闭合静帧，很难发现整盏灯其实在一起移动。单独审模型时，列出可用范围、证据和待验证项。把模型交回视频流程时，首段还要写清接收环节、沿用的版本和授权范围。参见[拆装模型验收](model-generation/modules/30-asset-review.md#拆装动画模型)和[镜头统筹](pipelines/modules/video/70-shot-coordination.md)。
 
+**竖版换了背景，横版也要重做吗？** 假设两版都用了实拍桌面和同一个三维灯具，只有竖版换了生成背景。先从[镜头交接卡](film-design/references/directing/video-shot-coordination.md#镜头交接卡)找出采用新背景的镜头，复查遮挡、反光和合成。横版输入不变时保留已有验证。即使质检目录里有同编号文件，也要看它对应哪一版。[文件匹配检查](conventions/references/production/product-video-conditions.md)无法代替这一步。
+
 ### 从一张参考图还原场景
 
 > 把这张街角咖啡店照片还原成可换机位的场景。请先提出白模验收方案，重点看门窗朝向、招牌和台阶高差。暂时不要建模。
@@ -143,6 +149,12 @@ Skill 是这些能力当前的封装和分发方式。运行助手的应用称�
 
 超时后原任务可能仍在运行。有 ID 时，经授权查询原任务。缺 ID 时先核对提交回执，无法唯一匹配就停下。恢复等待、下载已有成果、发起转换和新建任务各有前提，之前的付费许可不会自动延续。
 
+### 两份 Skill 都会做同一件事，该留哪一份？
+
+> 只比较这两份已授权的说明。找出旧方法在哪个例子里会出错，新方法能补哪一步，原来的保护条件有哪些要保留。不要安装或运行附件。
+
+先查两份说明是否来自同一上游，再用同一个任务对比。比如“给玻璃贴上水流纹理”和“让水冲入杯中并溅起”都涉及水，前者只需要材质，后者要表现运动。能找到三维工具，还得选对方法。参见[同方向方法的比较与取舍](docs/method-review.md)。
+
 ## 安装与使用
 
 [快速上手](#快速上手) · [功能地图](#功能地图) · [部分安装与升级](#部分安装) · [命令行指南](#命令行指南) · [常见问题](#常见问题)
@@ -151,7 +163,7 @@ Skill 是这些能力当前的封装和分发方式。运行助手的应用称�
 
 #### 在 AI 助手中使用
 
-1. 确认宿主支持从本地目录发现 `SKILL.md`。[下载并解压公开包](https://github.com/Satsuki-Industry/SI-Harness-Skills/archive/refs/heads/main.zip)，找到与本页同级、各自包含 `SKILL.md` 的目录。
+1. 确认宿主支持从本地目录发现 `SKILL.md`。先核对[版本与来源](#版本与来源)，从同一版本选择获准使用的技能目录。每个目录都与本页同级，内含 `SKILL.md`。
 2. 首次试用建议使用独立测试配置，把这些技能目录**并列**放入宿主的技能目录，保留各自的子目录。若只需要特定能力，先看[部分安装](#部分安装)。保留原来的工作库。
 3. 按宿主说明刷新技能列表或重启测试实例，对照[功能地图](#功能地图)确认所选技能已被识别。接下来可以直接用自然语言交办任务。
 
@@ -163,7 +175,7 @@ Skill 是这些能力当前的封装和分发方式。运行助手的应用称�
 
 #### 只在本地查看方法
 
-无需连接 AI 服务。在解压后的技能包根目录使用 **Python 3.10+**，以下三条命令只用标准库。若系统使用 `python3` 或 `py -3`，请相应替换开头的 `python`。
+无需连接 AI 服务。在技能包根目录使用 **Python 3.10+**，以下三条命令只用标准库。若系统使用 `python3` 或 `py -3`，请相应替换开头的 `python`。
 
 ```shell
 python -B -X utf8 conventions/scripts/runtime/load_capability.py --check-suite
@@ -195,6 +207,8 @@ python -B -X utf8 conventions/scripts/runtime/load_capability.py "blender.local:
 短剧、MV 和独立 3D 流程仍在试行。请先用自己有权使用的样本做分阶段验证。离线检查尚不能证明真实项目的端到端制作质量。
 
 ### 部分安装
+
+只想做软件开发时，查长期约定可以只用 `conventions`，需要开发流程再加 `pipelines`。按下面的请求核实依赖。加载器会拒绝其他入口冒用缺席专业的保留前缀，包括别名。手读跨专业链接时仍须检查目标是否存在。
 
 只查一类任务时，保留 `conventions` 和该请求需要的入口。下面是几组可单独试用的组合。
 
@@ -311,6 +325,8 @@ python -B -X utf8 model-generation/scripts/generation/prepare_tripo_views.py --m
 
 按示例的右侧视图会得到 `front.png`、`right.png` 和 `cli_inputs.json`。回执中的 `production_ready: false` 提醒你还需[检查视图质量](model-generation/references/generation/tripo-views.md)。到此只准备了本地文件，尚未提交建模任务。
 
+**同一请求换到 Windows 后超限怎么办？** Git 检出时若把换行从 LF 转成 CRLF，接近上限的组合可能多出几百字节。先用 `--plan` 查看本机结果。例如 `flow.drama:stage=4` 和 `crying` 可以分开查阅，仍要保留必要资料和专业参考限制。需要复现仓库原始字节时，可在新目录克隆时仅对这份副本设置 `git clone -c core.autocrlf=false`，无需修改全局设置。
+
 ### 常见问题
 
 #### 换了会话或上下文被压缩，还能找回我说过的话吗？
@@ -341,4 +357,6 @@ python -B -X utf8 model-generation/scripts/generation/prepare_tripo_views.py --m
 
 本页随公开分支 `main` 更新。[早期 P3 预发布](https://github.com/Satsuki-Industry/SI-Harness-Skills/releases/tag/v0.3.0-preview.20261216)保留当时版本。复现时使用同一提交的文档和目录。
 
-公开包使用通用占位符和公开参考资料，不含实际项目素材。跟踪回归清单默认为空，请准备有权使用的样本。[第三方声明](media-generation/references/third-party-notices.md)适用于其中列出的上游材料，未覆盖整个套件的许可。
+本版收紧能力名和别名的归属检查，补充混合镜头验收与个人偏好边界。[方法比较与本版范围](docs/method-review.md)记录哪些变化来自验证，哪些仍需复核。跟踪回归清单默认为空，请准备有权使用的样本。
+
+[第三方声明](media-generation/references/third-party-notices.md)仅覆盖其中列出的材料。既有 Blender 制作资料和路由含 [Blender Production Skills](https://github.com/XliuXjianX/blender-production-skills) 的同源内容，尚未核实相关改写与再分发授权。本次保留原路由，未发布路由更新。复用或再分发相关材料前请另行核权。

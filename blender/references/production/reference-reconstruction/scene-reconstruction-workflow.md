@@ -29,7 +29,7 @@ R1 通过后各支线按依赖交错进行。**原生路线**以确认的空间�
 
 **生成路线**仅处理 `tripo` 子集所需图像：
 
-1. 按 `media-generation/modules/images/11-element-extraction.md` 用实际图像条件编辑提取。Nano Banana Pro 是用户试用偏好，不是性能结论；先核具体模型、参考输入能力及授权，不静默换服务。SAM3 不是默认依赖。
+1. 按 `media-generation/modules/images/11-element-extraction.md` 用实际图像条件编辑提取。以本次指定及项目有效决定为准。先核具体模型、参考输入能力及授权，不静默换服务。SAM3 不是默认依赖。
 2. 可用白底四宫格和 `media-generation/scripts/split_asset_sheet.py` 按对象裁图。尾页留空，不复制填格；附着件按装配单元决定是否拆分。重要隐藏结构未知时报告缺口，合理补全记录授权和依据，不作为观察事实。
 3. 按 `media-generation/modules/images/12-dual-view.md` 制作同图双视图：左格 front，右格为物体真实 left 或 right。身份一致、正交、同尺度、完整边界和干净背景。先审图再按固定格裁切，裁后复核边界，禁止分别拉伸或居中缩放。
 4. 仅向[模型入口](../../../../model-generation/SKILL.md)传递已通过检查的独立视图与真实侧别回执。用 `model.views` 准备 front/left/right 文件，不提交 `side.png` 或整板。新建、上传和费用均获授权后才用 `model.generate:input=multiview`。保留 object_id、task_id、输入哈希、侧别、参数、实际成本与模型、材质来源。等待中断用 `model.recover` 核对原任务，不重提。

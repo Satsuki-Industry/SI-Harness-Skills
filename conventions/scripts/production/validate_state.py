@@ -34,7 +34,7 @@
     C4  状态里提到的产物路径真实存在;且不得指向工作区 `_work/`(引用即冻结)
     C5  关卡顺序合法:「未开始」的关卡不得已有产物
     C6  decisions.md 有决策记录,且不早于当前阶段(记忆链未断)
-    C7  质检门覆盖率:已有关键帧/视频段的镜号,在 QC 目录里都有对应门记录
+    C7  仅按声明目录和编号线索匹配质检门记录文件，不判断完整镜号、采用版和验收结论
     C8  可达性:没有「存在但 SKILL.md 走不到」的孤儿文件(建好了却没人带路)
     C9  gates.json(如 schema 声明了)结构合法
     C10 目录拓扑:没有未声明的顶层目录;顶层目录名必须匹配命名规范;声明的类别目录不缺失
@@ -846,6 +846,7 @@ def check_gate_records(root: Path, schema: Schema, rep: Report) -> None:
         if missing:
             total_missing += len(missing)
             rep.warn(
+                "仅按声明目录与编号匹配，未核采用版，须对照实际交付复核。"
                 f"{track.get('missing_prefix') or '门记录缺失'}:{', '.join(missing)} 已有{track.get('kind_label') or '产物'},"
                 f"但 {qc_rel}/ 里没有 {track.get('gate_glob_hint') or track.get('gate_glob') or ''}(见 SKILL.md「质检门」)"
             )
@@ -861,8 +862,8 @@ def check_gate_records(root: Path, schema: Schema, rep: Report) -> None:
         rep.warn(f"有门记录但没有 {qc_rel}/{scorecard}(分数标尺未汇总,无法跨镜/跨版本比较)")
 
     if total_missing == 0 and any(shots for _t, shots, _m in state):
-        detail = " / ".join(f"{t.get('ok_label') or t.get('label') or ''} {len(s)} 镜" for t, s, _m in state)
-        rep.ok(f"质检门覆盖率:{detail}均有门记录")
+        detail = " / ".join(f"{t.get('ok_label') or t.get('label') or ''} {len(s)} 个编号" for t, s, _m in state)
+        rep.ok(f"质检门记录文件匹配（仅声明目录内的编号，未核采用版、完整镜号和验收结论）: {detail}")
 
 
 # --------------------------------------------------------------- C9 gates.json
