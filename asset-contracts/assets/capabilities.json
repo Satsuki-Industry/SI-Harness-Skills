@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "owner": "asset-contracts",
+  "groups": {},
+  "capabilities": {
+    "rules.input": {
+      "name": "资产输入与兼容字段",
+      "entry": "references/production/asset-input-contract.md",
+      "required": [
+        "references/production/asset-input-contract.md"
+      ]
+    },
+    "rules.asset-analysis": {
+      "name": "资产用途与路线判断",
+      "entry": "references/shared/asset-analysis.md",
+      "required": [
+        "references/shared/asset-analysis.md"
+      ]
+    },
+    "rules.asset-review": {
+      "name": "资产通用验收与技术交接",
+      "entry": "references/shared/asset-review.md",
+      "required": [
+        "references/shared/asset-review.md"
+      ]
+    }
+  },
+  "aliases": {
+    "input-validation": "rules.input"
+  }
+}

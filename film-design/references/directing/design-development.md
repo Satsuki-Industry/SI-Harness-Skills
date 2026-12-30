@@ -41,7 +41,7 @@ Use this checklist internally. Preserve the requested ratio, including custom va
 
 Defaults when unspecified:
 
-- **Output language** — match the user's language. The [prompt compiler](../../../media-generation/modules/prompting/00-entry.md) owns platform syntax. Do not infer a platform from the user's language.
+- **Output language** — match the user's language. The prompt compiler（选装 `media-generation/modules/prompting/00-entry.md`） owns platform syntax. Do not infer a platform from the user's language.
 - **Aspect** — retain an approved ratio. When unspecified, apply the [framing rules](../../modules/50-cinematic-style.md) for the actual delivery format.
 - **Clip length** — 3–5s for character performance, 3–4s for fine hand work, 8–12s for environmental or product motion with no legible face. Longer only when the model holds narrative stably and the shot earns it. Duration strategy and its mechanism are owned by `references/directing/ai-video-tool-adapters.md`.
 - **Camera** — locked or one slow push-in when continuity is fragile. Complex moves only when the story needs them and the tool controls them.

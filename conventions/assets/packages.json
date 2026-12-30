@@ -1,0 +1,181 @@
+{
+  "packages": {
+    "conventions": [],
+    "software-engineering": [
+      "conventions"
+    ],
+    "production-projects": [
+      "conventions"
+    ],
+    "asset-contracts": [
+      "conventions"
+    ],
+    "pipelines": [
+      "conventions",
+      "production-projects",
+      "film-design"
+    ],
+    "asset-workflows": [
+      "conventions",
+      "production-projects",
+      "asset-contracts"
+    ],
+    "film-design": [
+      "conventions"
+    ],
+    "blender": [
+      "conventions",
+      "asset-contracts"
+    ],
+    "media-generation": [
+      "conventions",
+      "asset-contracts"
+    ],
+    "model-generation": [
+      "conventions",
+      "asset-contracts"
+    ]
+  },
+  "reserved": {
+    "conventions": [
+      "rules.guard",
+      "rules.common"
+    ],
+    "software-engineering": [
+      "rules.software",
+      "rules.continuity",
+      "rules.change",
+      "rules.testing",
+      "rules.host",
+      "rules.release",
+      "rules.protocol",
+      "rules.contract",
+      "rules.github",
+      "rules.profile",
+      "flow.dev"
+    ],
+    "production-projects": [
+      "rules.project",
+      "rules.review",
+      "rules.retention",
+      "flow.review"
+    ],
+    "asset-contracts": [
+      "rules.input",
+      "rules.asset-analysis",
+      "rules.asset-review",
+      "input-validation"
+    ],
+    "pipelines": [
+      "rules.product",
+      "rules.video",
+      "rules.video-qc",
+      "flow.video",
+      "flow.product",
+      "flow.drama",
+      "flow.mv",
+      "flow.shots",
+      "production-status"
+    ],
+    "asset-workflows": [
+      "rules.asset",
+      "flow.plan",
+      "flow.asset",
+      "asset-project",
+      "asset-planning"
+    ],
+    "film-design": [
+      "directing",
+      "art-direction",
+      "spatial-layout",
+      "performance",
+      "crying",
+      "animal-performance",
+      "cinematic-style",
+      "style-lookup",
+      "commercial",
+      "commercial-storyboard",
+      "cinematic-director",
+      "film-art-director",
+      "scene-spatial-layout-director",
+      "emotion-performance-director",
+      "cinema-dna",
+      "direct-ai-tvc",
+      "film-art-design"
+    ],
+    "blender": [
+      "blender-modeling",
+      "blender-uv",
+      "blender-procedural",
+      "scene-reconstruction"
+    ],
+    "media-generation": [
+      "image-prompt",
+      "image-generation",
+      "element-extraction",
+      "dual-view",
+      "split-sheet",
+      "image-repair"
+    ],
+    "model-generation": [
+      "3d-generation",
+      "tripo-generation",
+      "tripo-inputs",
+      "tripo-status",
+      "tripo-convert",
+      "asset-review"
+    ]
+  },
+  "namespaces": {
+    "media": "media-generation",
+    "film": "film-design",
+    "blender": "blender",
+    "model": "model-generation"
+  },
+  "handoff": {
+    "software-engineering": {
+      "coordination=true": "references/development/task-coordination.md",
+      "handoff=relocate": "references/development/project-relocation.md"
+    },
+    "production-projects": {
+      "handoff=relocate": "references/production/project-relocation.md"
+    }
+  },
+  "batch_errors": {
+    "model-generation": "incompatible model task; separate other owners",
+    "blender": "incompatible local Blender task"
+  },
+  "templates": [
+    "film-design/assets/directing/beat-sheet-template.md",
+    "film-design/assets/directing/director-book-template.md",
+    "film-design/assets/directing/shot-plan-template.md",
+    "film-design/assets/directing/keyframe-prompt-template.md",
+    "film-design/assets/directing/video-prompt-template.md",
+    "film-design/assets/directing/sound-plan-template.md",
+    "film-design/assets/directing/edit-timeline-template.md",
+    "film-design/assets/directing/qc-checklist.md"
+  ],
+  "platform_contract": {
+    "capability": "media.video.prompt",
+    "platform": "h3",
+    "selector": "mode",
+    "default": "media-generation/references/prompting/h3/base-en.txt",
+    "variants": {
+      "ref2va": "media-generation/references/prompting/h3/ref-en.txt"
+    }
+  },
+  "diagnostics": {
+    "blender.local": {
+      "mode": "diagnose"
+    },
+    "model.plan": {},
+    "model.validate": {},
+    "media.image.validate": {}
+  },
+  "intake": [
+    "flow.asset",
+    "flow.product",
+    "flow.drama",
+    "flow.mv"
+  ]
+}

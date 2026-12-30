@@ -45,8 +45,8 @@
 
 1. 按[修复检查表](../../references/repair/qa-checklist.md)与原图并排核对。先按成片尺寸或缩小后检查构图、焦点、空间和体量感，再以 100% 放大核对身份、数量、服装、动作、透视、伪结构、文字、标志、材质和噪点。两个尺度均须通过，任一零容忍项不符即失败。
 2. 视频抽帧须另查相邻帧纹理、身份、亮度和结构连续性。发现闪烁时停止逐帧独立修复，转时序一致性处理；本模块不单独保证跨帧质量。
-3. 产品视频⑥修复后须重新核对[产品视频规约](../../../conventions/references/production/product-video-conditions.md)，保持[已批准广告方案](../../../film-design/modules/60-commercial.md)及保真锚点，不改写镜头目的或已有检查结论。独立修复不启动整片管线。
-4. 按[制作工程规约](../../../conventions/modules/20-production-projects.md)交付结果或停止结论，列明保留项、实际变化、待解决风险及下一步。未执行时不声称通过验收。
+3. 产品视频⑥修复后须重新核对产品视频规约（选装 `pipelines/references/production/product-video-conditions.md`），保持已批准广告方案（选装 `film-design/modules/60-commercial.md`）及保真锚点，不改写镜头目的或已有检查结论。独立修复不启动整片管线。
+4. 按制作工程规约（选装 `production-projects/modules/20-production-projects.md`）交付结果或停止结论，列明保留项、实际变化、待解决风险及下一步。未执行时不声称通过验收。
 
 ## 来源与适用边界
 

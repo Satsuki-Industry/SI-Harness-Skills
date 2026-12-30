@@ -2,7 +2,7 @@
 
 ## 适用范围与输入
 
-当美术参考将用于三维还原，按[参考缺口](../../blender/references/production/workshop/reference.md)分清结构证据与氛围借鉴。风格落地时交接固定的剪影、明暗分组、色域、线条与允许的镜间变化；[风格漂移复核](../../blender/references/production/workshop/style.md)只核对已批准意图，不重定设计。
+当美术参考将用于三维还原，按参考缺口（选装 `blender/references/production/workshop/reference.md`）分清结构证据与氛围借鉴。风格落地时交接固定的剪影、明暗分组、色域、线条与允许的镜间变化；风格漂移复核（选装 `blender/references/production/workshop/style.md`）只核对已批准意图，不重定设计。
 
 单项任务按需交付视觉圣经、资产清单、母版卡、场景空间图、道具状态表或美术一致性检查结论。依据唯一剧本、[导演意图](10-directing.md)、用户参考及资产批准状态制定方案，标明成本与一致性风险。
 
@@ -42,6 +42,6 @@
 - **屏幕与材质**：支付、邮件、会议、投票等 UI 先制作独立高清母版，再嵌入剧情图，核对文字及品牌。允许柔软、昏暗和磨损区域；写实材质不得全局锐化、塑化皮肤、涂抹纹理、添加无来源轮廓光或使所有物体同等清晰。
 - **可复用性**：不同执行者按同一视觉圣经制作的场景应属于同一世界。各项要求须能转成图像指令，并符合空间、材料和接触逻辑。
 
-资产与空间获批后，由[电影风格](50-cinematic-style.md)落实机位、光线、色彩与成像；摄影问题交导演或风格模块。[镜头统筹](../../pipelines/modules/video/70-shot-coordination.md)接收资产 ID、版本、状态和场次映射。[首尾帧编译](../../media-generation/modules/prompting/20-first-last-frame.md)继承角色、服装、场景、道具、材质及光向不变量。
+资产与空间获批后，由[电影风格](50-cinematic-style.md)落实机位、光线、色彩与成像；摄影问题交导演或风格模块。镜头统筹（选装 `pipelines/modules/video/70-shot-coordination.md`）接收资产 ID、版本、状态和场次映射。首尾帧编译（选装 `media-generation/modules/prompting/20-first-last-frame.md`）继承角色、服装、场景、道具、材质及光向不变量。
 
-[产品视频流程](../../pipelines/modules/video/product-video.md)在③确定资产，⑤⑥沿用，⑥生成后复核美术一致性。项目记录与偏离声明按[制作工程规约](../../conventions/modules/20-production-projects.md)执行，验收以[适用规约](../../conventions/SKILL.md)及已确认的项目规格为准。
+产品视频流程（选装 `pipelines/modules/video/product-video.md`）在③确定资产，⑤⑥沿用，⑥生成后复核美术一致性。项目记录与偏离声明按制作工程规约（选装 `production-projects/modules/20-production-projects.md`）执行，验收以[适用规约](../../conventions/SKILL.md)及已确认的项目规格为准。

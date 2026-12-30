@@ -89,7 +89,7 @@
 
 ## 提示词交接
 
-下列顺序用于组织表演约束。用户要求可执行正文时，交由[媒体编译](../../media-generation/modules/prompting/00-entry.md)按实际平台处理；不直接生成图像或视频。
+下列顺序用于组织表演约束。用户要求可执行正文时，交由媒体编译（选装 `media-generation/modules/prompting/00-entry.md`）按实际平台处理；不直接生成图像或视频。
 
 ### 静态画面
 
@@ -132,4 +132,4 @@
 - **动机与强度**：触发、对象及变化结果明确；主情绪可辨认，副情绪不喧宾夺主。强度与剧情重要性匹配，不要求每镜达到峰值。
 - **可见性**：信号符合景别与物种。手势、道具、耳尾及承担情绪信息的身体部位实际入画；不得为单镜情绪擅改景别或分镜结构。
 - **时序**：动作、台词、声音与情绪峰值可在镜头时长内完成；前后镜强度连续，跳变有可见原因。
-- **保护**：保留画幅、风格、产品身份与既有验收结论。[产品视频](../../pipelines/modules/video/product-video.md)在⑤按需采用表演指令，在⑦复核动态衔接。项目记录与偏离声明遵循[制作工程规约](../../conventions/modules/20-production-projects.md)，验收以[适用规约](../../conventions/SKILL.md)及已确认规格为准。
+- **保护**：保留画幅、风格、产品身份与既有验收结论。产品视频（选装 `pipelines/modules/video/product-video.md`）在⑤按需采用表演指令，在⑦复核动态衔接。项目记录与偏离声明遵循制作工程规约（选装 `production-projects/modules/20-production-projects.md`），验收以[适用规约](../../conventions/SKILL.md)及已确认规格为准。

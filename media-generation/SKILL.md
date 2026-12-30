@@ -9,7 +9,7 @@ description: 用于图像与视频提示词编译、生成、图像加工、元�
 
 依据已确认的设计、产品资料和参考用途，选择与交付目标对应的模块。提示词交稿与实际生成属于不同任务。
 
-[预演](../blender/references/production/workshop/previs.md)用于视频引导时先核对平台是否接收该类控制输入。导演审片版不能直接当生成母版，代理色块不定义角色外观；没有相应接口时只提取已批准的时空约束，不上传预演。
+预演（选装 `blender/references/production/workshop/previs.md`）用于视频引导时先核对平台是否接收该类控制输入。导演审片版不能直接当生成母版，代理色块不定义角色外观；没有相应接口时只提取已批准的时空约束，不上传预演。
 
 ## 能力选择
 
@@ -29,7 +29,7 @@ description: 用于图像与视频提示词编译、生成、图像加工、元�
 
 ## 按需加载
 
-任务明确且允许执行本地命令时，在本 Skill 根目录调用[共用只读加载器](../conventions/scripts/runtime/load_capability.py)，一次取得当前节点所需的正文。无需先查询目录或逐层读取。无 Python 3.10+ 或命令不可用时，先核对[公共保护](../conventions/modules/01-guard.md)，再读取表中链接及必要依赖。图像输入、制作、提取与双视图均适用[资产输入规约](../conventions/references/production/asset-input-contract.md)。
+任务明确且允许执行本地命令时，在本 Skill 根目录调用[共用只读加载器](../conventions/scripts/runtime/load_capability.py)，一次取得当前节点所需的正文。无需先查询目录或逐层读取。无 Python 3.10+ 或命令不可用时，先核对[公共保护](../conventions/modules/01-guard.md)，再读取表中链接及必要依赖。图像输入、制作、提取与双视图均适用[资产输入规约](../asset-contracts/references/production/asset-input-contract.md)。
 
 ```text
 python -B ../conventions/scripts/runtime/load_capability.py "media.video.prompt:platform=seedance,mode=first-last-frame,audio=true"
@@ -47,5 +47,7 @@ python -B ../conventions/scripts/runtime/load_capability.py "media.image.prompt:
 
 1. 仅要求提示词时，不得提交生成任务。执行前应核实模型、参考输入、通道能力及费用授权；结果未知时应查询原任务 ID，不得重复提交。
 2. 检查记录应以实际产物为准。不得预填通过结论，不得以生成结果证明未知几何结构。
-3. 设计变更转交 [film-design](../film-design/SKILL.md)，原生三维加工转交 [blender](../blender/SKILL.md)。项目记录遵循 [conventions](../conventions/SKILL.md)，阶段结果返回所属[管线](../pipelines/SKILL.md)。
+3. 设计变更转交 film-design（选装 `film-design/SKILL.md`），原生三维加工转交 blender（选装 `blender/SKILL.md`）。项目记录遵循 [conventions](../conventions/SKILL.md)，阶段结果返回所属管线（选装 `pipelines/SKILL.md`）。
 4. 加载器只返回资料，不执行工具、不取得授权、不改变阶段。批量读取不允许并发生图。制作前另核实真实输入、适用规约、通道与授权。宿主要求加载相关 Skill 时不得省略。
+
+标有“选装”的资料按所选任务查阅。对应分支缺少必需能力时暂停该分支，不静默替换方法。

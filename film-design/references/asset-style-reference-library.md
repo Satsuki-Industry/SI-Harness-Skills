@@ -1,7 +1,7 @@
 # 风格流派参考库（style-reference-library）
 
 > 用于参考判型与已批准风格的技术转译，维度为色彩、光影、构成、质感与用途。
-> 配合 `pipelines/references/shared/asset-method-selection.md` 分析实际参考；不规定调用次数，也不重做已确认设计。
+> 配合 `asset-workflows/references/shared/asset-method-selection.md` 分析实际参考；不规定调用次数，也不重做已确认设计。
 
 ## 1. 常用风格流派对照
 

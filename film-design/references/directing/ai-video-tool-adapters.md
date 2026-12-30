@@ -9,7 +9,7 @@ Use for adapter selection (Step 9), prompt design (Step 10), named models and to
 1. Verify supported inputs and controls: first or last frame, character reference, camera, motion strength, negative prompt and native audio.
 2. Select the matching prompt shape below. A last frame alone is not an S3 pair; preserve its role and use the verified platform mode.
 3. Follow slot order. Prefer a dedicated control over prose; omit duplicate camera instructions and keep exclusions in the negative field where available.
-4. Apply tool notes only after checking the [platform compiler](../../../media-generation/modules/prompting/00-entry.md).
+4. Apply tool notes only after checking the platform compiler（选装 `media-generation/modules/prompting/00-entry.md`）.
 
 ## The four prompt shapes
 

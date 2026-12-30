@@ -1,6 +1,8 @@
 # Codex 与 DeepSeek Harness 如何接力开发
 
-[返回使用说明](../README.md#两个会话同时开发谁等谁) · [只读接手](../conventions/references/project-handoff.md) · [并行与依赖核对](../conventions/references/development/task-coordination.md)
+> 本文记录早期版本的实际协作，链接已指向现行资料。分包后的宿主发现和加载路径需在目标环境另验。
+
+[返回使用说明](../README.md#两个会话同时开发谁等谁) · [只读接手](../conventions/references/project-handoff.md) · [并行与依赖核对](../software-engineering/references/development/task-coordination.md)
 
 换一个助手接手项目时，最有用的往往是三条信息。**现在采用哪一版？哪些结果已经验过？还有哪些工作可以独立推进？** 这些信息可以留在项目现有的 README、任务单和验收记录里。前两轮实测都由整合者在独立副本中运行测试、传递文件，并通知另一方继续。整合者没有转发旧对话。
 
@@ -91,7 +93,7 @@ DSH 开始制作纸质版和查看版后，Codex 在另一份副本收到新要�
 
 另在两个 Codex 临时会话中主动触发上下文压缩。第一次只改任务标识，助手仍保留离线、多选、文本编号和备注要求。第二次告知原单已更新且暂时不能读文件，助手先要求核对新版。提供新版原文后，它只调整了指定组的顺序，仍将改动标为待实施。
 
-两次都事先提供了脱敏材料。没有测试自然超限触发、长期记忆，或恢复只在旧对话里出现过的要求。遇到摘要和原单不一致时，按获准范围回查[变更记录](../conventions/references/development/change-protocol.md#授权与变更)和[项目原文](../conventions/references/development/project-continuity.md#首次接手)。无法核实时，先指出哪条决定还缺依据。
+两次都事先提供了脱敏材料。没有测试自然超限触发、长期记忆，或恢复只在旧对话里出现过的要求。遇到摘要和原单不一致时，按获准范围回查[变更记录](../software-engineering/references/development/change-protocol.md#授权与变更)和[项目原文](../software-engineering/references/development/project-continuity.md#首次接手)。无法核实时，先指出哪条决定还缺依据。
 
 ### 实测的局限
 

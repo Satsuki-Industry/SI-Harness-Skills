@@ -2,7 +2,7 @@
 
 ## 输入与可信度
 
-需[三维预演](../../blender/references/production/workshop/previs.md)时，交出同一坐标系的尺度依据、轴线有序端点、各代理中心与尺寸、镜号对应的相机位置及目标。端点换序会反转侧别，不得跨镜混用。人物换位或重新建立轴线时分段标明衔接镜头；代理盒不能证明手指接触或视线精度。
+需三维预演（选装 `blender/references/production/workshop/previs.md`）时，交出同一坐标系的尺度依据、轴线有序端点、各代理中心与尺寸、镜号对应的相机位置及目标。端点换序会反转侧别，不得跨镜混用。人物换位或重新建立轴线时分段标明衔接镜头；代理盒不能证明手指接触或视线精度。
 
 依据剧本、分镜、[美术](20-art-direction.md)已批准的空间规则和固定物清单，先确定场景坐标，再规划机位。摄影机只改变观察方式，不得重排人物、镜像房间或移动固定陈设。
 
@@ -33,6 +33,6 @@
 2. 核对机位、视野锥及遮挡；摄影机不得位于墙体或固定家具内部。正反打不得镜像实际布局或破坏既定轴线。
 3. 核对人物位移依据、前后镜头的状态衔接与推定范围。发现错误应修正空间方案，不得改写提示词掩盖问题。
 
-向[导演与分镜](10-directing.md)交付机位范围、轴线、走位及遮挡，向[续接模块](../../media-generation/modules/prompting/22-continuity.md)交付逐镜空间首尾态。不负责拆分剧情节拍、决定焦段与运镜风格、设计剪辑节奏或编写视频提示词。[产品视频](../../pipelines/modules/video/product-video.md)在④核对空间，在⑦按需继承。
+向[导演与分镜](10-directing.md)交付机位范围、轴线、走位及遮挡，向续接模块（选装 `media-generation/modules/prompting/22-continuity.md`）交付逐镜空间首尾态。不负责拆分剧情节拍、决定焦段与运镜风格、设计剪辑节奏或编写视频提示词。产品视频（选装 `pipelines/modules/video/product-video.md`）在④核对空间，在⑦按需继承。
 
-项目记录与偏离声明依[制作工程规约](../../conventions/modules/20-production-projects.md)执行，验收依据为[适用规约](../../conventions/SKILL.md)及已确认规格。方法来源：XiaoLuo 场景俯视/四视图规则与 manju-laoli Space Director V3。
+项目记录与偏离声明依制作工程规约（选装 `production-projects/modules/20-production-projects.md`）执行，验收依据为[适用规约](../../conventions/SKILL.md)及已确认规格。方法来源：XiaoLuo 场景俯视/四视图规则与 manju-laoli Space Director V3。

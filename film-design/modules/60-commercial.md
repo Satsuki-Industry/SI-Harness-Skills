@@ -182,8 +182,8 @@
 
 - 产品事实缺失时，应停止依赖该事实的功效或量化宣称并索取证据；不得使用“价值百万”等无法验证的承诺。
 - 产品准确性、证据、合规或关键制作条件未确认时，只能交付附风险标记的概念草案，不得标为“生产就绪”。不得将同一种奢侈品视觉模板用于所有品类。
-- 只有实际关键帧出现噪点、伪细节、结构或空间异常时，才调用[受控修复](../../media-generation/modules/repair/00-entry.md)。文字分镜不触发修复。
+- 只有实际关键帧出现噪点、伪细节、结构或空间异常时，才调用受控修复（选装 `media-generation/modules/repair/00-entry.md`）。文字分镜不触发修复。
 
 ### 项目交接
 
-[产品视频管线](../../pipelines/modules/video/product-video.md)在①调用策略、露出路由、品牌世界与概念方向，②和④继承已确认的方案与分镜资料。广告专项复核见[质检清单](../references/commercial/qa-checklist.md)第 5–8、10 节。项目记录与偏离声明按[制作工程规约](../../conventions/modules/20-production-projects.md)执行，放行依据为[适用规约](../../conventions/SKILL.md)及已确认规格。来源案例不证明当前项目的通过率或投放效果。
+产品视频管线（选装 `pipelines/modules/video/product-video.md`）在①调用策略、露出路由、品牌世界与概念方向，②和④继承已确认的方案与分镜资料。广告专项复核见[质检清单](../references/commercial/qa-checklist.md)第 5–8、10 节。项目记录与偏离声明按制作工程规约（选装 `production-projects/modules/20-production-projects.md`）执行，放行依据为[适用规约](../../conventions/SKILL.md)及已确认规格。来源案例不证明当前项目的通过率或投放效果。

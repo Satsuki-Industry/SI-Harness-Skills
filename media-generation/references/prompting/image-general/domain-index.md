@@ -194,7 +194,7 @@
 
 **复核要点**
 - 逐项核对服饰、器物和建筑年代，避免未经要求的时代混用。
-- 需排除现代物件时可补充 `No modern elements`，并明确具体风险。影视任务继承[电影风格](../../../../film-design/modules/50-cinematic-style.md)及 `styles-east-asian-period.md` 的适用约束。
+- 需排除现代物件时可补充 `No modern elements`，并明确具体风险。影视任务继承电影风格（选装 `film-design/modules/50-cinematic-style.md`）及 `styles-east-asian-period.md` 的适用约束。
 
 ---
 

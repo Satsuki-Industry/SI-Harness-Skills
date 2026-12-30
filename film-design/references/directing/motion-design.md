@@ -1,6 +1,6 @@
 # 镜头运动设计与交接示例
 
-下列形式只用于表达镜头意图与衔接条件，不是平台提交参数。已确认设计的提示词交付按[媒体编译入口](../../../media-generation/modules/prompting/00-entry.md)执行。 资源裸路径相对 film-design 根目录。返回[导演与分镜](../../modules/10-directing.md)。
+下列形式只用于表达镜头意图与衔接条件，不是平台提交参数。已确认设计的提示词交付按媒体编译入口（选装 `media-generation/modules/prompting/00-entry.md`）执行。 资源裸路径相对 film-design 根目录。返回[导演与分镜](../../modules/10-directing.md)。
 
 ### 9. Tool adapter selection
 

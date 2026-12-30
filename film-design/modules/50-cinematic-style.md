@@ -35,8 +35,8 @@
 - 用户只要一张图或单一视觉方向：输出一幅目标画幅的电影关键帧。
 - 用户未指定数量，且题材包含事件、关系、进入、发现、等待、离开或变化：默认输出三幅连续的叙事关键帧。
 - 仅咨询风格时，交付推荐与差异说明，不附完整提示词。
-- 仅需提示词时，本轮按[关键帧编译](../../media-generation/modules/prompting/30-image-keyframe.md)交付判断与完整正文，不调用生成工具。
-- 明确要求出图时，本轮先完成导演判断与提示词，再按[图像制作](../../media-generation/modules/images/10-image-production.md)核实授权与可用通道后执行。只需图片时不附长篇分析，不因出图启动子代理。
+- 仅需提示词时，本轮按关键帧编译（选装 `media-generation/modules/prompting/30-image-keyframe.md`）交付判断与完整正文，不调用生成工具。
+- 明确要求出图时，本轮先完成导演判断与提示词，再按图像制作（选装 `media-generation/modules/images/10-image-production.md`）核实授权与可用通道后执行。只需图片时不附长篇分析，不因出图启动子代理。
 
 ## 风格检索与选择
 
@@ -135,8 +135,8 @@
 
 ## 设计交接与复核
 
-收到“太 AI”“油腻”或“像宣传图”等反馈时，核实叙事焦点、视线落点、光源依据、媒介与参考职责，检查纹理和光效是否干扰故事。保留已确认的平涂、动画或渲染媒介，不改为真人摄影。特殊镜头与效果须有可解释的来源和叙事作用。静帧密度、术语、负面约束及诊断见[关键帧质感参考](../../media-generation/references/prompting/image-keyframe/anti-ai-film-frame.md)。
+收到“太 AI”“油腻”或“像宣传图”等反馈时，核实叙事焦点、视线落点、光源依据、媒介与参考职责，检查纹理和光效是否干扰故事。保留已确认的平涂、动画或渲染媒介，不改为真人摄影。特殊镜头与效果须有可解释的来源和叙事作用。静帧密度、术语、负面约束及诊断见关键帧质感参考（选装 `media-generation/references/prompting/image-keyframe/anti-ai-film-frame.md`）。
 
 仅设计时交付画幅及依据、事件与观看立场、主辅风格、成像介质、色彩命题、参考职责及各镜功能；三联另定镜间节奏。逐镜复核因果、机位、光源、焦点、空间层次及媒介表现。这些是编译输入，不是平台参数；不得以风格词代替既有事实或重做母版。其他任务按[影视入口](../SKILL.md)分流。
 
-产品视频在②确认设计契约，④补充空间限制，⑤据此编译后转入⑥。判据见[产品视频规约](../../conventions/references/production/product-video-conditions.md)，文件位置见[制作工程规约](../../conventions/modules/20-production-projects.md)。单项任务不初始化生产流程。
+产品视频在②确认设计契约，④补充空间限制，⑤据此编译后转入⑥。判据见产品视频规约（选装 `pipelines/references/production/product-video-conditions.md`），文件位置见制作工程规约（选装 `production-projects/modules/20-production-projects.md`）。单项任务不初始化生产流程。

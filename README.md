@@ -2,7 +2,7 @@
 
 **SI-Harness 帮助 AI 助手按项目约定完成开发和制作。它把任务规划、专业方法和检查工具组织在一起，让每次修改有明确的范围，交付的结果可以复查，换个会话也能继续工作。**
 
-它适用于软件开发、影视设计、图像与视频生成、Blender 制作和生成式 3D。你可以只委托一次检查，也可以让助手跟进一个需要反复改稿、跨工具协作的完整项目。
+它适用于软件开发、影视设计、图像与视频生成和生成式 3D。你可以只委托一次检查，也可以让助手跟进一个需要反复改稿、跨工具协作的完整项目。
 
 [项目作用](#它能帮你解决什么问题) · [架构与工作原理](#架构与工作原理) · [项目实例](#项目实例) · [安装与使用](#安装与使用)
 
@@ -47,6 +47,12 @@ flowchart TD
     F --> H
 ```
 
+### 怎样组合领域
+
+安装时按要交付的工作选目录。**只做软件开发，公共核心 `conventions` 加上 `software-engineering` 就够了。** 后者带有开发流程、测试、版本管理和交接工具。要再做分镜设计，增加 `film-design` 即可，两个领域共用同一份核心。
+
+制作项目使用 `production-projects` 管工作区、状态和结项。视频与独立三维资产分别由 `pipelines` 和 `asset-workflows` 编排。图像、视频和模型生成共用 `asset-contracts` 的输入与验收要求。没有安装具体制作工具时，仍可讨论方案和交付条件。遇到指定工具或所需方法缺席，暂停相应步骤，不能擅自换路线。
+
 ### 怎样按需取用能力
 
 Skill 是这些能力当前的封装和分发方式。运行助手的应用称为宿主。宿主通过 `SKILL.md` 发现技能，助手根据你的要求选择具体动作。**入口按职责划分，数量可以随版本调整。** 例如，新增一种分镜方法，可以直接放进影视设计。需要独立发现的专业能力可以新增入口，职责重叠的入口也可以合并。
@@ -61,11 +67,13 @@ Skill 是这些能力当前的封装和分发方式。运行助手的应用称�
 
 软件项目保留设计决定、代码版本和测试依据。制作项目由所属流程记录当前阶段和采用版。看板勾选或消息送达后，主助手还要核对实际交付的版本，以及验收结果是否对应这一版。
 
-**改动要求时，只替换你确认要改的部分。** 如果变化会影响后续工作，助手获准写入后，应在长时间检查或下游开工前，把决定、原因和适用范围记到[原任务](conventions/references/development/change-protocol.md#授权与变更)里，标明哪些还没实施。一次试用只在约定范围内有效。恢复一份旧文件也不会自动恢复当时的规则。
+**改动要求时，只替换你确认要改的部分。** 如果变化会影响后续工作，助手获准写入后，应在长时间检查或下游开工前，把决定、原因和适用范围记到[原任务](software-engineering/references/development/change-protocol.md#授权与变更)里，标明哪些还没实施。一次试用只在约定范围内有效。恢复一份旧文件也不会自动恢复当时的规则。
 
 换会话时，助手可从宿主记忆里找线索，再回到获准查阅的项目原文核实。[换目录或换机器](conventions/references/project-relocation.md)时，还要区分可沿用的旧证据、本机已验证的依赖和受阻的动作。旧会话的写入、付费或部署许可不会自动延续。
 
 ## 项目实例
+
+下方跨会话案例来自较早版本的实测。[本版安装与迁移](docs/installation.md)按独立目录验证，仍需在所用宿主中确认实际加载来源。
 
 下面的请求可以独立使用。已有项目可以直接说要继续哪件事。若目标、版本或权限有变化，补充变化的部分即可。
 
@@ -75,7 +83,7 @@ Skill 是这些能力当前的封装和分发方式。运行助手的应用称�
 
 如果当前工作区能确定项目、首读文件和允许查阅的范围，助手会顺着原有记录查找任务。**核对完整的任务范围后，如果只有一项在进行，也可以只说“继续”。** 如果订单和库存两个导入器都在改，旧聊天里提过订单也不足以选定任务。当前会话没有明确指向时，助手只问一句“继续订单导入，还是库存导入？”打开会话本身不会让旧任务自动执行。
 
-第一轮本机实测用的是离线拣货清单。Codex 准备了新版订单，验收记录却只覆盖旧版。DeepSeek Harness（DSH）在新会话里发现了这个缺口。接到下游开发任务后，它先写测试和汇总模块。整合者运行测试，确认 `0012` 和 `12` 两个货号不会被误合并。等新版订单验收通过、整合者通知继续，DSH 才接入这份订单。
+此前版本第一轮本机实测用的是离线拣货清单。Codex 准备了新版订单，验收记录却只覆盖旧版。DeepSeek Harness（DSH）在新会话里发现了这个缺口。接到下游开发任务后，它先写测试和汇总模块。整合者运行测试，确认 `0012` 和 `12` 两个货号不会被误合并。等新版订单验收通过、整合者通知继续，DSH 才接入这份订单。
 
 [接手时](conventions/references/project-handoff.md)先读获准的导航，再定点核对原文。缺少可信的项目信息或读权限时，只补问缺项。列出文件名也属于读取，私区应由宿主隔离。可以沿用项目已有的任务记录，无须另建索引。
 
@@ -90,7 +98,7 @@ Skill 是这些能力当前的封装和分发方式。运行助手的应用称�
 | 新工作树里找不到同事刚改的用例 | 先确认起点和未提交的修改，保护原副本。即使代码目录分开，共用的输出目录也要单独隔离。 |
 | 联调后字段表又变了 | 整合者核对新旧差异，重跑受影响的用例，保留与字段表无关的验证结果。 |
 
-[协作工具](conventions/references/development/task-coordination.md)可以核对已声明的依赖和读写冲突。它不会监控其他会话、给文件加锁或自动合并。工作中断后，先查原任务和已有产物，由指定的整合者决定采用哪一版。
+[协作工具](software-engineering/references/development/task-coordination.md)可以核对已声明的依赖和读写冲突。它不会监控其他会话、给文件加锁或自动合并。工作中断后，先查原任务和已有产物，由指定的整合者决定采用哪一版。
 
 **反过来由 DSH 发起项目，Codex 能接手吗？** 在第二轮本机实测中，DSH 设计了门店补货工具。新的 Codex 主会话从项目文件恢复进度，两端在独立副本中并行开发 CSV 导入和库存分配。整合者验收并传递文件后，DSH 完成联调。
 
@@ -110,7 +118,7 @@ Skill 是这些能力当前的封装和分发方式。运行助手的应用称�
 
 > 把帮助页的“导人文件”改成“导入文件”，示例里的文件名保持不变。
 
-这类[小修](pipelines/modules/development/00-development-workflow.md)可以用一条记录说明改了什么、怎么检查、如何撤回。若发现还要改接口或迁移数据，应先重新评估范围和风险。小修可以共用一份文件差异，分别写下两项结论。
+这类[小修](software-engineering/modules/development/00-development-workflow.md)可以用一条记录说明改了什么、怎么检查、如何撤回。若发现还要改接口或迁移数据，应先重新评估范围和风险。小修可以共用一份文件差异，分别写下两项结论。
 
 - **规格审查**确认错字已经修正，示例中的文件名保持原样。
 - **质量审查**确认修改只涉及目标句，能够单独撤回。
@@ -131,17 +139,17 @@ Skill 是这些能力当前的封装和分发方式。运行助手的应用称�
 
 **客户要求第二镜开灯慢一点。** 如果镜头仍为 6 秒，可将亮度过渡从 1 秒延长到 2 秒，从全亮停留中扣回 1 秒。修改前先查其他镜头是否共用灯光动画，再核实开灯声应对齐开关按下还是灯完全亮起的时刻。只委托方案时，到这里就可以停。
 
-**客户换了商标。** 先查第二、三镜是否共用贴图。跟踪点可能用过商标图案时，先找观测记录，再判断相机解算能否沿用。这样既能保留已确认无关的第一镜，也能标出[还不能确定的依赖](blender/references/production/reference-reconstruction/scene-impact.md#跨镜头依赖)。
+**客户换了商标。** 先找出实际使用同一份贴图的镜头。若拍摄跟踪也用过商标图案，还要查原来的观测记录。没有足够证据时，只把受影响的合成标为待复查，保留已确认无关的镜头。
 
-**客户还要拍灯罩拆装。** 验收时让灯罩相对灯座移动并复位。只看闭合静帧，很难发现整盏灯其实在一起移动。单独审模型时，列出可用范围、证据和待验证项。把模型交回视频流程时，首段还要写清接收环节、沿用的版本和授权范围。参见[拆装模型验收](model-generation/modules/30-asset-review.md#拆装动画模型)和[镜头统筹](pipelines/modules/video/70-shot-coordination.md)。
+**客户还要拍灯罩拆装。** 验收时让灯罩相对灯座移动并复位。只看闭合静帧，很难发现整盏灯其实在一起移动。单独审模型时，列出可用范围、证据和待验证项。把模型交回视频流程时，首段还要写清接收环节、沿用的版本和授权范围。参见[拆装模型验收](asset-contracts/references/shared/asset-review.md#拆装动画模型)和[镜头统筹](pipelines/modules/video/70-shot-coordination.md)。
 
-**竖版换了背景，横版也要重做吗？** 假设两版都用了实拍桌面和同一个三维灯具，只有竖版换了生成背景。先从[镜头交接卡](film-design/references/directing/video-shot-coordination.md#镜头交接卡)找出采用新背景的镜头，复查遮挡、反光和合成。横版输入不变时保留已有验证。即使质检目录里有同编号文件，也要看它对应哪一版。[文件匹配检查](conventions/references/production/product-video-conditions.md)无法代替这一步。
+**竖版换了背景，横版也要重做吗？** 假设两版都用了实拍桌面和同一个三维灯具，只有竖版换了生成背景。先从[镜头交接卡](film-design/references/directing/video-shot-coordination.md#镜头交接卡)找出采用新背景的镜头，复查遮挡、反光和合成。横版输入不变时保留已有验证。即使质检目录里有同编号文件，也要看它对应哪一版。[文件匹配检查](pipelines/references/production/product-video-conditions.md)无法代替这一步。
 
-### 从一张参考图还原场景
+### 三维资产还没有确定制作工具
 
-> 把这张街角咖啡店照片还原成可换机位的场景。请先提出白模验收方案，重点看门窗朝向、招牌和台阶高差。暂时不要建模。
+> 灯罩需要拆下来做动画。供应商交来的模型能直接用吗？先列出验收办法，暂时别转换文件。
 
-助手应将可见事实与推断分开。照片可以提供轮廓、遮挡和透视线索，背面结构和实际尺度还需补充依据。白模完成后，先回到原机位检查投影，再从侧面核对朝向与接触关系。后续可根据[整景检查](blender/references/production/reference-reconstruction/scene-review.md)复核结构，用[可编辑工程交接](blender/references/production/workshop/handoff.md)检查重开、换色与复渲。
+可以单独查[资产判断](asset-contracts/references/shared/asset-analysis.md)和[交付检查](asset-contracts/references/shared/asset-review.md)。先核对部件边界、旋转轴与连接关系，再要求一段移动、复位和复查的证据。没有实际模型或检查结果时，只能给出验收方案。
 
 ### 生成任务中断，避免重复提交
 
@@ -157,78 +165,68 @@ Skill 是这些能力当前的封装和分发方式。运行助手的应用称�
 
 ## 安装与使用
 
-[快速上手](#快速上手) · [功能地图](#功能地图) · [部分安装与升级](#部分安装) · [命令行指南](#命令行指南) · [常见问题](#常见问题)
+[快速上手](#快速上手) · [功能地图](#功能地图) · [部分安装](#部分安装) · [从旧版迁移与回退](docs/installation.md#从旧版迁移) · [命令行指南](#命令行指南) · [版本与来源](#版本与来源)
 
 ### 快速上手
 
 #### 在 AI 助手中使用
 
-1. 确认宿主支持从本地目录发现 `SKILL.md`。先核对[版本与来源](#版本与来源)，从同一版本选择获准使用的技能目录。每个目录都与本页同级，内含 `SKILL.md`。
-2. 首次试用建议使用独立测试配置，把这些技能目录**并列**放入宿主的技能目录，保留各自的子目录。若只需要特定能力，先看[部分安装](#部分安装)。保留原来的工作库。
-3. 按宿主说明刷新技能列表或重启测试实例，对照[功能地图](#功能地图)确认所选技能已被识别。接下来可以直接用自然语言交办任务。
+第一次安装建议从一个任务开始。以软件开发为例，从同一个公开提交取下面两个完整目录，并列放入**空白的测试技能目录**。不要把下载的仓库再套在中间，也不要把 `docs/` 当作技能安装。
 
-试试这条不需要素材、软件账号或 Blender 的请求。
+```text
+skills/
+├── conventions/
+│   ├── SKILL.md
+│   └── …
+└── software-engineering/
+    ├── SKILL.md
+    └── …
+```
 
-> 两个金属零件的粗糙度总是一起变。我还没提供工程。请给出排查顺序，解释如何区分共用材质、节点组和驱动联动。只给方案，不启动软件，不改文件。
+确认助手支持本地 `SKILL.md`。按宿主说明刷新或重启测试实例，核对两个入口的实际来源。试试这条只读请求。
 
-预期回答会说明每一步看哪些证据，以及看到什么结果可以排除某种原因。没有拿到工程时，具体原因仍待验证。
+> 继续核对导入器。编号 `09` 和 `9` 必须保留区别，先告诉我哪些用例能查出误合并。暂时不改文件。
+
+如果没有可信的项目位置或读权限，助手应先澄清缺项。安装技能不会授予项目读取、发布或调用服务的权限。
+
+**旧版用户请先看[迁移指南](docs/installation.md)。** 旧版的 `conventions` 和 `pipelines` 曾同时承载多个领域。覆盖其中一两个目录容易留下重复入口、旧脚本或错误的依赖。
 
 #### 只在本地查看方法
 
-无需连接 AI 服务。在技能包根目录使用 **Python 3.10+**，以下三条命令只用标准库。若系统使用 `python3` 或 `py -3`，请相应替换开头的 `python`。
-
-```shell
-python -B -X utf8 conventions/scripts/runtime/load_capability.py --check-suite
-python -B -X utf8 conventions/scripts/runtime/load_capability.py --plan "blender.local:mode=diagnose,kind=material"
-python -B -X utf8 conventions/scripts/runtime/load_capability.py "blender.local:mode=diagnose,kind=material"
-```
-
-| 这一步做了什么 | 看哪个结果 |
-|---|---|
-| 检查完整技能包 | `--check-suite` 按本版加载器登记的名单核对全部入口和声明。 `complete_suite` 应为 `true`，`missing_owners` 应为空。仍需在宿主里单独确认发现情况。 |
-| 预览材质诊断会取哪些资料 | 查看 `resources` 和 `over_budget`。后者为空数组时，可继续取正文。 |
-| 读取诊断方法 | `resources[].text` 是正文，`tools` 是脚本路径。加载器不会打开工程或给出诊断结论。 |
-
-没有 Python，也可以先读[公共保护](conventions/modules/01-guard.md)，再从下方入口按链接查看适用规约和方法。
-
-### 功能地图
-
-下表列出当前版本的技能目录及其用途。一般按交付目标查找方法，安装时按所用版本核对依赖。
-
-| 要交付什么 | 技能目录 | 直接查看 |
-|---|---|---|
-| 接手结论、可修改范围、验收依据 | [conventions](conventions/SKILL.md) | [只读接手](conventions/references/project-handoff.md) · [软件开发](conventions/modules/30-software-projects.md) · [制作项目](conventions/modules/20-production-projects.md) |
-| 开发计划、制作步骤、返工顺序或复盘 | [pipelines](pipelines/SKILL.md) | [开发流程](pipelines/modules/development/00-development-workflow.md) · [产品视频](pipelines/modules/video/product-video.md) · [短剧](pipelines/modules/video/short-drama.md) · [MV](pipelines/modules/video/music-video.md) · [独立 3D](pipelines/modules/30-3d-assets.md) · [结项复盘](pipelines/modules/shared/80-completed-review.md) |
-| 创意、分镜、机位、走位与表演方案 | [film-design](film-design/SKILL.md) | [镜头表模板](film-design/assets/directing/shot-plan-template.md) |
-| 关键帧、视频提示词、生成素材或局部修复 | [media-generation](media-generation/SKILL.md) | [提示词编译](media-generation/modules/prompting/00-entry.md) · [元素提取](media-generation/modules/images/11-element-extraction.md) · [双视图](media-generation/modules/images/12-dual-view.md) |
-| 三维源工程、动画、跟踪与合成 | [blender](blender/SKILL.md) | [制作专项](blender/references/production/workshop/index.md) · [场景重建](blender/references/production/reference-reconstruction/scene-reconstruction-workflow.md) · [跟踪合成](blender/modules/20-composite.md) |
-| 生成式模型、原任务恢复、模型检查结果 | [model-generation](model-generation/SKILL.md) | [原任务查询](model-generation/modules/generation/tripo.md) · [只读对账](model-generation/modules/generation/reconcile.md) · [模型验收](model-generation/modules/30-asset-review.md) |
-
-短剧、MV 和独立 3D 流程仍在试行。请先用自己有权使用的样本做分阶段验证。离线检查尚不能证明真实项目的端到端制作质量。
-
-### 部分安装
-
-只想做软件开发时，查长期约定可以只用 `conventions`，需要开发流程再加 `pipelines`。按下面的请求核实依赖。加载器会拒绝其他入口冒用缺席专业的保留前缀，包括别名。手读跨专业链接时仍须检查目标是否存在。
-
-只查一类任务时，保留 `conventions` 和该请求需要的入口。下面是几组可单独试用的组合。
-
-| 任务 | 在 `conventions` 之外还需要 | 请求 |
-|---|---|---|
-| 只读接手或换环境核对 | 无 | `rules.common:handoff=true` 或 `rules.common:handoff=relocate` |
-| 查任务依赖、并行边界与中断恢复 | 无 | `rules.common:coordination=true` |
-| 查长期开发规约 | 无 | `rules.continuity` |
-| 接手软件项目的流程 | `pipelines` | `flow.dev:step=continuity` |
-| 查材质联动 | `blender` | `blender.local:mode=diagnose,kind=material` |
-| 准备分镜表 | `film-design` | `film.directing:mode=shots` |
-| 查模型原任务的操作方法 | `model-generation` | `model.status` |
-
-在包含 `conventions/` 的目录运行下面的检查。部分安装时 `complete_suite` 会为 `false`。看 `missing_owners` 了解缺少哪些入口，再用实际请求做 `--plan` 核对依赖。
+在包含所选目录的根目录运行，用 Python 3.10+ 标准库即可。以下命令不访问软件项目。
 
 ```shell
 python -B -X utf8 conventions/scripts/runtime/load_capability.py --check
+python -B -X utf8 conventions/scripts/runtime/load_capability.py --plan "flow.dev:step=continuity"
+python -B -X utf8 conventions/scripts/runtime/load_capability.py "flow.dev:step=continuity"
 ```
 
-**升级时，把正在使用的所有入口一起换到同一提交。** 保留旧目录和本机配置，先在独立目录组装、检查并试跑常用请求。单独换加载器或一个专业目录可能影响其他任务。如果遇到 `batch_peers` 报错，先核对各目录的版本，保留清单字段。验证不通过时可继续用原来的完整副本。
+第一条列出可用能力和缺少的入口。第二条预览依赖和字节数，`over_budget` 应为空。第三条读取方法，`resources` 给出原文，`tools` 列出工具路径。没有 Python 时，先读[公共保护](conventions/modules/01-guard.md)，再从下表进入对应说明。
+
+### 功能地图
+
+**每种组合都要有 [conventions](conventions/SKILL.md)。** 找到目标行，把第一列的技能目录和第二列的附加目录一起复制。多行取并集，每个目录只留一份。表内依赖均指当前版本。
+
+| 选择的目录 | 除核心外还需 | 能做什么 |
+|---|---|---|
+| [software-engineering](software-engineering/SKILL.md) | 无 | [开发流程](software-engineering/modules/development/00-development-workflow.md)、接手、测试、交付和[评估外部方法](software-engineering/references/development/method-review.md) |
+| [film-design](film-design/SKILL.md) | 无 | 创意、导演、镜头、表演、风格和[镜头表](film-design/assets/directing/shot-plan-template.md) |
+| [production-projects](production-projects/SKILL.md) | 无 | 制作工程、[状态检查](production-projects/scripts/production/validate_state.py)、交付证据及结项复盘 |
+| [asset-contracts](asset-contracts/SKILL.md) | 无 | 输入要求、路线判断、跨工具交接与验收 |
+| [pipelines](pipelines/SKILL.md) | `production-projects`、`film-design` | [产品视频](pipelines/modules/video/product-video.md)、短剧、MV 和镜头统筹 |
+| [asset-workflows](asset-workflows/SKILL.md) | `production-projects`、`asset-contracts` | [独立资产与场景流程](asset-workflows/modules/30-3d-assets.md) |
+| [media-generation](media-generation/SKILL.md) | `asset-contracts` | [提示词](media-generation/modules/prompting/00-entry.md)、图像与视频生成、加工和修复 |
+| [model-generation](model-generation/SKILL.md) | `asset-contracts` | [生成式三维](model-generation/modules/generation/tripo.md)、原任务对账、模型技术检查 |
+
+### 部分安装
+
+- 仅查通用接手、授权与协作条件，可以只用核心。要定位软件任务或核对开发依赖，再加入软件工程。
+- 视频策划走视频流程。要再制作生成背景，加媒体生成及其依赖。独立资产若需调用模型服务，加生成式三维及其依赖。软件开发不需要视频流程。
+- 本版暂不分发 Blender。授权与依赖边界见[版本与来源](#版本与来源)。短剧、MV 和独立三维流程仍在试行。
+
+**公开版用 `--check` 和实际请求验收。** [目录表](conventions/assets/packages.json)还保留未分发的专业名称。收齐本版公开目录时，预期 `missing_owners` 仅含 `blender`，`complete_suite` 为 `false`。选择更少的目录还会列出其他未选项。`--check-suite` 要求登记的全部专业，不能用作本公开版的通过条件。意外显示完整时请排查旧包混入。
+
+[安装、增减领域、切换版本与恢复](docs/installation.md)列出命令、目录映射和失败时的处理办法。
 
 ### 制作项目的目录
 
@@ -247,11 +245,11 @@ lamp-ad/
 └── DELIVERABLES/                 # 已发布的版本和交接包
 ```
 
-按[制作规约](conventions/modules/20-production-projects.md)与[项目模板](conventions/assets/production/templates/project_readme.md.template)建立新项目。旧项目沿用原有布局。人工区和共享区只核对获准的相关资料。[状态校验器](conventions/scripts/production/validate_state.py)可检查阶段冲突与交付路径，成片质量仍要审片。结项时，[工程保留复核](conventions/references/production/engineering-retention.md)只给建议，不执行删除。
+按[制作规约](production-projects/modules/20-production-projects.md)与[项目模板](production-projects/assets/production/templates/project_readme.md.template)建立新项目。旧项目沿用原有布局。人工区和共享区只核对获准的相关资料。[状态校验器](production-projects/scripts/production/validate_state.py)可检查阶段冲突与交付路径，成片质量仍要审片。结项时，[工程保留复核](production-projects/references/production/engineering-retention.md)只给建议，不执行删除。
 
 ### 命令行指南
 
-从技能包根目录运行。先核对每条命令的读写范围。
+从包含所选目录的根目录运行。下列各例分别要求相应领域已安装。先核对每条命令的读写范围。
 
 | 工具 | 读写范围 |
 |---|---|
@@ -262,13 +260,13 @@ lamp-ad/
 
 #### 查能力和预览组合
 
-选项写作 `能力ID:选项=值,选项=值`。下面各行可独立使用。依次查询目录、分镜交接、短剧第五阶段的尾帧视频稿、场景重建、模型任务对账方法和软件项目接手流程。
+选项写作 `能力ID:选项=值,选项=值`。下面各行可独立使用。依次查询目录、分镜交接、短剧第五阶段的尾帧视频稿、资产路线判断、模型任务对账方法和软件项目接手流程。
 
 ```shell
 python -B -X utf8 conventions/scripts/runtime/load_capability.py --catalog
 python -B -X utf8 conventions/scripts/runtime/load_capability.py --plan "film.directing:mode=shots" film.coordination
 python -B -X utf8 conventions/scripts/runtime/load_capability.py --plan "flow.drama:stage=5,branch=video" "media.video.prompt:platform=h3,mode=last-frame"
-python -B -X utf8 conventions/scripts/runtime/load_capability.py --plan "flow.asset:stage=3,branch=blender" scene-reconstruction
+python -B -X utf8 conventions/scripts/runtime/load_capability.py --plan "flow.asset:stage=1"
 python -B -X utf8 conventions/scripts/runtime/load_capability.py model.reconcile
 python -B -X utf8 conventions/scripts/runtime/load_capability.py "flow.dev:step=continuity"
 ```
@@ -294,20 +292,20 @@ python -B -X utf8 conventions/scripts/runtime/load_capability.py "rules.common:h
 假设可信仓库 `my-app` 与技能包同级。若只获准看少数文件，请按[接手示例](#在新会话里接手软件项目)定点手读，不运行整库盘点。获准盘点整个项目时，替换示例路径后再运行。
 
 ```shell
-python -B -X utf8 conventions/scripts/development/project_context.py audit --root "../my-app"
+python -B -X utf8 software-engineering/scripts/development/project_context.py audit --root "../my-app"
 ```
 
-没有配置 `continuity.json` 时，预期返回 `NEEDS_SETUP` 和退出码 `1`。可以继续读原有文档，无须初始化。若要反复定位主题，可参考[可选索引](conventions/assets/development/continuity.example.json)。已有索引时，用 `start` 定位相关主题，用 `review` 核对实际差异。详见[项目连续性规约](conventions/references/development/project-continuity.md)。
+没有配置 `continuity.json` 时，预期返回 `NEEDS_SETUP` 和退出码 `1`。可以继续读原有文档，无须初始化。若要反复定位主题，可参考[可选索引](software-engineering/assets/development/continuity.example.json)。已有索引时，用 `start` 定位相关主题，用 `review` 核对实际差异。详见[项目连续性规约](software-engineering/references/development/project-continuity.md)。
 
 #### 只定位任务，不盘点整个项目
 
 如果上面的 `my-app` 已有一份获准读取的 `work.md`，其中一行是 `- [ ] T1 · 开发导入器`，可以从技能包根目录运行下面的命令。
 
 ```shell
-python -B -X utf8 conventions/scripts/development/project_context.py resume --root "../my-app" --source work.md --task "继续昨天的导入器开发"
+python -B -X utf8 software-engineering/scripts/development/project_context.py resume --root "../my-app" --source work.md --task "继续昨天的导入器开发"
 ```
 
-唯一匹配时返回 `LOCATED` 和来源位置，工具只定位，不写入项目。多个任务都匹配，或任务单的代码块没有正常闭合时，会返回 `REVIEW_REQUIRED`。先核对完整原件，再决定是否需要补问。原任务单格式不同时直接读原文。更复杂的依赖核对与单文件候选交付见[协作说明](conventions/references/development/task-coordination.md)。
+唯一匹配时返回 `LOCATED` 和来源位置，工具只定位，不写入项目。多个任务都匹配，或任务单的代码块没有正常闭合时，会返回 `REVIEW_REQUIRED`。先核对完整原件，再决定是否需要补问。原任务单格式不同时直接读原文。更复杂的依赖核对与单文件候选交付见[协作说明](software-engineering/references/development/task-coordination.md)。
 
 #### 切分双视图并准备模型输入
 
@@ -331,7 +329,7 @@ python -B -X utf8 model-generation/scripts/generation/prepare_tripo_views.py --m
 
 #### 换了会话或上下文被压缩，还能找回我说过的话吗？
 
-助手可以从获准读取的[项目记录](conventions/references/development/project-continuity.md#首次接手)核对决定和例外。如果要求只存在于旧聊天里，无法保证恢复。摘要与原任务不一致时，助手应先核对原文。没有权限或仍有冲突时，只需澄清影响当前工作的那一点。[查看两次主动压缩的结果与局限](docs/cross-host-collaboration.md#会话压缩后还知道哪些事)。
+助手可以从获准读取的[项目记录](software-engineering/references/development/project-continuity.md#首次接手)核对决定和例外。如果要求只存在于旧聊天里，无法保证恢复。摘要与原任务不一致时，助手应先核对原文。没有权限或仍有冲突时，只需澄清影响当前工作的那一点。[查看两次主动压缩的结果与局限](docs/cross-host-collaboration.md#会话压缩后还知道哪些事)。
 
 #### 换了助手，或者宿主升级后看板不可用，怎么办？
 
@@ -339,11 +337,11 @@ python -B -X utf8 model-generation/scripts/generation/prepare_tripo_views.py --m
 
 #### 旧的加载命令还能用吗？
 
-完整套件中的[旧媒体路径](media-generation/scripts/load_capability.py)仍转发到规约层。新脚本请使用 `conventions/scripts/runtime/load_capability.py`。升级和回退见[部分安装](#部分安装)。
+[旧媒体加载脚本](media-generation/scripts/load_capability.py)仍转发到公共核心。新命令推荐 `conventions/scripts/runtime/load_capability.py`。开发、工程检查和资产脚本已迁移，请按[旧路径对照](docs/installation.md#旧路径对照)修改调用方。
 
 #### 要装哪些依赖？
 
-查方法和软件项目接手工具只需 Python 3.10+ 标准库。制作工作区检查请用 Python 3.12+。图像处理常用 Pillow，部分几何和跟踪工具需要 NumPy、OpenCV。建模、渲染要有 Blender 环境。访问 Tripo 需[官方 CLI](model-generation/references/generation/tripo-cli.md)与相应凭据。按实际任务准备即可。
+查询方法和软件接手工具使用 Python 3.10+ 标准库。制作工作区检查使用 Python 3.12+。切分图片需 Pillow。访问 Tripo 需[官方 CLI](model-generation/references/generation/tripo-cli.md)与相应凭据。只按实际动作准备依赖。
 
 #### 可以直接上传素材或生成成片吗？
 
@@ -351,12 +349,12 @@ python -B -X utf8 model-generation/scripts/generation/prepare_tripo_views.py --m
 
 #### 怎样复现一次结果或报告问题？
 
-请记录提交号、宿主及版本、操作系统、脱敏后的请求、预期与实际结果。移除密钥、私人路径和客户素材。复现场景诊断可用[冻结案例回放](blender/references/production/reference-reconstruction/scene-replay.md)，另行验收实际作品。
+请记录公开提交号、选择的目录、宿主及版本、操作系统、脱敏请求、预期与实际结果。移除凭据、私人路径和客户素材。
 
 ### 版本与来源
 
-本页随公开分支 `main` 更新。[早期 P3 预发布](https://github.com/Satsuki-Industry/SI-Harness-Skills/releases/tag/v0.3.0-preview.20261216)保留当时版本。复现时使用同一提交的文档和目录。
+本页随公开分支 `main` 更新。请按同一提交的文档和目录操作。历史版本和早期预发布附件不代表本次交付。已验证的范围见[本版离线验收](docs/installation.md#本版离线验收)。
 
-本版收紧能力名和别名的归属检查，补充混合镜头验收与个人偏好边界。[方法比较与本版范围](docs/method-review.md)记录哪些变化来自验证，哪些仍需复核。跟踪回归清单默认为空，请准备有权使用的样本。
+[第三方声明](media-generation/references/third-party-notices.md)随媒体目录保留，只覆盖所列材料。旧版 Blender 制作内容与 [Blender Production Skills](https://github.com/XliuXjianX/blender-production-skills/tree/0da972636c85598bebfb3080cf7768d01b41cf99) 有共同来源。尚未核实相关改写和再分发授权，本版暂不提供 `blender/`。历史记录和既有附件未重写，不能据此推定获得了再分发权。不要从旧版补装它。
 
-[第三方声明](media-generation/references/third-party-notices.md)仅覆盖其中列出的材料。既有 Blender 制作资料和路由含 [Blender Production Skills](https://github.com/XliuXjianX/blender-production-skills) 的同源内容，尚未核实相关改写与再分发授权。本次保留原路由，未发布路由更新。复用或再分发相关材料前请另行核权。
+保留的 Blender 名称用于识别老项目、标明可选条件和拒绝缺件请求。原生制作、相机跟踪、依赖该入口的合成与指定来源审查在本版不可用。可先独立完成通用规划，暂停依赖这些能力的步骤。

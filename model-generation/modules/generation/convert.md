@@ -10,4 +10,4 @@ tripo --json --no-open model convert <源任务ID> --format FBX --no-wait --out 
 ```
 
 3. 保存源任务 ID 与转换返回的新任务 ID，分别记录费用和文件，不得覆盖原始来源。响应丢失时按[任务恢复](recover.md)检索转换记录，不得用源任务 ID 认定转换成功或重新提交。
-4. 按实际转换结果复核格式、比例、朝向和贴图依赖。需原生后处理时交 [Blender](../../../blender/SKILL.md)，不重置当前任务预算。
+4. 按实际转换结果复核格式、比例、朝向和贴图依赖。需原生后处理时交 Blender（选装 `blender/SKILL.md`），不重置当前任务预算。

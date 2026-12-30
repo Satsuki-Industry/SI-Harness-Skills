@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "owner": "production-projects",
+  "groups": {},
+  "capabilities": {
+    "rules.project": {
+      "name": "制作工程规约",
+      "entry": "modules/20-production-projects.md",
+      "required": [
+        "modules/20-production-projects.md"
+      ],
+      "tools": [
+        "scripts/production/workspace_scope.py",
+        "scripts/production/validate_state.py"
+      ]
+    },
+    "rules.review": {
+      "name": "结项只读复盘",
+      "entry": "references/production/review-conditions.md",
+      "required": [
+        "references/production/review-conditions.md"
+      ]
+    },
+    "rules.retention": {
+      "name": "过程工程保留与存储复核",
+      "entry": "references/production/engineering-retention.md",
+      "required": [
+        "references/production/engineering-retention.md"
+      ],
+      "tools": [
+        "scripts/production/plan_retention.py"
+      ]
+    },
+    "flow.review": {
+      "name": "已结束项目只读复盘",
+      "entry": "modules/shared/80-completed-review.md",
+      "batch_scope": "review",
+      "required": [
+        "modules/shared/80-completed-review.md"
+      ],
+      "requires": [
+        "rules.review",
+        "rules.project"
+      ],
+      "tools": [
+        "scripts/video/inspect_completed_project.py"
+      ],
+      "options": {
+        "retention": {
+          "true": []
+        }
+      },
+      "rules": [
+        {
+          "when": {
+            "retention": "true"
+          },
+          "requires": [
+            "rules.retention"
+          ]
+        }
+      ]
+    }
+  },
+  "aliases": {}
+}

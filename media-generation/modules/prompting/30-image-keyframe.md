@@ -2,7 +2,7 @@
 
 ## 适用范围
 
-将[电影风格设计](../../../film-design/modules/50-cinematic-style.md)已确认的画幅、媒介、观看立场和镜头意图编译为单幅或三联图像提示词。可诊断已有提示词的过度锐化、细节密度、失真纹理或重复镜头表达。未完成设计或需要变更风格时，须先返回设计模块。
+将电影风格设计（选装 `film-design/modules/50-cinematic-style.md`）已确认的画幅、媒介、观看立场和镜头意图编译为单幅或三联图像提示词。可诊断已有提示词的过度锐化、细节密度、失真纹理或重复镜头表达。未完成设计或需要变更风格时，须先返回设计模块。
 
 先按[编译入口](00-entry.md)核对目标与执行范围，再完成[通用推演](00-reasoning.md)。GPT Image 另核[平台要求](12-gpt-image.md)，不得因此更改画幅、风格或图片数量。已生成画面的缺陷转[修复编译](31-image-repair.md)，视频动作转相应视频模块。
 
@@ -96,4 +96,4 @@
 
 - 实际成图反推的矛盾见[静帧失效案例](../../references/prompting/image-keyframe/still-frame-failure-cases.md)。质感、纹理、特效限度与词表见[关键帧质感参考](../../references/prompting/image-keyframe/anti-ai-film-frame.md)。按需读取相关小节；跨模块的加载上限见编译入口。
 - [跨模型写法候选](../../references/prompting/image-keyframe/cross-model-craft-rules.md)供针对性对照，不把外部经验写成已实测的模型行为。
-- [产品视频流程](../../../pipelines/modules/video/product-video.md)在⑤调用提示词编译，在⑥调用[图像制作](../images/10-image-production.md)。PRE 与关键帧检查适用[产品视频规约](../../../conventions/references/production/product-video-conditions.md)。生成失败时按[修复编译](31-image-repair.md)定位问题。本模块不单独放行、不生成图像、不编写视频运动提示词。文件位置遵循制作工程规约。
+- 产品视频流程（选装 `pipelines/modules/video/product-video.md`）在⑤调用提示词编译，在⑥调用[图像制作](../images/10-image-production.md)。PRE 与关键帧检查适用产品视频规约（选装 `pipelines/references/production/product-video-conditions.md`）。生成失败时按[修复编译](31-image-repair.md)定位问题。本模块不单独放行、不生成图像、不编写视频运动提示词。文件位置遵循制作工程规约。

@@ -9,32 +9,7 @@ import sys
 
 
 ROOT = Path(__file__).resolve().parents[3]
-# Keep catalog order stable. Only the namespace, not the list of capabilities,
-# is needed to distinguish an absent provider from a typo in an installed one.
-NAMESPACES = {'media': 'media-generation', 'rules': 'conventions', 'flow': 'pipelines',
-              'film': 'film-design', 'blender': 'blender', 'model': 'model-generation'}
-OWNERS = tuple(NAMESPACES.values())
-RUNTIME_FILES = ('conventions/scripts/runtime/load_capability.py', 'media-generation/scripts/load_capability.py')
 MAX_BYTES = 60_000
-GUARD = 'rules.guard'
-GUARD_PATH = 'conventions/modules/01-guard.md'
-# Preserve CLI diagnostics and their precedence when multiple owners object.
-BATCH_ERRORS = {'model-generation': 'incompatible model task; separate other owners',
-                'blender': 'incompatible local Blender task'}
-START = '<!-- capabilities:start -->'
-END = '<!-- capabilities:end -->'
-H3_BASE = 'media-generation/references/prompting/h3/base-en.txt'
-H3_REF = 'media-generation/references/prompting/h3/ref-en.txt'
-H3_GUIDES = {H3_BASE, H3_REF}
-SOFTWARE_RULES = {'rules.software', 'rules.continuity', 'rules.change', 'rules.testing', 'rules.host', 'rules.release',
-                  'rules.protocol', 'rules.contract', 'rules.github', 'rules.profile'}
-FILM_TEMPLATES = frozenset(
-    f'film-design/assets/directing/{name}.md' for name in (
-        'beat-sheet-template', 'director-book-template', 'shot-plan-template',
-        'keyframe-prompt-template', 'video-prompt-template', 'sound-plan-template',
-        'edit-timeline-template', 'qc-checklist',
-    )
-)
 
 
 def require(ok, message):
@@ -81,6 +56,49 @@ def read_document(name):
     return data, text
 
 
+# Only this trusted release map assigns physical ownership. Candidate manifests
+# cannot register new roots, claim a missing package or choose their own role.
+try:
+    CATALOG = json.loads(read_document('conventions/assets/packages.json')[1], object_pairs_hook=unique)
+    PACKAGES = {p: tuple(deps) for p, deps in CATALOG['packages'].items()}
+    OWNERS = tuple(PACKAGES)
+    NAMESPACES = CATALOG['namespaces']
+    RESERVED = {key: p for p, keys in CATALOG['reserved'].items() for key in keys}
+    RUNTIME_FILES = ('conventions/scripts/runtime/load_capability.py', 'conventions/assets/packages.json',
+                     'media-generation/scripts/load_capability.py')
+    GUARD = 'rules.guard'
+    GUARD_PATH = 'conventions/modules/01-guard.md'
+    BATCH_ERRORS = CATALOG['batch_errors']
+    START = '<!-- capabilities:start -->'
+    END = '<!-- capabilities:end -->'
+    PLATFORM = CATALOG['platform_contract']
+    GUIDES = {PLATFORM['default'], *PLATFORM['variants'].values()}
+    SOFTWARE_RULES = {name for name, owner in RESERVED.items()
+                      if owner == RESERVED['flow.dev'] and name.startswith('rules.')}
+    TEMPLATES = frozenset(CATALOG['templates'])
+    require('conventions' in PACKAGES and set(OWNERS) == set(CATALOG['reserved'])
+            and all(set(deps) <= PACKAGES.keys() for deps in PACKAGES.values())
+            and set(NAMESPACES.values()) <= PACKAGES.keys(), 'invalid package providers')
+    require(len(RESERVED) == sum(map(len, CATALOG['reserved'].values())), 'duplicate package reservation')
+except (OSError, ValueError, TypeError, KeyError, AttributeError, RecursionError) as exc:
+    if __name__ != '__main__':
+        raise ValueError(f'invalid package registry: {exc}') from exc
+    print(f'invalid package registry: {exc}', file=sys.stderr)
+    raise SystemExit(2)
+
+
+def provider_for(name):
+    return RESERVED.get(name, NAMESPACES.get(name.partition('.')[0]))
+
+
+def policy_id(name):
+    return name.startswith('rules.')
+
+
+def flow_id(name):
+    return name.startswith('flow.')
+
+
 def qualify(owner, item, tool=False):
     head = item.partition('/')[0]
     full = item if head in OWNERS else f'{owner}/{item}'
@@ -88,7 +106,7 @@ def qualify(owner, item, tool=False):
     require(len(parts) >= 3, f'invalid resource: {full}')
     if tool:
         require(parts[1] == 'scripts' and full.endswith('.py'), f'invalid tool: {full}')
-    elif full not in FILM_TEMPLATES:
+    elif full not in TEMPLATES:
         require(parts[1] in ('modules', 'references') and full.endswith(('.md', '.txt'))
                 and not full.lower().endswith('.local.md'), f'invalid document: {full}')
     return full
@@ -137,7 +155,7 @@ def registry():
             require(not set(cap) - {'name', 'entry', 'required', 'options', 'required_options', 'rules', 'tools',
                                     'max_references', 'batch_scope', 'batch_peers', 'requires'},
                     f'unknown fields: {key}')
-            scoped = 'batch_scope' in cap and owner not in ('conventions', 'pipelines')
+            scoped = 'batch_scope' in cap and not (policy_id(key) or flow_id(key))
             require(('batch_peers' in cap) == scoped, f'missing or misplaced batch_peers: {key}')
             items(cap.get('requires', []))
             if 'max_references' in cap:
@@ -157,7 +175,7 @@ def registry():
             for rule in cap.get('rules', []):
                 require(rule['when'] and not set(rule) - {'when', 'require', 'load', 'requires', 'allow'}, f'invalid rule: {key}')
                 if 'allow' in rule:
-                    require(owner == 'pipelines' and items(rule['allow']), f'invalid flow supplements: {key}')
+                    require(flow_id(key) and items(rule['allow']), f'invalid flow supplements: {key}')
                 items(rule.get('requires', []))
                 for k, v in rule['when'].items():
                     # A null condition matches an omitted optional selector, never the text "null".
@@ -177,8 +195,8 @@ def registry():
         # A partial installation must not let another owner answer a missing
         # provider's qualified requests. Preserve unqualified and extension IDs.
         for name in (*data['capabilities'], *data['aliases']):
-            prefix, dot, _ = name.partition('.')
-            require(not dot or NAMESPACES.get(prefix, owner) == owner,
+            provider = provider_for(name)
+            require(provider == owner or (provider is None and not (policy_id(name) or flow_id(name))),
                     f'reserved namespace: {name} cannot be declared by {owner}')
     missing = set(OWNERS) - {row[0] for row in caps.values()}
     for key, (owner, cap, _) in caps.items():
@@ -188,9 +206,9 @@ def registry():
         require(isinstance(peers, list) and all(isinstance(p, str) for p in peers)
                 and len(set(peers)) == len(peers), f'invalid batch_peers: {key}')
         for peer in peers:
-            provider = NAMESPACES.get(peer.partition('.')[0])
+            provider = provider_for(peer)
             registered = caps[peer][0] == provider if peer in caps else provider in missing
-            require(registered and provider not in (None, owner, 'conventions', 'pipelines')
+            require(registered and provider not in (None, owner) and not (policy_id(peer) or flow_id(peer))
                     and peer not in aliases and re.fullmatch(r'[a-z][a-z0-9-]*(\.[a-z0-9-]+)+', peer),
                     f'invalid batch peer for {key}: {peer}')
     require(GUARD in caps and caps[GUARD][0] == 'conventions', 'missing rules.guard')
@@ -233,7 +251,7 @@ def absent_provider(spec, missing):
     """Only canonical, qualified references can be deferred in a partial inventory."""
     key = spec.partition(':')[0]
     prefix, _, name = key.partition('.')
-    return bool(name) and NAMESPACES.get(prefix) in missing
+    return bool(name) and provider_for(key) in missing
 
 
 def expand_requests(requests, caps, aliases, *, inventory_missing=()):
@@ -249,10 +267,10 @@ def expand_requests(requests, caps, aliases, *, inventory_missing=()):
         for spec in request['requires']:
             # Only --check on a partial tree passes inventory_missing. Actual
             # requests (including --plan and reuse) must resolve every dependency.
-            if inventory_missing and caps[key][0] != 'conventions' and absent_provider(spec, inventory_missing):
+            if inventory_missing and not policy_id(key) and absent_provider(spec, inventory_missing):
                 continue
             child = resolve(spec, caps, aliases)
-            require(caps[key][0] != 'conventions' or caps[child['id']][0] == 'conventions',
+            require(not policy_id(key) or policy_id(child['id']),
                     f'policy cannot initiate a workflow or specialist: {key} -> {spec}')
             visit(child, (*stack, key))
         ordered[identity] = request
@@ -261,6 +279,29 @@ def expand_requests(requests, caps, aliases, *, inventory_missing=()):
     for request in requests:
         visit(request)
     return list(ordered.values())
+
+
+def bundle_paths(expanded, caps):
+    """Load installed handoff supplements only for the selected work."""
+    owners = {caps[r['id']][0] for r in expanded} - {'conventions'}
+    eligible = {row[0] for row in caps.values()}
+    if owners:
+        software = RESERVED['flow.dev']
+        if owners == {software}:
+            eligible = owners
+        elif software not in owners:
+            eligible.discard(software)
+    paths = {}
+    for req in expanded:
+        paths.update(dict.fromkeys(req['paths']))
+        if req['id'] == 'rules.common':
+            for owner, entries in CATALOG['handoff'].items():
+                if owner in eligible:
+                    for selector, path in entries.items():
+                        key, _, value = selector.partition('=')
+                        if req['options'].get(key) == value:
+                            paths[qualify(owner, path)] = None
+    return list(paths)
 
 
 def table(caps, owner):
@@ -282,17 +323,18 @@ def handoff_requested(expanded):
 
 def compatible(expanded, caps, aliases):
     """Restrict the resolved graph, including descendants and canonicalized aliases."""
-    flows = [r for r in expanded if caps[r['id']][0] == 'pipelines']
+    flows = [r for r in expanded if flow_id(r['id'])]
     require(len(flows) <= 1, 'choose one pipeline node per request')
-    specialists = [r for r in expanded if caps[r['id']][0] not in ('conventions', 'pipelines')]
+    specialists = [r for r in expanded if not (policy_id(r['id']) or flow_id(r['id']))
+                   and caps[r['id']][0] != 'conventions']  # Local extensions of the policy-only core.
     ids = {r['id'] for r in expanded}
-    policy = {key for key in ids if caps[key][0] == 'conventions'}
+    policy = {key for key in ids if policy_id(key)}
     handoff = handoff_requested(expanded)
     if handoff:
         for req in specialists:
             key = req['id']
-            require(key in {'model.plan', 'model.validate', 'media.image.validate'} or
-                    (key == 'blender.local' and req['options'].get('mode') == 'diagnose'),
+            allowed = CATALOG['diagnostics'].get(key)
+            require(allowed is not None and allowed.items() <= req['options'].items(),
                     f'incompatible with read-only handoff: {key}; obtain authorization for a separate task')
     if 'flow.dev' in ids:
         require(policy <= SOFTWARE_RULES | {GUARD, 'rules.common'} and not specialists,
@@ -306,7 +348,7 @@ def compatible(expanded, caps, aliases):
     if flows:
         flow = flows[0]
         key, opts = flow['id'], flow['options']
-        routing = key in ('flow.asset', 'flow.product', 'flow.drama', 'flow.mv') and not opts.get('stage')
+        routing = key in CATALOG['intake'] and not opts.get('stage')
         admission = opts.get('stage') == 'admit'
         if handoff:
             require(key in ('flow.review', 'flow.video') or (key == 'flow.dev' and opts == {'step': 'continuity'})
@@ -338,7 +380,7 @@ def compatible(expanded, caps, aliases):
             if scope.startswith('$'):
                 scope = req['options'][scope[1:]]
             require(scopes.setdefault(owner, scope) == scope, f'incompatible batch scopes for {owner}')
-        if req['id'] == 'media.video.prompt':
+        if req['id'] == PLATFORM['capability']:
             for k, v in req['options'].items():
                 require(video.setdefault(k, v) == v, f'incompatible video option: {k}')
     conflicts = set()
@@ -353,16 +395,19 @@ def compatible(expanded, caps, aliases):
 
 
 def reference_counts(paths, expanded, prior=()):
-    expected = {H3_REF if req['options']['mode'] == 'ref2va' else H3_BASE for req in expanded
-                if req['id'] == 'media.video.prompt' and req['options'].get('platform') == 'h3'}
-    require(len(expected) <= 1 and H3_GUIDES.intersection(paths) == expected,
+    expected = {PLATFORM['variants'].get(req['options'][PLATFORM['selector']], PLATFORM['default'])
+                for req in expanded
+                if req['id'] == PLATFORM['capability'] and req['options'].get('platform') == PLATFORM['platform']}
+    require(len(expected) <= 1 and GUIDES.intersection(paths) == expected,
             'missing or incompatible H3 platform contract')
-    require(len(H3_GUIDES.intersection(set(paths).union(prior))) <= 1, 'incompatible H3 guides across reuse')
+    require(len(GUIDES.intersection(set(paths).union(prior))) <= 1, 'incompatible H3 guides across reuse')
     counts = {'policy': 0, 'platform': 0, 'professional': 0}
     for path in set(paths).union(prior):
         if path.split('/')[1] == 'references':
-            group = ('policy' if path.startswith('conventions/references/') else
-                     'platform' if path in H3_GUIDES else 'professional')
+            group = ('policy' if path.startswith('conventions/references/') or
+                     path.split('/')[1:3] in (['references', 'development'], ['references', 'production']) or
+                     path.partition('/')[0] == RESERVED['rules.input'] else
+                     'platform' if path in GUIDES else 'professional')
             counts[group] += 1
     return counts
 
@@ -412,7 +457,7 @@ def visible_resources(stream, caps, aliases, current):
         compatible(expand_requests([*expanded, *current], caps, aliases), caps, aliases)
     limit = reference_limit(expanded, caps)
     require(result.get('dependencies') == [r for r in expanded if r not in requests]
-            and list(visible) == list(dict.fromkeys(p for r in expanded for p in r['paths']))
+            and list(visible) == bundle_paths(expanded, caps)
             and 'max_references' in result and result['max_references'] == limit,
             'incomplete or inconsistent reuse bundle')
     return visible, limit
@@ -426,6 +471,10 @@ def check(caps, aliases, *, strict=False):
         for path in RUNTIME_FILES:
             require(check_path(path).stat().st_size, f'empty loader entry: {path}')
     checked = set()
+    for owner, entries in CATALOG['handoff'].items():
+        if owner in owners:
+            for path in entries.values():
+                read_document(qualify(owner, path))
     for key, (owner, cap, expand) in caps.items():
         docs = cap['required'].copy()
         for values in cap.get('options', {}).values():
@@ -448,15 +497,15 @@ def check(caps, aliases, *, strict=False):
                 if absent_provider(spec, missing):
                     continue
                 supplement = resolve(spec, caps, aliases)
-                require(caps[supplement['id']][0] not in ('pipelines', 'conventions'), f'invalid supplement: {spec}')
+                require(not (policy_id(supplement['id']) or flow_id(supplement['id'])), f'invalid supplement: {spec}')
             for spec in source.get('requires', []):
-                if owner != 'conventions' and absent_provider(spec, missing):
+                if not policy_id(key) and absent_provider(spec, missing):
                     continue
                 child = resolve(spec, caps, aliases)
-                require(owner != 'conventions' or caps[child['id']][0] == 'conventions',
+                require(not policy_id(key) or policy_id(child['id']),
                         f'policy cannot invoke {spec}')
                 expand_requests([child], caps, aliases, inventory_missing=missing)
-        if strict and owner == 'pipelines':
+        if strict and flow_id(key):
             # Check each declared branch with its required stage, including indirect edges.
             for rule in [{}] + cap.get('rules', []):
                 selectors = {k: v for k, v in rule.get('when', {}).items() if v is not None}
@@ -467,9 +516,9 @@ def check(caps, aliases, *, strict=False):
                 suffix = ','.join(f'{k}={v}' for k, v in selectors.items())
                 node = resolve(key + (':' + suffix if suffix else ''), caps, aliases)
                 compatible(expand_requests([node], caps, aliases), caps, aliases)
-        if strict and key == 'media.video.prompt':
-            for mode in cap['options']['mode']:
-                video = resolve(f'{key}:platform=h3,mode={mode}', caps, aliases)
+        if key == PLATFORM['capability']:
+            for mode in cap['options'][PLATFORM['selector']]:
+                video = resolve(f"{key}:platform={PLATFORM['platform']},{PLATFORM['selector']}={mode}", caps, aliases)
                 reference_counts(video['paths'], [video])
     for alias in aliases:
         resolve(alias, caps, aliases)
@@ -495,7 +544,7 @@ def bundle(args, caps, aliases):
     tools = list(dict.fromkeys(t for req in expanded for t in req['tools']))
     for tool in tools:
         check_path(tool)
-    paths = list(dict.fromkeys(p for req in expanded for p in req['paths']))
+    paths = bundle_paths(expanded, caps)
     visible, prior_limit = visible_resources(sys.stdin.buffer, caps, aliases, expanded) if args.reuse_stdin else ({}, None)
     limits = (reference_limit(expanded, caps), prior_limit)
     limit = min((value for value in limits if value is not None), default=None)

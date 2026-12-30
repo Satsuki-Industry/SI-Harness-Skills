@@ -51,6 +51,7 @@
       "required": ["@service", "modules/generation/convert.md"]
     },
     "model.review": {
+      "requires": ["rules.asset-review"],
       "name": "模型技术验收与来源记录", "entry": "modules/30-asset-review.md", "batch_scope": "review", "batch_peers": [],
       "required": ["modules/30-asset-review.md"],
       "options": {"source": {"tripo": ["references/generation/tripo-api.md"], "blender": ["blender/references/production/asset-specs.md"]}}

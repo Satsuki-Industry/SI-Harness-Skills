@@ -1,6 +1,6 @@
 # Production Workflow
 
-Load this file when the user asks about shot effort, retry cost, design dependencies, or an editor's handoff. The eight checks below are a directing review loop, not project stage IDs. `pipelines` owns stage progression and gate thresholds; `conventions/modules/20-production-projects.md` owns state and persistence. Apply the checks to the current scope without creating another project workflow.
+Load this file when the user asks about shot effort, retry cost, design dependencies, or an editor's handoff. The eight checks below are a directing review loop, not project stage IDs. `pipelines` owns stage progression and gate thresholds; `production-projects/modules/20-production-projects.md` owns state and persistence. Apply the checks to the current scope without creating another project workflow.
 
 ## The loop
 

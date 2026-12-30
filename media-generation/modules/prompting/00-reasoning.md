@@ -62,4 +62,4 @@
 
 默认交付一份可复制正文。仅在需要时附参考映射、设置、假设或简短验证结论。用户只要提示词时不附分析；重大未解冲突仍须说明。不得改写已确认的剧本、分镜、画幅、风格、身份或验收结论，不得自动生成或付费重试。
 
-采用提示词门的管线在⑥⑦生成前须核实 `00_SPEC/gates.json` 中 `reasoning_gate.status` 为 `passed`。记录格式见[制作工程规约](../../../conventions/modules/20-production-projects.md)第 3.3 节；检查时点由管线安排，判据以[适用规约](../../../conventions/SKILL.md)和已确认项目规格为准。独立编译仅返回稿件与检查结果，不创建项目状态或门文件。
+采用提示词门的管线在⑥⑦生成前须核实 `00_SPEC/gates.json` 中 `reasoning_gate.status` 为 `passed`。记录格式见制作工程规约（选装 `production-projects/modules/20-production-projects.md`）第 3.3 节；检查时点由管线安排，判据以[适用规约](../../../conventions/SKILL.md)和已确认项目规格为准。独立编译仅返回稿件与检查结果，不创建项目状态或门文件。

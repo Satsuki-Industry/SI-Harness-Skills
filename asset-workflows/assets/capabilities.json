@@ -1,0 +1,298 @@
+{
+  "version": 1,
+  "owner": "asset-workflows",
+  "groups": {
+    "asset-routing": [
+      "references/shared/asset-method-selection.md",
+      "references/shared/asset-routing-contract.md"
+    ]
+  },
+  "capabilities": {
+    "rules.asset": {
+      "name": "3D 资产接入与验收",
+      "entry": "references/production/3d-asset-conditions.md",
+      "required": [
+        "references/production/3d-asset-conditions.md"
+      ]
+    },
+    "flow.plan": {
+      "name": "资产路线分析",
+      "entry": "references/shared/asset-method-selection.md",
+      "batch_scope": "planning",
+      "required": [
+        "@asset-routing"
+      ],
+      "requires": [
+        "rules.input",
+        "rules.asset-analysis"
+      ]
+    },
+    "flow.asset": {
+      "name": "3D 资产与场景",
+      "entry": "modules/30-3d-assets.md",
+      "batch_scope": "asset",
+      "required": [
+        "modules/30-3d-assets.md"
+      ],
+      "requires": [
+        "rules.asset"
+      ],
+      "options": {
+        "stage": {
+          "admit": [],
+          "1": [
+            "@asset-routing"
+          ],
+          "2": [],
+          "3": [
+            "references/shared/asset-routing-contract.md"
+          ],
+          "4": [
+            "references/video/3d-asset/acceptance.md"
+          ]
+        },
+        "branch": {
+          "validate": [],
+          "extract": [],
+          "dual-view": [],
+          "split": [],
+          "blender": [],
+          "plan": [],
+          "recover": [],
+          "status": [],
+          "reconcile": [],
+          "download": [],
+          "convert": [],
+          "review": []
+        }
+      },
+      "rules": [
+        {
+          "when": {
+            "stage": "admit"
+          },
+          "requires": [
+            "rules.project"
+          ]
+        },
+        {
+          "when": {
+            "stage": "1"
+          },
+          "requires": [
+            "rules.input",
+            "rules.asset-analysis"
+          ],
+          "allow": [
+            "film.art-direction",
+            "blender.asset-analysis"
+          ]
+        },
+        {
+          "when": {
+            "stage": "2",
+            "branch": null
+          },
+          "requires": [
+            "media.image.generate"
+          ],
+          "allow": [
+            "media.image.validate",
+            "media.image.extract",
+            "media.image.dual-view",
+            "media.image.prompt:target=general"
+          ]
+        },
+        {
+          "when": {
+            "branch": "validate"
+          },
+          "require": [
+            "stage=2"
+          ],
+          "requires": [
+            "media.image.validate"
+          ]
+        },
+        {
+          "when": {
+            "branch": "extract"
+          },
+          "require": [
+            "stage=2"
+          ],
+          "requires": [
+            "media.image.extract"
+          ]
+        },
+        {
+          "when": {
+            "branch": "dual-view"
+          },
+          "require": [
+            "stage=2"
+          ],
+          "requires": [
+            "media.image.dual-view"
+          ]
+        },
+        {
+          "when": {
+            "branch": "split"
+          },
+          "require": [
+            "stage=2"
+          ],
+          "requires": [
+            "rules.input",
+            "media.image.split"
+          ]
+        },
+        {
+          "when": {
+            "stage": "3",
+            "branch": null
+          },
+          "allow": [
+            "blender.reference-reconstruction",
+            "blender.production-router",
+            "blender.asset-analysis",
+            "model.plan",
+            "model.validate"
+          ]
+        },
+        {
+          "when": {
+            "branch": "blender"
+          },
+          "require": [
+            "stage=3"
+          ],
+          "requires": [
+            "blender.production-router"
+          ],
+          "allow": [
+            "blender.reference-reconstruction",
+            "blender.asset-analysis",
+            "blender.protocol",
+            "blender.basics",
+            "blender.scene-design",
+            "blender.direct-surface-modeling",
+            "blender.material-surfacing",
+            "blender.geometry-nodes-studio",
+            "blender.assembly-structure",
+            "blender.procedural-systems",
+            "blender.deformation-rigging",
+            "blender.simulation-effects",
+            "blender.lighting-analysis",
+            "blender.npr-eevee",
+            "blender.npr-cycles",
+            "blender.geometry-validation",
+            "blender.local-asset-library",
+            "blender.surface"
+          ]
+        },
+        {
+          "when": {
+            "branch": "plan"
+          },
+          "require": [
+            "stage=3"
+          ],
+          "requires": [
+            "model.plan"
+          ],
+          "allow": [
+            "model.validate",
+            "media.image.validate"
+          ]
+        },
+        {
+          "when": {
+            "branch": "recover"
+          },
+          "require": [
+            "stage=3"
+          ],
+          "requires": [
+            "model.recover"
+          ],
+          "allow": [
+            "model.status",
+            "model.reconcile"
+          ]
+        },
+        {
+          "when": {
+            "branch": "status"
+          },
+          "require": [
+            "stage=3"
+          ],
+          "requires": [
+            "model.status"
+          ]
+        },
+        {
+          "when": {
+            "branch": "reconcile"
+          },
+          "require": [
+            "stage=3"
+          ],
+          "requires": [
+            "model.reconcile"
+          ]
+        },
+        {
+          "when": {
+            "branch": "download"
+          },
+          "require": [
+            "stage=3"
+          ],
+          "requires": [
+            "model.download"
+          ]
+        },
+        {
+          "when": {
+            "branch": "convert"
+          },
+          "require": [
+            "stage=3"
+          ],
+          "requires": [
+            "model.convert"
+          ]
+        },
+        {
+          "when": {
+            "branch": "review"
+          },
+          "require": [
+            "stage=3"
+          ],
+          "requires": [
+            "model.review"
+          ]
+        },
+        {
+          "when": {
+            "stage": "4"
+          },
+          "requires": [
+            "rules.asset-review"
+          ],
+          "allow": [
+            "model.review"
+          ]
+        }
+      ]
+    }
+  },
+  "aliases": {
+    "asset-project": "flow.asset",
+    "asset-planning": "flow.plan"
+  }
+}

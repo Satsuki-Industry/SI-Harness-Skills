@@ -1,0 +1,232 @@
+{
+  "version": 1,
+  "owner": "software-engineering",
+  "groups": {
+    "release": [
+      "modules/development/40-release-recovery.md"
+    ],
+    "contract": [
+      "references/workflow/execution-contract.md"
+    ],
+    "profile": [
+      "references/workflow/skill-and-plugin-profiles.md"
+    ]
+  },
+  "capabilities": {
+    "rules.software": {
+      "name": "软件项目规约",
+      "entry": "modules/30-software-projects.md",
+      "required": [
+        "modules/30-software-projects.md"
+      ]
+    },
+    "rules.continuity": {
+      "name": "长期开发方向与 Spec 维护",
+      "entry": "references/development/project-continuity.md",
+      "requires": [
+        "rules.software"
+      ],
+      "required": [
+        "references/development/project-continuity.md"
+      ],
+      "tools": [
+        "scripts/development/project_context.py"
+      ]
+    },
+    "rules.change": {
+      "name": "开发基线与局部实现",
+      "entry": "references/development/10-change.md",
+      "required": [
+        "references/development/10-change.md"
+      ]
+    },
+    "rules.testing": {
+      "name": "测试、诊断与证据",
+      "entry": "references/development/20-testing.md",
+      "required": [
+        "references/development/20-testing.md"
+      ]
+    },
+    "rules.host": {
+      "name": "宿主隔离与外部恢复",
+      "entry": "references/development/30-host-integration.md",
+      "required": [
+        "references/development/30-host-integration.md"
+      ]
+    },
+    "rules.release": {
+      "name": "版本管理、发布与恢复",
+      "entry": "references/development/40-release-recovery.md",
+      "required": [
+        "references/development/40-release-recovery.md"
+      ]
+    },
+    "rules.protocol": {
+      "name": "变更单与两类审查",
+      "entry": "references/development/change-protocol.md",
+      "required": [
+        "references/development/change-protocol.md"
+      ]
+    },
+    "rules.contract": {
+      "name": "开发执行清单契约",
+      "entry": "references/development/execution-contract.md",
+      "required": [
+        "references/development/execution-contract.md"
+      ]
+    },
+    "rules.github": {
+      "name": "GitHub 操作与认证",
+      "entry": "references/development/github-operations.md",
+      "required": [
+        "references/development/github-operations.md"
+      ]
+    },
+    "rules.profile": {
+      "name": "技能与插件专项验收",
+      "entry": "references/development/skill-and-plugin-profiles.md",
+      "required": [
+        "references/development/skill-and-plugin-profiles.md"
+      ]
+    },
+    "flow.dev": {
+      "name": "软件开发与交付",
+      "entry": "modules/10-development.md",
+      "batch_scope": "dev",
+      "required": [
+        "modules/10-development.md",
+        "modules/development/00-development-workflow.md"
+      ],
+      "requires": [
+        "rules.common",
+        "rules.software"
+      ],
+      "options": {
+        "step": {
+          "continuity": [],
+          "change": [
+            "modules/development/10-change.md"
+          ],
+          "test": [
+            "modules/development/20-testing.md"
+          ],
+          "review": [],
+          "host": [
+            "modules/development/30-host-integration.md",
+            "@contract"
+          ],
+          "release": [
+            "@release"
+          ],
+          "deploy": [
+            "@release",
+            "modules/development/30-host-integration.md",
+            "@contract"
+          ],
+          "github": [
+            "@release",
+            "references/workflow/github-operations.md"
+          ],
+          "contract": [
+            "@contract"
+          ],
+          "profile": [
+            "modules/development/20-testing.md",
+            "@profile"
+          ]
+        }
+      },
+      "rules": [
+        {
+          "when": {
+            "step": "continuity"
+          },
+          "requires": [
+            "rules.continuity"
+          ]
+        },
+        {
+          "when": {
+            "step": "change"
+          },
+          "requires": [
+            "rules.change",
+            "rules.protocol",
+            "rules.continuity"
+          ]
+        },
+        {
+          "when": {
+            "step": "test"
+          },
+          "requires": [
+            "rules.testing"
+          ]
+        },
+        {
+          "when": {
+            "step": "review"
+          },
+          "requires": [
+            "rules.protocol",
+            "rules.continuity"
+          ]
+        },
+        {
+          "when": {
+            "step": "host"
+          },
+          "requires": [
+            "rules.host",
+            "rules.contract"
+          ]
+        },
+        {
+          "when": {
+            "step": "release"
+          },
+          "requires": [
+            "rules.release"
+          ]
+        },
+        {
+          "when": {
+            "step": "deploy"
+          },
+          "requires": [
+            "rules.release",
+            "rules.host",
+            "rules.contract"
+          ]
+        },
+        {
+          "when": {
+            "step": "github"
+          },
+          "requires": [
+            "rules.release",
+            "rules.github"
+          ]
+        },
+        {
+          "when": {
+            "step": "contract"
+          },
+          "requires": [
+            "rules.contract"
+          ]
+        },
+        {
+          "when": {
+            "step": "profile"
+          },
+          "requires": [
+            "rules.testing",
+            "rules.profile"
+          ]
+        }
+      ]
+    }
+  },
+  "aliases": {}
+}

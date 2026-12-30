@@ -70,8 +70,7 @@
       }
     },
     "film.coordination": {
-      "name": "镜头交接与连续性复核", "entry": "references/directing/video-shot-coordination.md",
-      "requires": ["rules.video"], "required": ["references/directing/video-shot-coordination.md", "@shots"]
+      "name": "镜头交接与连续性复核", "entry": "references/directing/video-shot-coordination.md", "required": ["references/directing/video-shot-coordination.md", "@shots"]
     }
   },
   "aliases": {
