@@ -17,7 +17,7 @@ description: 用于任务分流、授权、工程目录、项目状态、证据�
 2. 影视与 3D 工程新建、恢复或写入前须先读[制作工程规约](modules/20-production-projects.md)，再核专项条件；不写项目的单项方法不加载整篇。
 3. 开发项目的目录、记录与保护范围按[软件项目规约](modules/30-software-projects.md)。接手、查设计约束或复核变更范围用 `rules.continuity`，沿用原有权威，不自动建索引或改工作区。
 4. 续作自动核对[只读接手](references/project-handoff.md)加 `rules.common:handoff=true`；换根或环境改用 `rules.common:handoff=relocate`（含[复工核对](references/project-relocation.md)）。单项诊断只核本项，不按旧待办执行。
-5. 超出预算时按任务依赖分批读取。仅当完整正文仍在当前上下文可见且摘要一致时，才可复用。缺少必需条款时暂停，不得以摘要或加载成功替代验收。
+5. 超预算按依赖分批。同任务原文仍完整可见且摘要一致才可用 `--seen SHA256`。仅余摘要须重取，缺必需条款暂停。加载不替代验收。
 
 以下为在本 Skill 根目录运行的独立示例。加载器只返回资料，不建立或修改项目。部分安装可用 `--check` 查看缺少的入口；实际请求须具备所选依赖，完整分发须通过 `--check-suite`。
 

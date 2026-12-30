@@ -158,7 +158,7 @@ def section(text, heading):
     return _section_with_span(text, heading)[0]
 
 
-def prose_lines(lines):
+def prose_lines(lines, *, report_unclosed=False):
     fence=None
     for i,line in enumerate(lines):
         marker=re.match(r'^ {0,3}(`{3,}|~{3,})',line)
@@ -169,6 +169,8 @@ def prose_lines(lines):
             fence=marker[1]
         else:
             yield i, line
+    if fence and report_unclosed:
+        yield None, None  # No trustworthy end of the task list.
 
 
 def _section_with_span(text, heading):
@@ -393,8 +395,12 @@ def resume(root, sources, task, bindings):
         require(size <= MAX_DOCUMENT and total <= MAX_TOTAL, 'task document budget exceeded')
         raw = path.read_bytes()
         docs[name] = digest(raw)
-        for number, line in prose_lines(raw.decode('utf-8-sig').splitlines()):
+        # A clipped export can hide remaining tasks inside an unfinished example.
+        for number, line in prose_lines(raw.decode('utf-8-sig').splitlines(), report_unclosed=True):
             # Do not infer current work from arbitrary Markdown, history or examples.
+            if line is None:
+                incomplete = True
+                break
             if '<!--' in line or '-->' in line:
                 incomplete = True
             # Notice alternate checkbox styles too, without silently narrowing the list.
